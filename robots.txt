@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://delmanuelcruz.com/sitemap.xml
