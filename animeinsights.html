@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animeinsights — What Separates a Good Anime from a Great One?</title>
+<meta name="description" content="A plain-English data project: the 1,000 most-followed TV anime, a Python + SQL pipeline, and three findings about what goes with a higher score.">
+<link rel="canonical" href="https://delmanuelcruz.com/animeinsights.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Animeinsights — What separates a good anime from a great one?">
+<meta property="og:description" content="1,000 shows, a Python + SQL pipeline, and three findings anyone can follow.">
+<meta property="og:url" content="https://delmanuelcruz.com/animeinsights.html">
+<meta property="og:image" content="https://delmanuelcruz.com/og-animeinsights.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<style>
+:root{
+  color-scheme:light;
+  --violet:#5b3fd6;
+  --violet-deep:#3b2a9e;
+  --night:#1b1440;
+  --night-deep:#0f0a26;
+  --rose:#e0457b;
+  --rose-hi:#ff8fb5;
+  --ink:#16141f;
+  --muted:#5c6070;
+  --line:#e8e6f1;
+  --bg:#ffffff;
+  --soft:#f7f6fc;
+  --soft2:#efecfa;
+  --card:#ffffff;
+  --grid:#eceaf3;
+  --max:1080px;
+  /* chart roles */
+  --series-1:#5b3fd6;
+  --series-2:#e0457b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0;padding:0}
+body{font-family:'Inter',system-ui,-apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--violet);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif;letter-spacing:-0.02em;line-height:1.15;margin:0}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;text-transform:uppercase;letter-spacing:.2em;font-weight:700;color:var(--violet);margin-bottom:14px}
+.eyebrow .bar{width:26px;height:3px;background:var(--rose);border-radius:2px}
+
+/* HEADER */
+header{background:var(--night);position:sticky;top:0;z-index:50;border-bottom:3px solid var(--rose)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;max-width:var(--max);margin:0 auto;color:#fff}
+.brand{display:flex;align-items:center;gap:9px;font-family:'Space Grotesk';font-weight:700;letter-spacing:.02em;font-size:15px;text-transform:uppercase;color:#fff}
+.brand .dot{width:12px;height:12px;border-radius:50%;background:var(--rose);box-shadow:-7px 0 0 #fff}
+.nav-links{display:flex;gap:22px}
+.nav-links a{color:rgba(255,255,255,.78);font-size:13.5px;font-weight:500}
+.nav-links a:hover{color:#fff;text-decoration:none}
+.nav .pill{display:inline-flex;align-items:center;gap:7px;background:var(--rose);color:#fff;font-weight:700;font-size:12px;padding:6px 11px;border-radius:999px;letter-spacing:.06em;white-space:nowrap}
+@media(max-width:720px){.nav-links{display:none}}
+
+/* HERO */
+.hero{background:
+  radial-gradient(760px 400px at 88% 6%, rgba(224,69,123,.30), transparent 60%),
+  radial-gradient(900px 600px at -8% 110%, rgba(91,63,214,.55), transparent 55%),
+  linear-gradient(180deg, var(--night-deep) 0%, var(--night) 55%, var(--violet-deep) 100%);
+  color:#fff;padding:84px 0 76px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:4px;background:linear-gradient(90deg,var(--rose) 0%,var(--rose) 50%,#fff 50%,#fff 100%);opacity:.85}
+.hero .eyebrow{color:rgba(255,255,255,.82)}
+.hero h1{font-size:clamp(36px,5.6vw,64px);font-weight:700;max-width:17ch;letter-spacing:-.025em}
+.hero h1 .hl{color:var(--rose-hi)}
+.hero .lede{font-size:clamp(16px,1.5vw,19px);max-width:62ch;color:rgba(255,255,255,.86);margin:22px 0 34px;line-height:1.65}
+.hero .lede b{color:#fff;font-weight:600}
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);border-radius:14px;overflow:hidden;margin-top:8px}
+.stat{padding:20px 18px;background:rgba(15,10,38,.72)}
+.stat .k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.62);font-weight:700}
+.stat .v{font-family:'Space Grotesk';font-size:clamp(24px,3vw,32px);font-weight:700;margin-top:7px;color:#fff}
+.stat .v.o{color:var(--rose-hi)}
+.stat .v .s{font-size:12px;font-weight:500;color:rgba(255,255,255,.55);margin-left:5px}
+@media(max-width:680px){.stat-strip{grid-template-columns:repeat(2,1fr)}}
+
+/* SECTIONS */
+section{padding:74px 0;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:none}
+.shead{margin-bottom:34px;max-width:64ch}
+.shead h2{font-size:clamp(26px,3.2vw,38px);color:var(--night)}
+.shead p{color:var(--muted);margin:14px 0 0;font-size:16.5px}
+.soft-bg{background:var(--soft)}
+
+/* TLDR */
+.tldr{background:linear-gradient(180deg,var(--night) 0%,var(--violet-deep) 100%);border-radius:20px;padding:8px;box-shadow:0 18px 50px rgba(27,20,64,.22)}
+.tldr-inner{background:var(--card);border-radius:14px;padding:36px 36px 30px}
+.tldr-tag{display:inline-flex;align-items:center;gap:8px;background:var(--rose);color:#fff;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
+.tldr h2{font-size:clamp(24px,3vw,32px);color:var(--night);margin:16px 0 6px}
+.tldr .sub{color:var(--muted);margin:0 0 26px;font-size:16px}
+.find{display:flex;gap:20px;padding:24px 0;border-top:1px solid var(--line)}
+.find:first-of-type{border-top:none;padding-top:6px}
+.find .n{font-family:'Space Grotesk';font-weight:700;font-size:30px;color:var(--rose);line-height:1;flex-shrink:0;width:42px}
+.find .body h3{font-size:21px;color:var(--night);margin-bottom:7px}
+.find .body p{color:var(--muted);margin:0;font-size:15.5px}
+.find .body p b{color:var(--ink)}
+.find .big{font-family:'Space Grotesk';font-weight:700;color:var(--violet-deep);font-size:14px;margin-top:9px;display:inline-block;background:var(--soft2);padding:5px 12px;border-radius:8px}
+@media(max-width:560px){.tldr-inner{padding:26px 20px 22px}.find{gap:12px}.find .n{width:28px;font-size:24px}}
+
+/* GLANCE CARDS */
+.games{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.game{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;position:relative;overflow:hidden;box-shadow:0 3px 12px rgba(27,20,64,.05)}
+.game::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--rose)}
+.game .gl{font-family:'Space Grotesk';font-weight:700;color:var(--violet);font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.game .gs{font-family:'Space Grotesk';font-size:28px;font-weight:700;margin:12px 0 4px;color:var(--night);letter-spacing:-.02em}
+.game .gs small{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:0}
+.game .gd{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5}
+.game .gd b{color:var(--ink)}
+@media(max-width:860px){.games{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.games{grid-template-columns:1fr}}
+
+/* GLOSSARY */
+.glossary{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin-bottom:32px}
+.glossary h3{font-size:15px;color:var(--night);text-transform:uppercase;letter-spacing:.1em;margin-bottom:16px;display:flex;align-items:center;gap:9px}
+.glossary h3::before{content:"";width:18px;height:3px;background:var(--rose);border-radius:2px}
+.gl-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 30px;margin:0}
+.gl-grid dt{font-family:'Space Grotesk';font-weight:700;color:var(--violet-deep);font-size:15px;margin-bottom:3px}
+.gl-grid dd{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+@media(max-width:680px){.gl-grid{grid-template-columns:1fr}}
+
+/* CHART CARDS */
+.ccard{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:grid;grid-template-columns:1.1fr .9fr;margin-bottom:26px;box-shadow:0 4px 18px rgba(27,20,64,.06)}
+.ccard.flip .cviz{order:2}
+.cviz{background:#fff;padding:24px 22px 16px;border-right:1px solid var(--line);min-width:0}
+.ccard.flip .cviz{border-right:none;border-left:1px solid var(--line)}
+.cviz .ct{font-family:'Space Grotesk';font-weight:600;font-size:14.5px;color:var(--ink);margin:0 0 2px}
+.cviz .cs{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+.cbody{padding:32px;min-width:0}
+.cbody .tag{display:inline-block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--rose);font-weight:700;margin-bottom:9px}
+.cbody h3{font-size:22px;color:var(--night);margin-bottom:12px;line-height:1.2}
+.cbody .look{background:var(--soft);border-left:3px solid var(--violet);border-radius:0 8px 8px 0;padding:11px 14px;font-size:14px;color:var(--muted);margin-bottom:14px}
+.cbody .look b{color:var(--night)}
+.cbody ul{margin:0;padding-left:18px;color:var(--muted);font-size:14.5px}
+.cbody li{margin:6px 0}
+.cbody li b{color:var(--ink)}
+@media(max-width:820px){.ccard,.ccard.flip{grid-template-columns:1fr}.ccard.flip .cviz{order:0;border-left:none}.cviz{border-right:none;border-bottom:1px solid var(--line)}.cbody{padding:24px 22px}}
+.host{position:relative;width:100%}
+.split{display:grid;grid-template-columns:1fr;gap:16px}
+.split>div{min-width:0}
+
+/* table twin */
+details.twin{margin-top:10px;font-size:13px}
+details.twin summary{cursor:pointer;color:var(--violet);font-weight:600;font-size:12.5px;list-style:none;display:inline-flex;align-items:center;gap:6px;padding:6px 0}
+details.twin summary::-webkit-details-marker{display:none}
+details.twin summary::before{content:"+";font-family:'JetBrains Mono',monospace;font-weight:600}
+details.twin[open] summary::before{content:"–"}
+details.twin .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin-top:6px}
+details.twin table{font-size:12.5px;min-width:340px}
+details.twin thead th{background:var(--soft2);color:var(--night);padding:8px 10px;font-size:10.5px}
+details.twin tbody td{padding:7px 10px}
+
+/* dumbbell */
+.db{margin:6px 0 2px}
+.db-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:0 0 14px}
+.db-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.db-row{margin:0 0 20px}
+.db-row .lab{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:2px}
+.db-row .sub{font-size:12px;color:var(--muted);margin-bottom:26px}
+.db-track{position:relative;height:14px;margin:0 34px}
+.db-track::before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:var(--grid)}
+.db-link{position:absolute;top:5px;height:4px;background:#cfc9ea;border-radius:2px}
+.db-dot{position:absolute;top:0;width:14px;height:14px;margin-left:-7px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+.db-dot.a{background:var(--series-1)}
+.db-dot.b{background:var(--series-2)}
+.db-val{position:absolute;top:-24px;font-family:'Space Grotesk';font-weight:700;font-size:14px;color:var(--ink);white-space:nowrap}
+.db-val.a{transform:translateX(-100%);margin-left:-4px}
+.db-val.b{margin-left:4px}
+.db-axis{position:relative;height:18px;margin:6px 34px 0;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.db-axis span{position:absolute;transform:translateX(-50%)}
+.db-gap{font-size:13px;color:var(--muted);margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.db-gap b{color:var(--ink)}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:6px}
+.tile{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px}
+.tile .tk{font-size:12px;color:var(--muted);font-weight:600}
+.tile .tv{font-family:'Space Grotesk';font-weight:700;font-size:24px;color:var(--night);margin-top:2px}
+.tile .tn{font-size:11.5px;color:var(--muted)}
+@media(max-width:520px){.tiles{grid-template-columns:1fr 1fr}}
+
+/* VIZ GRID */
+.viz-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.viz{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 4px 16px rgba(27,20,64,.05);border-top:4px solid var(--violet);min-width:0}
+.viz.wide{grid-column:1 / -1}
+.viz .vh{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:4px}
+.viz h3{font-size:19px;color:var(--night);margin:0 0 3px}
+.viz .vs{color:var(--muted);font-size:13px;margin:0 0 14px}
+.viz .live{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#fff;background:var(--rose);padding:4px 9px;border-radius:999px;white-space:nowrap}
+.viz .vf{margin-top:13px;padding-top:13px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+.viz .vf b{color:var(--ink)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:0 0 8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+@media(max-width:820px){.viz-grid{grid-template-columns:1fr}}
+
+/* TABLES */
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 4px 16px rgba(27,20,64,.05);margin-top:18px}
+.tbl .cap{padding:16px 18px;border-bottom:1px solid var(--line);font-family:'Space Grotesk';font-weight:600;color:var(--night);font-size:15px;display:flex;align-items:center;gap:9px}
+.tbl .cap::before{content:"";width:14px;height:14px;border-radius:3px;background:var(--rose);flex-shrink:0}
+.tbl .scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead th{background:var(--night);text-align:left;padding:13px 16px;font-family:'Space Grotesk';font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#fff;white-space:nowrap}
+tbody td{padding:12px 16px;border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--soft)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:#1a7f4b;font-weight:700}
+.down{color:#b42318;font-weight:700}
+.tbl-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:820px){.tbl-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.tbl thead th{white-space:normal;padding:10px 10px;font-size:10px;letter-spacing:.05em;vertical-align:bottom}.tbl tbody td{padding:10px 10px;font-size:13.5px}.tbl .cap{padding:14px 14px;font-size:14px}}
+.code{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:12px;background:var(--soft2);color:var(--violet-deep);padding:2px 7px;border-radius:5px;font-weight:600}
+
+/* STEPS */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 4px 16px rgba(27,20,64,.05)}
+.step{padding:22px;border-right:1px solid var(--line)}
+.step:last-child{border-right:none}
+.step .sn{font-family:'Space Grotesk';font-size:11px;letter-spacing:.1em;color:#fff;background:var(--rose);padding:3px 8px;border-radius:4px;font-weight:700;text-transform:uppercase;display:inline-block}
+.step h4{font-size:16px;margin:10px 0 6px;color:var(--night)}
+.step p{font-size:13px;color:var(--muted);margin:0}
+.step .f{font-family:'JetBrains Mono',Menlo,monospace;font-size:11px;color:var(--violet);margin-top:11px;display:block;font-weight:600}
+@media(max-width:900px){.steps{grid-template-columns:1fr 1fr}.step{border-right:none;border-bottom:1px solid var(--line)}}
+@media(max-width:480px){.steps{grid-template-columns:1fr}}
+.subhead{font-family:'Space Grotesk';font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--violet);margin:48px 0 18px;display:flex;align-items:center;gap:10px}
+.subhead::before{content:"";width:22px;height:3px;background:var(--rose);border-radius:2px}
+.lead{color:var(--muted);font-size:15.5px;max-width:70ch;margin:-6px 0 18px}
+
+/* SQL */
+.sqlwrap{display:grid;grid-template-columns:250px 1fr;gap:20px;align-items:start}
+.sqltabs{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:2px;box-shadow:0 4px 16px rgba(27,20,64,.05)}
+.sqltab{all:unset;cursor:pointer;display:flex;gap:11px;align-items:flex-start;padding:11px 12px;border-radius:9px;box-sizing:border-box;width:100%}
+.sqltab:hover{background:var(--soft)}
+.sqltab:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+.sqltab[aria-selected="true"]{background:var(--soft2)}
+.sqltab .no{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--rose);padding-top:2px}
+.sqltab .tt{font-family:'Space Grotesk';font-weight:600;font-size:14px;color:var(--night);display:block}
+.sqltab .td{font-size:11.5px;color:var(--muted);display:block;margin-top:2px}
+.sqlpane{background:#1d1f27;border-radius:14px;overflow:hidden;box-shadow:0 8px 26px rgba(27,20,64,.18);min-width:0}
+.sqlbar{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;background:#15161c;color:#b9bdd0;font-family:'JetBrains Mono',monospace;font-size:11.5px}
+.sqlpane pre{margin:0!important;padding:18px 18px 20px!important;background:transparent!important;font-size:12.5px!important;line-height:1.6!important;max-height:440px;overflow:auto;border-radius:0!important}
+.sqlpane code{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace!important;white-space:pre!important}
+@media(max-width:820px){.sqlwrap{grid-template-columns:1fr}.sqltabs{flex-direction:row;overflow-x:auto}.sqltab{min-width:190px}}
+
+/* QUALITY */
+.qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:6px}
+.qbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 3px 12px rgba(27,20,64,.05)}
+.qbox .qk{font-size:12.5px;color:var(--muted);font-weight:600}
+.qbox .qv{font-family:'Space Grotesk';font-weight:700;font-size:34px;color:var(--night);margin-top:4px}
+.qbox .qn{font-size:12.5px;color:var(--muted);margin-top:2px}
+@media(max-width:680px){.qgrid{grid-template-columns:1fr}}
+
+/* SKILLS */
+.skills{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.skill{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 3px 12px rgba(27,20,64,.05)}
+.skill h4{font-size:15px;color:var(--night);margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{font-size:12px;font-weight:600;color:var(--violet-deep);background:var(--soft2);padding:5px 10px;border-radius:999px}
+@media(max-width:820px){.skills{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.skills{grid-template-columns:1fr}}
+
+/* SOURCES */
+.srcs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.src{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 3px 12px rgba(27,20,64,.05);color:var(--ink)}
+.src:hover{border-color:var(--violet);text-decoration:none}
+.src .st{font-family:'Space Grotesk';font-weight:600;color:var(--violet-deep);font-size:15px}
+.src .sd{font-size:13px;color:var(--muted);margin-top:4px}
+@media(max-width:680px){.srcs{grid-template-columns:1fr}}
+.honest{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:24px 26px;margin-top:22px}
+.honest h3{font-size:15px;color:var(--night);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px}
+.honest p{margin:9px 0;font-size:14.5px;color:var(--muted)}
+.honest p b{color:var(--ink)}
+
+/* FOOTER */
+footer{background:var(--night-deep);color:rgba(255,255,255,.72);padding:48px 0 30px;font-size:14px}
+.fgrid{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:30px}
+footer h5{font-family:'Space Grotesk';font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#fff;margin:0 0 10px}
+footer a{color:#fff;display:block;margin:5px 0}
+footer .fb{font-family:'Space Grotesk';font-weight:700;color:#fff;font-size:16px;margin-bottom:8px}
+footer .fine{border-top:1px solid rgba(255,255,255,.14);margin-top:30px;padding-top:18px;font-size:12px;color:rgba(255,255,255,.55)}
+@media(max-width:680px){.fgrid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="brand"><span class="dot"></span> Animeinsights</div>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#tldr">The findings</a>
+      <a href="#charts">The charts</a>
+      <a href="#build">How I built it</a>
+      <a href="#skills">Skills</a>
+      <a href="#sources">Sources</a>
+    </nav>
+    <span class="pill">1,000 shows</span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="eyebrow"><span class="bar"></span> A data project, in plain English</div>
+    <h1>What separates a good anime from a <span class="hl">great</span> one?</h1>
+    <p class="lede">I pulled the <b>1,000 most-followed TV anime</b> from AniList's public data, built a Python + SQL pipeline to check and analyze them, and turned the numbers into a story anyone can follow. You don't need to watch anime or read code. Here's what the data said, and how I built it.</p>
+    <div class="stat-strip">
+      <div class="stat"><div class="k">Shows analyzed</div><div class="v">993</div></div>
+      <div class="stat"><div class="k">Started as a manga</div><div class="v o">53%</div></div>
+      <div class="stat"><div class="k">Real sequel bump</div><div class="v">+0.3 <span class="s">pts</span></div></div>
+      <div class="stat"><div class="k">Rows held back</div><div class="v">7 <span class="s">still airing</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="tldr">
+  <div class="wrap">
+    <div class="tldr"><div class="tldr-inner">
+      <span class="tldr-tag">Read this in 30 seconds</span>
+      <h2>Three things the data found</h2>
+      <p class="sub">If you only read one part of this page, read this. Everything below is the proof.</p>
+
+      <div class="find">
+        <div class="n">1</div>
+        <div class="body">
+          <h3>Manga adaptations are the safest bet.</h3>
+          <p>About half the list (53%) started as a manga, and <b>34% of those shows score 80 or higher</b> out of 100. Light-novel adaptations make up 31% of the list and get there only <b>15%</b> of the time. That's less than half the hit rate.</p>
+          <span class="big">34% vs 15% score 80 or higher</span>
+        </div>
+      </div>
+      <div class="find">
+        <div class="n">2</div>
+        <div class="body">
+          <h3>Shows that get room to run score higher.</h3>
+          <p>Three in four shows on the list run 13 episodes or fewer and average <b>72.9</b>. Shows that get 14 to 26 episodes average <b>77.3</b> and draw about <b>48% more followers</b>. That's a pattern, not proof. My read is that longer runs go to material studios already trust.</p>
+          <span class="big">77.3 vs 72.9 average score</span>
+        </div>
+      </div>
+      <div class="find">
+        <div class="n">3</div>
+        <div class="body">
+          <h3>Sequels don't get better. Good shows get sequels.</h3>
+          <p>As a group, sequels score <b>4.6 points higher</b> than first seasons. But when I matched 228 sequels to the season right before them, the average change was <b>+0.3 points</b>. The typical sequel also keeps only 63% of the audience. The sequels didn't get much better. They came from shows that were already scoring well.</p>
+          <span class="big">+4.6 as a group · +0.3 show by show</span>
+        </div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<section class="soft-bg" id="list">
+  <div class="wrap">
+    <div class="shead">
+      <div class="eyebrow"><span class="bar"></span> The list</div>
+      <h2>1,000 shows, 1986 to 2026.</h2>
+      <p>"Most-followed" means the shows the most AniList members have added to their personal lists. Every show here already found an audience, from 64K followers at the bottom to 1.1 million at the top.</p>
+    </div>
+    <div class="games">
+      <div class="game"><div class="gl">Most followed</div><div class="gs">1.09M <small>followers</small></div><div class="gd"><b>Attack on Titan</b> (2013), scored 85 out of 100.</div></div>
+      <div class="game"><div class="gl">Highest score</div><div class="gs">90 <small>out of 100</small></div><div class="gd">Shared by 4 shows: <b>Fullmetal Alchemist: Brotherhood</b>, <b>Frieren: Beyond Journey’s End</b>, <b>Re:ZERO -Starting Life in Another World- Season 4</b> and <b>Gintama Season 3</b>.</div></div>
+      <div class="game"><div class="gl">Typical show</div><div class="gs">12 <small>episodes</small></div><div class="gd"><b>50%</b> of the list is exactly 12 episodes. The average score is 74.1.</div></div>
+      <div class="game"><div class="gl">Oldest on the list</div><div class="gs">1986</div><div class="gd"><b>Dragon Ball</b>. Still followed by 242K people.</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="charts">
+  <div class="wrap">
+    <div class="shead">
+      <div class="eyebrow"><span class="bar"></span> The findings, visualized</div>
+      <h2>The same story, in five charts.</h2>
+      <p>Every chart is drawn from the pipeline's output. Read the plain-English takeaway first, then the detail. Hover or tap any bar or dot for its numbers, or open "See the numbers" for a table. New to anime terms? The cheat sheet decodes them.</p>
+    </div>
+
+    <div class="glossary">
+      <h3>Plain-English cheat sheet</h3>
+      <dl class="gl-grid">
+        <div><dt>Score</dt><dd>The show's average rating from AniList members, from 1 to 100. <b>80 or higher is the mark of a standout</b>: only 26% of this list gets there.</dd></div>
+        <div><dt>Followers</dt><dd>How many AniList members have the show on their list. It measures reach, not quality.</dd></div>
+        <div><dt>Source material</dt><dd>Where the story came from. <b>Manga</b> is a Japanese comic. A <b>light novel</b> is a short illustrated novel. An <b>original</b> was written for the screen.</dd></div>
+        <div><dt>Sequel</dt><dd>A season that continues an earlier anime. Each season is its own entry with its own score.</dd></div>
+      </dl>
+    </div>
+
+    <!-- Chart 1 -->
+    <div class="ccard">
+      <div class="cviz">
+        <p class="ct">Share of shows scoring 80 or higher, by source</p>
+        <p class="cs">Percent of titles. The number after each name is how many shows it covers. Lighter bars cover fewer than 30 shows, so treat them as rough.</p>
+        <div class="host" style="height:250px"><canvas id="cSource" role="img" aria-label="Bar chart: share of shows scoring 80 or higher, by source material. Manga 34 percent, light novel 15 percent, original 20 percent."></canvas></div>
+        <details class="twin"><summary>See the numbers</summary><div class="scroll"><table><thead><tr><th>Source</th><th class="num">Shows</th><th class="num">Average score</th><th class="num">Score 80+</th></tr></thead><tbody><tr><td>Manga</td><td class="num">524</td><td class="num">75.8</td><td class="num">34%</td></tr><tr><td>Light novel</td><td class="num">311</td><td class="num">71.2</td><td class="num">15%</td></tr><tr><td>Original</td><td class="num">99</td><td class="num">75.2</td><td class="num">20%</td></tr><tr><td>Other</td><td class="num">28</td><td class="num">72.8</td><td class="num">29%</td></tr><tr><td>Visual novel</td><td class="num">18</td><td class="num">73.3</td><td class="num">33%</td></tr><tr><td>Video game</td><td class="num">13</td><td class="num">69.5</td><td class="num">0%</td></tr></tbody></table></div></details>
+      </div>
+      <div class="cbody">
+        <span class="tag">Chart 1 · Source material</span>
+        <h3>Manga adaptations hit twice as often as light novels.</h3>
+        <div class="look"><b>What you're looking at:</b> for each kind of source, how many of its shows reach a score of 80 or higher. Longer bar = more standouts.</div>
+        <ul>
+          <li><b>Manga: 34%</b> reach 80+, with an average score of 75.8</li>
+          <li><b>Light novel: 15%</b> reach 80+, with an average of 71.2</li>
+          <li><b>Original: 20%</b>, but only 99 shows on the whole list</li>
+          <li><b>My read:</b> a popular manga has often been tested on readers for years before anyone animates it. The data shows the gap, not the reason</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Chart 2 -->
+    <div class="ccard flip">
+      <div class="cviz">
+        <div class="split">
+          <div>
+            <p class="ct">Share scoring 80 or higher</p>
+            <p class="cs">Percent of titles, by episode count</p>
+            <div class="host" style="height:150px"><canvas id="cLenScore" role="img" aria-label="Bar chart: share of shows scoring 80 or higher by episode count. 13 or fewer 21 percent, 14 to 26 40 percent, 27 or more 45 percent."></canvas></div>
+          </div>
+          <div>
+            <p class="ct">Typical audience</p>
+            <p class="cs">Median followers, by episode count</p>
+            <div class="host" style="height:150px"><canvas id="cLenFollow" role="img" aria-label="Bar chart: median followers by episode count."></canvas></div>
+          </div>
+        </div>
+        <details class="twin"><summary>See the numbers</summary><div class="scroll"><table><thead><tr><th>Episodes</th><th class="num">Shows</th><th class="num">Average score</th><th class="num">Score 80+</th><th class="num">Median followers</th></tr></thead><tbody><tr><td>13 or fewer</td><td class="num">737</td><td class="num">72.9</td><td class="num">21%</td><td class="num">116,126</td></tr><tr><td>14 to 26</td><td class="num">205</td><td class="num">77.3</td><td class="num">40%</td><td class="num">172,238</td></tr><tr><td>27 or more</td><td class="num">51</td><td class="num">78.8</td><td class="num">45%</td><td class="num">152,519</td></tr></tbody></table></div></details>
+      </div>
+      <div class="cbody">
+        <span class="tag">Chart 2 · Run length</span>
+        <h3>More episodes, better scores, bigger crowds.</h3>
+        <div class="look"><b>What you're looking at:</b> two small charts with the same three groups. The first is quality, the second is audience size.</div>
+        <ul>
+          <li><b>13 or fewer:</b> 74% of the list, 21% reach 80+</li>
+          <li><b>14 to 26:</b> 40% reach 80+, with 172K typical followers against 116K</li>
+          <li><b>27 or more:</b> 45% reach 80+, from just 51 shows</li>
+          <li><b>The read:</b> this is a pattern, not a cause. Giving a weak show 24 episodes won't fix it</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Chart 3 -->
+    <div class="ccard">
+      <div class="cviz">
+        <p class="ct">Average score: first seasons against sequels</p>
+        <p class="cs">Score out of 100. The scale runs from 70 to 80 so the gap is visible.</p>
+        <div class="db" role="img" aria-label="Dot plot. Every show on the list: first seasons average 72.8, sequels average 77.4. The same show one season apart: the earlier season averages 77.5, the sequel averages 77.8.">
+          <div class="db-legend"><span><i style="background:var(--series-1)"></i>First or earlier season</span><span><i style="background:var(--series-2)"></i>Sequel</span></div>
+          <div class="db-row">
+            <div class="lab">Every show on the list</div>
+            <div class="sub">724 first seasons against 269 sequels</div>
+            <div class="db-track">
+              <span class="db-link" style="left:28.0%;width:46.0%"></span>
+              <span class="db-dot a" style="left:28.0%" title="First seasons: 72.8"></span>
+              <span class="db-dot b" style="left:74.0%" title="Sequels: 77.4"></span>
+              <span class="db-val a" style="left:28.0%">72.8</span>
+              <span class="db-val b" style="left:74.0%">77.4</span>
+            </div>
+          </div>
+          <div class="db-row">
+            <div class="lab">The same show, one season apart</div>
+            <div class="sub">228 sequels, each matched to the season right before it</div>
+            <div class="db-track">
+              <span class="db-link" style="left:75.0%;width:3.0%"></span>
+              <span class="db-dot a" style="left:75.0%" title="The season before: 77.5"></span>
+              <span class="db-dot b" style="left:78.0%" title="The sequel: 77.8"></span>
+              <span class="db-val a" style="left:75.0%">77.5</span>
+              <span class="db-val b" style="left:78.0%">77.8</span>
+            </div>
+          </div>
+          <div class="db-axis"><span style="left:0%">70</span><span style="left:20%">72</span><span style="left:40%">74</span><span style="left:60%">76</span><span style="left:80%">78</span><span style="left:100%">80</span></div>
+          <p class="db-gap">Gap as a group: <b>+4.6 points</b>. Gap show by show: <b>+0.3 points</b>.</p>
+        </div>
+        <details class="twin"><summary>See the numbers</summary><div class="scroll"><table><thead><tr><th>Comparison</th><th class="num">First / earlier</th><th class="num">Sequel</th><th class="num">Gap</th></tr></thead><tbody><tr><td>Every show (724 first seasons, 269 sequels)</td><td class="num">72.8</td><td class="num">77.4</td><td class="num">+4.6</td></tr><tr><td>Same show, one season apart (228 pairs)</td><td class="num">77.5</td><td class="num">77.8</td><td class="num">+0.3</td></tr></tbody></table></div></details>
+      </div>
+      <div class="cbody">
+        <span class="tag">Chart 3 · The sequel effect</span>
+        <h3>The sequel bump disappears when you compare like with like.</h3>
+        <div class="look"><b>What you're looking at:</b> two comparisons. Top: all first seasons against all sequels. Bottom: each sequel against its own previous season.</div>
+        <ul>
+          <li><b>As a group:</b> sequels lead by 4.6 points</li>
+          <li><b>Show by show:</b> 59% of sequels beat their previous season, 27% score lower, 14% tie</li>
+          <li><b>The audience:</b> the typical sequel keeps 63% of its followers, and 94% of sequels have fewer than the season before</li>
+          <li><b>The read:</b> shows that get a sequel were already scoring 77.5 on average, so the sequel group starts out stronger. Analysts call this selection bias</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Chart 4 -->
+    <div class="ccard flip">
+      <div class="cviz">
+        <p class="ct">Studios: how much they make against how well it scores</p>
+        <p class="cs">Each dot is a studio with 10 or more shows on the list. Dashed line = list average.</p>
+        <div class="host" style="height:330px"><canvas id="cStudio" role="img" aria-label="Scatter chart of 29 studios: number of shows on the list against average score. J.C.STAFF has the most shows, 67, with an average of 71.6. WIT STUDIO has the highest average, 80.8."></canvas></div>
+        <details class="twin"><summary>See the numbers</summary><div class="scroll"><table><thead><tr><th>Studio</th><th class="num">Shows</th><th class="num">Average score</th><th class="num">Score 80+</th></tr></thead><tbody><tr><td>WIT STUDIO</td><td class="num">16</td><td class="num">80.8</td><td class="num">69%</td></tr><tr><td>Sunrise</td><td class="num">15</td><td class="num">79.6</td><td class="num">53%</td></tr><tr><td>ufotable</td><td class="num">11</td><td class="num">79.4</td><td class="num">73%</td></tr><tr><td>MADHOUSE</td><td class="num">43</td><td class="num">78.9</td><td class="num">53%</td></tr><tr><td>bones</td><td class="num">38</td><td class="num">78.8</td><td class="num">34%</td></tr><tr><td>MAPPA</td><td class="num">27</td><td class="num">78.5</td><td class="num">44%</td></tr><tr><td>OLM</td><td class="num">12</td><td class="num">78.3</td><td class="num">42%</td></tr><tr><td>WHITE FOX</td><td class="num">17</td><td class="num">78.2</td><td class="num">53%</td></tr><tr><td>Production I.G</td><td class="num">33</td><td class="num">77.9</td><td class="num">52%</td></tr><tr><td>Shaft</td><td class="num">18</td><td class="num">77.9</td><td class="num">39%</td></tr><tr><td>TMS Entertainment</td><td class="num">22</td><td class="num">77.0</td><td class="num">55%</td></tr><tr><td>CloverWorks</td><td class="num">26</td><td class="num">76.9</td><td class="num">50%</td></tr><tr><td>Kyoto Animation</td><td class="num">23</td><td class="num">76.9</td><td class="num">30%</td></tr><tr><td>david production</td><td class="num">15</td><td class="num">76.8</td><td class="num">27%</td></tr><tr><td>Toei Animation</td><td class="num">13</td><td class="num">76.8</td><td class="num">31%</td></tr><tr><td>Studio Pierrot</td><td class="num">18</td><td class="num">75.1</td><td class="num">33%</td></tr><tr><td>P.A.WORKS</td><td class="num">15</td><td class="num">74.9</td><td class="num">20%</td></tr><tr><td>A-1 Pictures</td><td class="num">56</td><td class="num">74.9</td><td class="num">29%</td></tr><tr><td>Brain&#x27;s Base</td><td class="num">18</td><td class="num">74.8</td><td class="num">22%</td></tr><tr><td>Kinema Citrus</td><td class="num">11</td><td class="num">74.1</td><td class="num">27%</td></tr><tr><td>Doga Kobo</td><td class="num">23</td><td class="num">73.5</td><td class="num">13%</td></tr><tr><td>LIDENFILMS</td><td class="num">14</td><td class="num">73.4</td><td class="num">14%</td></tr><tr><td>8-bit</td><td class="num">17</td><td class="num">73.3</td><td class="num">24%</td></tr><tr><td>Lerche</td><td class="num">20</td><td class="num">73.0</td><td class="num">10%</td></tr><tr><td>Studio DEEN</td><td class="num">23</td><td class="num">72.4</td><td class="num">17%</td></tr><tr><td>J.C.STAFF</td><td class="num">67</td><td class="num">71.6</td><td class="num">9%</td></tr><tr><td>feel.</td><td class="num">13</td><td class="num">70.8</td><td class="num">23%</td></tr><tr><td>SILVER LINK.</td><td class="num">34</td><td class="num">69.5</td><td class="num">0%</td></tr><tr><td>diomedéa</td><td class="num">11</td><td class="num">66.8</td><td class="num">0%</td></tr></tbody></table></div></details>
+      </div>
+      <div class="cbody">
+        <span class="tag">Chart 4 · Studios</span>
+        <h3>The busiest studio isn't the best reviewed.</h3>
+        <div class="look"><b>What you're looking at:</b> further right = more shows on the list. Higher up = better average score. Top right is the hard part: lots of shows, all good.</div>
+        <ul>
+          <li><b>J.C.STAFF:</b> the most shows (67) and a below-average 71.6</li>
+          <li><b>WIT STUDIO:</b> the best average (80.8) from 16 shows</li>
+          <li><b>MADHOUSE:</b> 43 shows and still 78.9, the best average of any studio with 30 or more</li>
+          <li><b>The read:</b> studio output and studio reputation are two different rankings</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Chart 5 -->
+    <div class="ccard">
+      <div class="cviz">
+        <p class="ct">Share of shows scoring 80 or higher, by genre</p>
+        <p class="cs">Percent of titles. A show can carry several genres. Genres with 15+ shows.</p>
+        <div class="host" style="height:454px"><canvas id="cGenre" role="img" aria-label="Bar chart: share of shows scoring 80 or higher by genre. Sports is highest at 56 percent and Ecchi is lowest at 6 percent."></canvas></div>
+        <details class="twin"><summary>See the numbers</summary><div class="scroll"><table><thead><tr><th>Genre</th><th class="num">Shows</th><th class="num">Average score</th><th class="num">Score 80+</th></tr></thead><tbody><tr><td>Sports</td><td class="num">32</td><td class="num">79.7</td><td class="num">56%</td></tr><tr><td>Thriller</td><td class="num">56</td><td class="num">77.2</td><td class="num">50%</td></tr><tr><td>Psychological</td><td class="num">128</td><td class="num">76.7</td><td class="num">47%</td></tr><tr><td>Music</td><td class="num">24</td><td class="num">78.0</td><td class="num">46%</td></tr><tr><td>Drama</td><td class="num">365</td><td class="num">76.7</td><td class="num">40%</td></tr><tr><td>Mystery</td><td class="num">149</td><td class="num">76.0</td><td class="num">36%</td></tr><tr><td>Supernatural</td><td class="num">261</td><td class="num">74.8</td><td class="num">31%</td></tr><tr><td>Adventure</td><td class="num">274</td><td class="num">74.5</td><td class="num">30%</td></tr><tr><td>Slice of Life</td><td class="num">272</td><td class="num">75.5</td><td class="num">29%</td></tr><tr><td>Sci-Fi</td><td class="num">152</td><td class="num">74.5</td><td class="num">28%</td></tr><tr><td>Action</td><td class="num">490</td><td class="num">73.6</td><td class="num">25%</td></tr><tr><td>Mecha</td><td class="num">26</td><td class="num">73.1</td><td class="num">23%</td></tr><tr><td>Comedy</td><td class="num">498</td><td class="num">73.6</td><td class="num">22%</td></tr><tr><td>Fantasy</td><td class="num">373</td><td class="num">72.7</td><td class="num">21%</td></tr><tr><td>Horror</td><td class="num">55</td><td class="num">71.1</td><td class="num">20%</td></tr><tr><td>Romance</td><td class="num">369</td><td class="num">72.0</td><td class="num">16%</td></tr><tr><td>Ecchi</td><td class="num">141</td><td class="num">68.1</td><td class="num">6%</td></tr></tbody></table></div></details>
+      </div>
+      <div class="cbody">
+        <span class="tag">Chart 5 · Genre</span>
+        <h3>Sports anime is the most reliable genre on the list.</h3>
+        <div class="look"><b>What you're looking at:</b> for each genre, how many of its shows reach 80 or higher.</div>
+        <ul>
+          <li><b>Sports: 56%</b> reach 80+, from 32 shows</li>
+          <li><b>Comedy:</b> the most common genre (498 shows), 22% reach 80+</li>
+          <li><b>Ecchi: 6%</b>, the lowest of any genre</li>
+          <li><b>The read:</b> the four most common genres (Comedy, Action, Fantasy and Romance) all land below the list's overall 26%</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="subhead">What didn't matter</div>
+    <p class="lead">A finding of "no difference" is still a finding. Anime releases in four seasons a year, and fans argue about which one gets the best shows. The average score barely moves.</p>
+    <div class="tiles"><div class="tile"><div class="tk">Winter</div><div class="tv">74.0</div><div class="tn">213 shows</div></div><div class="tile"><div class="tk">Spring</div><div class="tv">74.6</div><div class="tn">282 shows</div></div><div class="tile"><div class="tk">Summer</div><div class="tv">73.0</div><div class="tn">231 shows</div></div><div class="tile"><div class="tk">Fall</div><div class="tv">74.5</div><div class="tn">267 shows</div></div></div>
+  </div>
+</section>
+
+<section class="soft-bg" id="explore">
+  <div class="wrap">
+    <div class="shead">
+      <div class="eyebrow"><span class="bar"></span> Explore the numbers</div>
+      <h2>Hover the chart. Scan the tables.</h2>
+      <p>All 993 shows on one chart, then the lists behind the findings.</p>
+    </div>
+
+    <div class="viz wide">
+      <div class="vh"><div><h3>Does a bigger audience mean a better score?</h3><p class="vs">Each dot is one show. Further right = more followers. Higher = better score. The bottom scale is stretched so smaller shows aren't bunched together. Hover or tap a dot for its title.</p></div><span class="live">Live</span></div>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>First season</span><span><i style="background:var(--series-2)"></i>Sequel</span></div>
+      <div class="host" style="height:400px"><canvas id="cScatter" role="img" aria-label="Scatter chart of 993 shows: followers against score. The biggest quarter of shows averages 78.6 and the smallest quarter averages 70.6."></canvas></div>
+      <div class="vf"><b>Read:</b> bigger shows do score higher, but loosely. The quarter of the list with the most followers averages <b>78.6</b>; the quarter with the fewest averages <b>70.6</b>. The link between the two is moderate (correlation 0.42, where 0 is none and 1 is perfect). Sequels (pink) average a higher score than first seasons at every audience size.</div>
+      <details class="twin"><summary>See the numbers</summary><div class="scroll"><table><thead><tr><th>Group by followers</th><th class="num">Shows</th><th class="num">Followers</th><th class="num">Average score</th></tr></thead><tbody><tr><td>Biggest quarter</td><td class="num">249</td><td class="num">212,850 to 1,089,419</td><td class="num">78.6</td></tr><tr><td>Second quarter</td><td class="num">248</td><td class="num">127,754 to 212,344</td><td class="num">74.5</td></tr><tr><td>Third quarter</td><td class="num">248</td><td class="num">87,648 to 127,547</td><td class="num">72.7</td></tr><tr><td>Smallest quarter</td><td class="num">248</td><td class="num">63,634 to 87,571</td><td class="num">70.6</td></tr></tbody></table></div></details>
+    </div>
+
+    <div class="tbl-grid">
+      <div class="tbl">
+        <div class="cap">Sequels that beat their previous season by the most</div>
+        <div class="scroll"><table><thead><tr><th>Sequel</th><th class="num">Season before</th><th class="num">This season</th><th class="num">Change</th></tr></thead><tbody><tr><td>Clannad: After Story</td><td class="num">77</td><td class="num">88</td><td class="num"><span class="up">+11</span></td></tr><tr><td>Owarimonogatari Second Season</td><td class="num">79</td><td class="num">89</td><td class="num"><span class="up">+10</span></td></tr><tr><td>BLEACH: Thousand-Year Blood War</td><td class="num">79</td><td class="num">88</td><td class="num"><span class="up">+9</span></td></tr><tr><td>Monogatari Series Second Season</td><td class="num">79</td><td class="num">88</td><td class="num"><span class="up">+9</span></td></tr><tr><td>My Hero Academia Season 6</td><td class="num">73</td><td class="num">82</td><td class="num"><span class="up">+9</span></td></tr></tbody></table></div>
+      </div>
+      <div class="tbl">
+        <div class="cap">Sequels that fell the furthest</div>
+        <div class="scroll"><table><thead><tr><th>Sequel</th><th class="num">Season before</th><th class="num">This season</th><th class="num">Change</th></tr></thead><tbody><tr><td>The Promised Neverland Season 2</td><td class="num">83</td><td class="num">51</td><td class="num"><span class="down">-32</span></td></tr><tr><td>Boruto: Naruto Next Generations</td><td class="num">82</td><td class="num">56</td><td class="num"><span class="down">-26</span></td></tr><tr><td>One-Punch Man Season 3</td><td class="num">74</td><td class="num">50</td><td class="num"><span class="down">-24</span></td></tr><tr><td>Dragon Ball GT</td><td class="num">81</td><td class="num">63</td><td class="num"><span class="down">-18</span></td></tr><tr><td>Seiren</td><td class="num">71</td><td class="num">59</td><td class="num"><span class="down">-12</span></td></tr></tbody></table></div>
+      </div>
+    </div>
+    <p class="lead" style="margin:14px 0 26px;font-size:13.5px">A pair is a sequel and the earlier TV series AniList links as its prequel, counted only when that series aired first. A few links join shows that share a world more than a storyline.</p>
+
+    <div class="tbl">
+      <div class="cap">Loved by a smaller crowd: score of 85+ from the less-followed half of the list</div>
+      <div class="scroll"><table><thead><tr><th>Show</th><th class="num">Year</th><th class="num">Score</th><th class="num">Followers</th></tr></thead><tbody><tr><td>Gintama Season 3</td><td class="num">2015</td><td class="num">90</td><td class="num">122,134</td></tr><tr><td>Owarimonogatari Second Season</td><td class="num">2017</td><td class="num">89</td><td class="num">126,093</td></tr><tr><td>Gintama Season 2</td><td class="num">2011</td><td class="num">89</td><td class="num">112,345</td></tr><tr><td>Gintama Season 2 Part 2</td><td class="num">2012</td><td class="num">89</td><td class="num">86,081</td></tr><tr><td>Gintama Season 4</td><td class="num">2017</td><td class="num">89</td><td class="num">84,535</td></tr><tr><td>BLEACH: Thousand-Year Blood War - The Calamity</td><td class="num">2026</td><td class="num">88</td><td class="num">104,837</td></tr><tr><td>BLEACH: Thousand-Year Blood War - The Conflict</td><td class="num">2024</td><td class="num">86</td><td class="num">127,451</td></tr><tr><td>OSHI NO KO Season 3</td><td class="num">2026</td><td class="num">86</td><td class="num">117,310</td></tr><tr><td>The Dangers in My Heart Season 2</td><td class="num">2024</td><td class="num">86</td><td class="num">110,692</td></tr><tr><td>MUSHI-SHI The Next Passage</td><td class="num">2014</td><td class="num">86</td><td class="num">69,339</td></tr><tr><td>Hajime no Ippo: The Fighting! New Challenger</td><td class="num">2009</td><td class="num">86</td><td class="num">63,649</td></tr><tr><td>Dr. STONE SCIENCE FUTURE Cour 2</td><td class="num">2025</td><td class="num">85</td><td class="num">94,060</td></tr><tr><td>Bungo Stray Dogs 5</td><td class="num">2023</td><td class="num">85</td><td class="num">84,133</td></tr></tbody></table></div>
+    </div>
+    <p class="lead" style="margin:14px 0 0">All 13 are sequels. Later seasons of well-loved shows keep the high score but only part of the audience, which is how they land in the less-followed half.</p>
+  </div>
+</section>
+
+<section id="build">
+  <div class="wrap">
+    <div class="shead">
+      <div class="eyebrow"><span class="bar"></span> How I built it</div>
+      <h2>The engineering behind the brief.</h2>
+      <p>This is the part that matters for a hiring manager: the analysis above isn't a spreadsheet. It's a pipeline that pulls the data, checks it, computes every number twice, and writes the report. One command runs all of it.</p>
+    </div>
+
+    <div class="steps">
+      <div class="step"><span class="sn">Step 1</span><h4>Ingest</h4><p>Pulls 1,000 shows from AniList's public API, 50 at a time, pausing between requests so it stays well under the rate limit.</p><span class="f">ingest.py</span></div>
+      <div class="step"><span class="sn">Step 2</span><h4>Validate</h4><p>Checks every row against 11 rules. A row that fails is set aside with a reason, never quietly fixed.</p><span class="f">validate.py</span></div>
+      <div class="step"><span class="sn">Step 3</span><h4>Analyze</h4><p>Computes the scores, shares, medians and sequel pairs in plain Python.</p><span class="f">analytics.py</span></div>
+      <div class="step"><span class="sn">Step 4</span><h4>Cross-check</h4><p>Loads the data into a database and computes it all again in SQL. If one number differs, the run stops.</p><span class="f">sql_mirror.py</span></div>
+      <div class="step"><span class="sn">Step 5</span><h4>Report</h4><p>Writes a plain-language brief and the data file this page draws its charts from.</p><span class="f">report.py</span></div>
+    </div>
+
+    <div class="subhead">The same metrics, written in SQL</div>
+    <p class="lead">Python is the main path. The SQL below is a second, independent version of each metric, run on SQLite. It sticks to standard SQL (CTEs and window functions), so it should port to Postgres, Snowflake or BigQuery with small changes. I have only run it on SQLite. Pick a tab to read each query.</p>
+    <div class="sqlwrap">
+      <div class="sqltabs" role="tablist" aria-label="SQL queries"><button class="sqltab" role="tab" aria-selected="true" data-pane="sql1" data-file="sql/01_source_material.sql"><span class="no">01</span><span><span class="tt">Source material</span><span class="td">CTE · RANK() · share of total</span></span></button><button class="sqltab" role="tab" aria-selected="false" data-pane="sql2" data-file="sql/02_run_length.sql"><span class="no">02</span><span><span class="tt">Run length</span><span class="td">CASE buckets · median by window</span></span></button><button class="sqltab" role="tab" aria-selected="false" data-pane="sql3" data-file="sql/03_sequel_effect.sql"><span class="no">03</span><span><span class="tt">Sequel effect</span><span class="td">paired rows · ROW_NUMBER()</span></span></button><button class="sqltab" role="tab" aria-selected="false" data-pane="sql4" data-file="sql/04_studio_leaderboard.sql"><span class="no">04</span><span><span class="tt">Studio leaderboard</span><span class="td">JOIN · HAVING · two RANK()s</span></span></button><button class="sqltab" role="tab" aria-selected="false" data-pane="sql5" data-file="sql/07_data_quality_audit.sql"><span class="no">07</span><span><span class="tt">Data-quality audit</span><span class="td">UNION ALL · NULL handling</span></span></button></div>
+      <div class="sqlpane">
+        <div class="sqlbar"><span id="sqlFile">sql/01_source_material.sql</span><span>SQLite 3</span></div>
+        <pre class="sqlcode language-sql" id="sql1"><code class="language-sql">-- 01 · Source material
+-- How often does each kind of source turn into an acclaimed show (80+)?
+WITH scored AS (
+    SELECT source,
+           score,
+           CASE WHEN score &gt;= 80 THEN 1 ELSE 0 END AS acclaimed
+    FROM anime
+)
+SELECT source                                       AS name,
+       COUNT(*)                                     AS titles,
+       100.0 * COUNT(*) / SUM(COUNT(*)) OVER ()     AS share_pct,
+       AVG(score)                                   AS avg_score,
+       100.0 * SUM(acclaimed) / COUNT(*)            AS acclaimed_pct,
+       RANK() OVER (ORDER BY AVG(score) DESC)       AS score_rank
+FROM scored
+GROUP BY source
+ORDER BY titles DESC;</code></pre><pre class="sqlcode language-sql" id="sql2" hidden><code class="language-sql">-- 02 · Run length
+-- Do shows that get more episodes score higher and draw bigger audiences?
+-- The median is built by hand with window functions so it runs on any database.
+WITH bucketed AS (
+    SELECT CASE WHEN episodes &lt;= 13 THEN &#x27;13 or fewer&#x27;
+                WHEN episodes &lt;= 26 THEN &#x27;14 to 26&#x27;
+                ELSE &#x27;27 or more&#x27; END AS name,
+           score,
+           popularity
+    FROM anime
+),
+ranked AS (
+    SELECT name, score, popularity,
+           ROW_NUMBER() OVER (PARTITION BY name ORDER BY popularity) AS position,
+           COUNT(*)     OVER (PARTITION BY name)                     AS group_size
+    FROM bucketed
+)
+SELECT name,
+       COUNT(*)                                                    AS titles,
+       100.0 * COUNT(*) / (SELECT COUNT(*) FROM anime)             AS share_pct,
+       AVG(score)                                                  AS avg_score,
+       100.0 * SUM(CASE WHEN score &gt;= 80 THEN 1 ELSE 0 END) / COUNT(*) AS acclaimed_pct,
+       AVG(CASE WHEN position IN ((group_size + 1) / 2, (group_size + 2) / 2)
+                THEN popularity END)                               AS median_followers
+FROM ranked
+GROUP BY name
+ORDER BY name;</code></pre><pre class="sqlcode language-sql" id="sql3" hidden><code class="language-sql">-- 03 · The sequel effect
+-- Sequels score higher as a group. Is that because shows improve,
+-- or because only good shows get a sequel? Compare each sequel with
+-- the season that came right before it.
+WITH pairs AS (
+    SELECT id,
+           score,
+           prequel_score,
+           score - prequel_score                  AS score_change,
+           1.0 * popularity / prequel_popularity  AS audience_kept
+    FROM anime
+    WHERE prequel_id IS NOT NULL
+),
+ranked AS (
+    SELECT pairs.*,
+           ROW_NUMBER() OVER (ORDER BY audience_kept) AS position,
+           COUNT(*)     OVER ()                       AS pair_count
+    FROM pairs
+)
+SELECT (SELECT COUNT(*)   FROM anime WHERE is_sequel = 1)  AS sequel_titles,
+       (SELECT COUNT(*)   FROM anime WHERE is_sequel = 0)  AS first_titles,
+       (SELECT AVG(score) FROM anime WHERE is_sequel = 1)  AS sequel_avg_score,
+       (SELECT AVG(score) FROM anime WHERE is_sequel = 0)  AS first_avg_score,
+       COUNT(*)                                            AS pairs,
+       AVG(prequel_score)                                  AS pair_prequel_avg_score,
+       AVG(score)                                          AS pair_sequel_avg_score,
+       AVG(score_change)                                   AS pair_avg_change,
+       100.0 * SUM(CASE WHEN score_change &gt; 0 THEN 1 ELSE 0 END) / COUNT(*) AS pair_up_pct,
+       100.0 * SUM(CASE WHEN score_change = 0 THEN 1 ELSE 0 END) / COUNT(*) AS pair_same_pct,
+       100.0 * SUM(CASE WHEN score_change &lt; 0 THEN 1 ELSE 0 END) / COUNT(*) AS pair_down_pct,
+       100.0 * AVG(CASE WHEN position IN ((pair_count + 1) / 2, (pair_count + 2) / 2)
+                        THEN audience_kept END)            AS median_audience_kept_pct,
+       100.0 * SUM(CASE WHEN audience_kept &lt; 1 THEN 1 ELSE 0 END) / COUNT(*) AS smaller_audience_pct
+FROM ranked;</code></pre><pre class="sqlcode language-sql" id="sql4" hidden><code class="language-sql">-- 04 · Studio leaderboard
+-- Studios with at least 10 titles on the list, ranked two ways:
+-- by how much they make and by how well it is received.
+SELECT s.studio                                         AS name,
+       COUNT(*)                                         AS titles,
+       AVG(a.score)                                     AS avg_score,
+       100.0 * SUM(CASE WHEN a.score &gt;= 80 THEN 1 ELSE 0 END) / COUNT(*) AS acclaimed_pct,
+       RANK() OVER (ORDER BY COUNT(*) DESC)             AS volume_rank,
+       RANK() OVER (ORDER BY AVG(a.score) DESC)         AS score_rank
+FROM anime_studio AS s
+JOIN anime        AS a ON a.id = s.anime_id
+GROUP BY s.studio
+HAVING COUNT(*) &gt;= 10
+ORDER BY avg_score DESC, name;</code></pre><pre class="sqlcode language-sql" id="sql5" hidden><code class="language-sql">-- 07 · Data-quality audit
+-- Runs on the raw pull, before any cleaning. One row per rule.
+SELECT &#x27;still airing (score not final)&#x27; AS rule, COUNT(*) AS rows_caught
+FROM raw_anime WHERE status &lt;&gt; &#x27;FINISHED&#x27;
+UNION ALL
+SELECT &#x27;missing episode count&#x27;, COUNT(*) FROM raw_anime WHERE episodes IS NULL
+UNION ALL
+SELECT &#x27;missing score&#x27;, COUNT(*) FROM raw_anime WHERE score IS NULL
+UNION ALL
+SELECT &#x27;score outside 1-100&#x27;, COUNT(*) FROM raw_anime WHERE score NOT BETWEEN 1 AND 100
+UNION ALL
+SELECT &#x27;duplicate id&#x27;, COUNT(*) - COUNT(DISTINCT id) FROM raw_anime
+UNION ALL
+SELECT &#x27;not a Japanese TV series&#x27;, COUNT(*) FROM raw_anime WHERE format &lt;&gt; &#x27;TV&#x27; OR country &lt;&gt; &#x27;JP&#x27;
+UNION ALL
+SELECT &#x27;missing release year&#x27;, COUNT(*) FROM raw_anime WHERE year IS NULL
+UNION ALL
+SELECT &#x27;missing source material&#x27;, COUNT(*) FROM raw_anime WHERE source IS NULL;</code></pre>
+      </div>
+    </div>
+
+    <div class="subhead">The safety net that catches bad data</div>
+    <div class="qgrid">
+      <div class="qbox"><div class="qk">Rows held back from the analysis</div><div class="qv">7</div><div class="qn">All 7 are real shows that are still airing</div></div>
+      <div class="qbox"><div class="qk">Numbers computed twice</div><div class="qv">218</div><div class="qn">Python and SQL agree on every one</div></div>
+      <div class="qbox"><div class="qk">Automated tests</div><div class="qv">20</div><div class="qn">Including 9 with deliberately broken rows</div></div>
+    </div>
+    <div class="tbl">
+      <div class="cap">The 7 rows the data check held back</div>
+      <div class="scroll"><table><thead><tr><th>Show</th><th>Why it was held back</th></tr></thead><tbody><tr><td>ONE PIECE</td><td>still airing - its score and episode count aren&#x27;t final</td></tr><tr><td>The Apothecary Diaries Season 3</td><td>still airing - its score and episode count aren&#x27;t final</td></tr><tr><td>Black Clover Season 2</td><td>still airing - its score and episode count aren&#x27;t final</td></tr><tr><td>Detective Conan</td><td>still airing - its score and episode count aren&#x27;t final</td></tr><tr><td>The Exiled Heavy Knight Knows How to Game the System</td><td>still airing - its score and episode count aren&#x27;t final</td></tr><tr><td>Firefly Wedding</td><td>still airing - its score and episode count aren&#x27;t final</td></tr><tr><td>Even the Student Council Has Its Holes!</td><td>still airing - its score and episode count aren&#x27;t final</td></tr></tbody></table></div>
+    </div>
+    <p class="lead" style="margin:14px 0 0">This pull was clean apart from those 7: no duplicates, no missing scores, no impossible values. To prove the other rules work, the tests feed the checker made-up broken rows (a score of 140, a negative episode count, a year of 2099, a duplicate ID). Those rows live only in the test file and never touch the real data.</p>
+  </div>
+</section>
+
+<section class="soft-bg" id="skills">
+  <div class="wrap">
+    <div class="shead">
+      <div class="eyebrow"><span class="bar"></span> What this shows I can do</div>
+      <h2>The skills behind the project.</h2>
+      <p>The quick version for anyone scanning portfolios.</p>
+    </div>
+    <div class="skills">
+      <div class="skill"><h4>Data engineering</h4><div class="chips"><span class="chip">Python</span><span class="chip">API ingestion</span><span class="chip">GraphQL</span><span class="chip">rate limiting</span><span class="chip">JSON</span><span class="chip">SQLite</span></div></div>
+      <div class="skill"><h4>SQL</h4><div class="chips"><span class="chip">CTEs</span><span class="chip">window functions</span><span class="chip">RANK / NTILE / LAG</span><span class="chip">medians by hand</span><span class="chip">UNION ALL</span></div></div>
+      <div class="skill"><h4>Analytics</h4><div class="chips"><span class="chip">paired comparison</span><span class="chip">selection bias</span><span class="chip">correlation</span><span class="chip">segmentation</span></div></div>
+      <div class="skill"><h4>Data quality</h4><div class="chips"><span class="chip">validation rules</span><span class="chip">quarantine</span><span class="chip">Python-vs-SQL reconciliation</span><span class="chip">unit tests</span></div></div>
+      <div class="skill"><h4>Visualization</h4><div class="chips"><span class="chip">Chart.js</span><span class="chip">colorblind-safe palette</span><span class="chip">table views</span><span class="chip">responsive</span></div></div>
+      <div class="skill"><h4>Communication</h4><div class="chips"><span class="chip">plain-English briefs</span><span class="chip">honest caveats</span><span class="chip">stakeholder framing</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="sources">
+  <div class="wrap">
+    <div class="shead">
+      <div class="eyebrow"><span class="bar"></span> Check the work</div>
+      <h2>Sources, and what this can't tell you.</h2>
+      <p>The data is real and public. Scores and follower counts change every day, so a fresh pull will differ a little from the numbers on this page.</p>
+    </div>
+    <div class="srcs">
+      <a class="src" href="https://anilist.co/search/anime?format=TV&sort=POPULARITY_DESC" target="_blank" rel="noopener"><div class="st">The list itself — AniList ↗</div><div class="sd">TV anime sorted by popularity. The top 1,000 are the data set.</div></a>
+      <a class="src" href="https://docs.anilist.co/" target="_blank" rel="noopener"><div class="st">AniList API documentation ↗</div><div class="sd">The public GraphQL API the pipeline reads from. Free for non-commercial use.</div></a>
+    </div>
+    <div class="honest">
+      <h3>What's real, what's derived, what's limited</h3>
+      <p><b>Real</b> — every score, follower count, episode count, source, studio, genre and sequel link comes from AniList, pulled December 13, 2026.</p>
+      <p><b>Derived</b> — averages, shares, medians, the "80 or higher" cutoff and the sequel pairs are my calculations. Each sequel is matched to the earlier TV season AniList lists as its prequel, and only when that season aired first.</p>
+      <p><b>Limited</b> — the list is the 1,000 most-followed shows, so it describes hits. It can't say why a flop flopped. AniList is an English-language site, so this is its members' taste, not Japan's TV ratings.</p>
+      <p><b>Patterns, not causes</b> — nothing here proves that a manga source or a longer run makes a show better. The sequel chart shows how easily a gap like that can come from who gets counted.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div><div class="fb">Animeinsights</div>A portfolio project on the 1,000 most-followed TV anime: real public data, a Python + SQL pipeline, and a brief anyone can read.</div>
+      <div><h5>Explore</h5><a href="index.html">← Back to portfolio</a><a href="hoopinsights.html">Hoopinsights (the basketball one)</a></div>
+      <div><h5>Built by</h5><a href="https://linkedin.com/in/delmanuelcruz" target="_blank" rel="noopener">Del Cruz · LinkedIn</a><span>Co-authored with Claude Code</span></div>
+    </div>
+    <div class="fine">© 2026 Del Cruz · Data from AniList, pulled December 13, 2026 · Unofficial: not affiliated with AniList, any studio or any publisher. Show titles belong to their owners.</div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js"></script>
+<script id="site-data" type="application/json">{"overview":{"titles":993,"avg_score":74.1,"median_followers":127754,"min_followers":63634,"max_followers":1089419,"first_year":1986,"last_year":2026,"acclaimed_pct":26.0},"by_source":[{"name":"Manga","titles":524,"share_pct":52.8,"avg_score":75.8,"acclaimed_pct":34.0,"median_followers":138838},{"name":"Light novel","titles":311,"share_pct":31.3,"avg_score":71.2,"acclaimed_pct":15.0,"median_followers":123288},{"name":"Original","titles":99,"share_pct":10.0,"avg_score":75.2,"acclaimed_pct":20.0,"median_followers":106977},{"name":"Other","titles":28,"share_pct":2.8,"avg_score":72.8,"acclaimed_pct":29.0,"median_followers":100277},{"name":"Visual novel","titles":18,"share_pct":1.8,"avg_score":73.3,"acclaimed_pct":33.0,"median_followers":139790},{"name":"Video game","titles":13,"share_pct":1.3,"avg_score":69.5,"acclaimed_pct":0.0,"median_followers":94982}],"by_length":[{"name":"13 or fewer","titles":737,"share_pct":74.2,"avg_score":72.9,"acclaimed_pct":21.0,"median_followers":116126},{"name":"14 to 26","titles":205,"share_pct":20.6,"avg_score":77.3,"acclaimed_pct":40.0,"median_followers":172238},{"name":"27 or more","titles":51,"share_pct":5.1,"avg_score":78.8,"acclaimed_pct":45.0,"median_followers":152519}],"by_studio":[{"name":"WIT STUDIO","titles":16,"share_pct":1.6,"avg_score":80.8,"acclaimed_pct":69.0,"median_followers":295176},{"name":"Sunrise","titles":15,"share_pct":1.5,"avg_score":79.6,"acclaimed_pct":53.0,"median_followers":115203},{"name":"ufotable","titles":11,"share_pct":1.1,"avg_score":79.4,"acclaimed_pct":73.0,"median_followers":291794},{"name":"MADHOUSE","titles":43,"share_pct":4.3,"avg_score":78.9,"acclaimed_pct":53.0,"median_followers":167725},{"name":"bones","titles":38,"share_pct":3.8,"avg_score":78.8,"acclaimed_pct":34.0,"median_followers":226430},{"name":"MAPPA","titles":27,"share_pct":2.7,"avg_score":78.5,"acclaimed_pct":44.0,"median_followers":241575},{"name":"OLM","titles":12,"share_pct":1.2,"avg_score":78.3,"acclaimed_pct":42.0,"median_followers":164023},{"name":"WHITE FOX","titles":17,"share_pct":1.7,"avg_score":78.2,"acclaimed_pct":53.0,"median_followers":228696},{"name":"Production I.G","titles":33,"share_pct":3.3,"avg_score":77.9,"acclaimed_pct":52.0,"median_followers":124804},{"name":"Shaft","titles":18,"share_pct":1.8,"avg_score":77.9,"acclaimed_pct":39.0,"median_followers":132341},{"name":"TMS Entertainment","titles":22,"share_pct":2.2,"avg_score":77.0,"acclaimed_pct":55.0,"median_followers":140950},{"name":"CloverWorks","titles":26,"share_pct":2.6,"avg_score":76.9,"acclaimed_pct":50.0,"median_followers":202595},{"name":"Kyoto Animation","titles":23,"share_pct":2.3,"avg_score":76.9,"acclaimed_pct":30.0,"median_followers":186134},{"name":"david production","titles":15,"share_pct":1.5,"avg_score":76.8,"acclaimed_pct":27.0,"median_followers":205468},{"name":"Toei Animation","titles":13,"share_pct":1.3,"avg_score":76.8,"acclaimed_pct":31.0,"median_followers":107883},{"name":"Studio Pierrot","titles":18,"share_pct":1.8,"avg_score":75.1,"acclaimed_pct":33.0,"median_followers":226870},{"name":"P.A.WORKS","titles":15,"share_pct":1.5,"avg_score":74.9,"acclaimed_pct":20.0,"median_followers":105972},{"name":"A-1 Pictures","titles":56,"share_pct":5.6,"avg_score":74.9,"acclaimed_pct":29.0,"median_followers":189190},{"name":"Brain's Base","titles":18,"share_pct":1.8,"avg_score":74.8,"acclaimed_pct":22.0,"median_followers":106543},{"name":"Kinema Citrus","titles":11,"share_pct":1.1,"avg_score":74.1,"acclaimed_pct":27.0,"median_followers":156319},{"name":"Doga Kobo","titles":23,"share_pct":2.3,"avg_score":73.5,"acclaimed_pct":13.0,"median_followers":117310},{"name":"LIDENFILMS","titles":14,"share_pct":1.4,"avg_score":73.4,"acclaimed_pct":14.0,"median_followers":118612},{"name":"8-bit","titles":17,"share_pct":1.7,"avg_score":73.3,"acclaimed_pct":24.0,"median_followers":136604},{"name":"Lerche","titles":20,"share_pct":2.0,"avg_score":73.0,"acclaimed_pct":10.0,"median_followers":163562},{"name":"Studio DEEN","titles":23,"share_pct":2.3,"avg_score":72.4,"acclaimed_pct":17.0,"median_followers":101648},{"name":"J.C.STAFF","titles":67,"share_pct":6.7,"avg_score":71.6,"acclaimed_pct":9.0,"median_followers":98623},{"name":"feel.","titles":13,"share_pct":1.3,"avg_score":70.8,"acclaimed_pct":23.0,"median_followers":107888},{"name":"SILVER LINK.","titles":34,"share_pct":3.4,"avg_score":69.5,"acclaimed_pct":0.0,"median_followers":117307},{"name":"diomedéa","titles":11,"share_pct":1.1,"avg_score":66.8,"acclaimed_pct":0.0,"median_followers":83216}],"by_genre":[{"name":"Sports","titles":32,"share_pct":3.2,"avg_score":79.7,"acclaimed_pct":56.0,"median_followers":134862},{"name":"Music","titles":24,"share_pct":2.4,"avg_score":78.0,"acclaimed_pct":46.0,"median_followers":106882},{"name":"Thriller","titles":56,"share_pct":5.6,"avg_score":77.2,"acclaimed_pct":50.0,"median_followers":183860},{"name":"Drama","titles":365,"share_pct":36.8,"avg_score":76.7,"acclaimed_pct":40.0,"median_followers":155207},{"name":"Psychological","titles":128,"share_pct":12.9,"avg_score":76.7,"acclaimed_pct":47.0,"median_followers":166249},{"name":"Mystery","titles":149,"share_pct":15.0,"avg_score":76.0,"acclaimed_pct":36.0,"median_followers":152196},{"name":"Slice of Life","titles":272,"share_pct":27.4,"avg_score":75.5,"acclaimed_pct":29.0,"median_followers":122636},{"name":"Supernatural","titles":261,"share_pct":26.3,"avg_score":74.8,"acclaimed_pct":31.0,"median_followers":138074},{"name":"Sci-Fi","titles":152,"share_pct":15.3,"avg_score":74.5,"acclaimed_pct":28.0,"median_followers":131268},{"name":"Adventure","titles":274,"share_pct":27.6,"avg_score":74.5,"acclaimed_pct":30.0,"median_followers":142566},{"name":"Comedy","titles":498,"share_pct":50.2,"avg_score":73.6,"acclaimed_pct":22.0,"median_followers":127100},{"name":"Action","titles":490,"share_pct":49.3,"avg_score":73.6,"acclaimed_pct":25.0,"median_followers":138195},{"name":"Mecha","titles":26,"share_pct":2.6,"avg_score":73.1,"acclaimed_pct":23.0,"median_followers":111316},{"name":"Fantasy","titles":373,"share_pct":37.6,"avg_score":72.7,"acclaimed_pct":21.0,"median_followers":127151},{"name":"Romance","titles":369,"share_pct":37.2,"avg_score":72.0,"acclaimed_pct":16.0,"median_followers":114092},{"name":"Horror","titles":55,"share_pct":5.5,"avg_score":71.1,"acclaimed_pct":20.0,"median_followers":138945},{"name":"Ecchi","titles":141,"share_pct":14.2,"avg_score":68.1,"acclaimed_pct":6.0,"median_followers":118488}],"points":[{"t":"Attack on Titan","f":1089419,"s":85,"q":0},{"t":"Demon Slayer: Kimetsu no Yaiba","f":1023802,"s":82,"q":0},{"t":"JUJUTSU KAISEN","f":1007104,"s":84,"q":0},{"t":"Death Note","f":992609,"s":84,"q":0},{"t":"My Hero Academia","f":897987,"s":76,"q":0},{"t":"Hunter x Hunter (2011)","f":865533,"s":89,"q":0},{"t":"One-Punch Man","f":786456,"s":82,"q":0},{"t":"Tokyo Ghoul","f":761679,"s":76,"q":0},{"t":"Attack on Titan Season 2","f":755583,"s":85,"q":1},{"t":"Fullmetal Alchemist: Brotherhood","f":751110,"s":90,"q":0},{"t":"Naruto","f":748648,"s":80,"q":0},{"t":"Sword Art Online","f":739608,"s":70,"q":0},{"t":"Attack on Titan Season 3","f":707415,"s":86,"q":1},{"t":"My Hero Academia Season 2","f":670956,"s":79,"q":1},{"t":"Attack on Titan Final Season","f":663053,"s":87,"q":1},{"t":"Chainsaw Man","f":661948,"s":83,"q":0},{"t":"The Promised Neverland","f":648269,"s":83,"q":0},{"t":"Mob Psycho 100","f":645200,"s":84,"q":0},{"t":"Re:ZERO -Starting Life in Another World-","f":645136,"s":81,"q":0},{"t":"Assassination Classroom","f":644423,"s":79,"q":0},{"t":"Your lie in April","f":630890,"s":84,"q":0},{"t":"Attack on Titan Season 3 Part 2","f":629907,"s":89,"q":1},{"t":"Naruto: Shippuden","f":629238,"s":82,"q":1},{"t":"ERASED","f":621626,"s":81,"q":0},{"t":"My Hero Academia Season 3","f":614973,"s":79,"q":1},{"t":"Black Clover","f":613178,"s":79,"q":0},{"t":"Steins;Gate","f":612794,"s":89,"q":0},{"t":"HAIKYU!!","f":598408,"s":83,"q":0},{"t":"Rascal Does Not Dream of Bunny Girl Senpai","f":597838,"s":81,"q":0},{"t":"SPY x FAMILY","f":589804,"s":83,"q":0},{"t":"Kaguya-sama: Love is War","f":575619,"s":83,"q":0},{"t":"Dr. STONE","f":570837,"s":81,"q":0},{"t":"Vinland Saga","f":567135,"s":87,"q":0},{"t":"Violet Evergarden","f":562861,"s":85,"q":0},{"t":"Horimiya","f":562722,"s":81,"q":0},{"t":"Toradora!","f":556382,"s":77,"q":0},{"t":"Akame ga Kill!","f":553959,"s":73,"q":0},{"t":"No Game, No Life","f":553160,"s":77,"q":0},{"t":"Noragami","f":550790,"s":78,"q":0},{"t":"My Hero Academia Season 4","f":545728,"s":78,"q":1},{"t":"Bleach","f":543794,"s":79,"q":0},{"t":"The Seven Deadly Sins","f":542927,"s":72,"q":0},{"t":"KONOSUBA -God's blessing on this wonderful world!","f":533634,"s":79,"q":0},{"t":"Code Geass: Lelouch of the Rebellion","f":519529,"s":85,"q":0},{"t":"DARLING in the FRANXX","f":514936,"s":69,"q":0},{"t":"JUJUTSU KAISEN Season 2","f":514449,"s":86,"q":1},{"t":"Parasyte -the maxim-","f":513667,"s":81,"q":0},{"t":"Neon Genesis Evangelion","f":511045,"s":83,"q":0},{"t":"Frieren: Beyond Journey’s End","f":507436,"s":90,"q":0},{"t":"Demon Slayer: Kimetsu no Yaiba Entertainment District Arc","f":501162,"s":85,"q":1},{"t":"Fire Force","f":498493,"s":76,"q":0},{"t":"JoJo's Bizarre Adventure (TV)","f":494752,"s":77,"q":0},{"t":"That Time I Got Reincarnated as a Slime","f":480823,"s":80,"q":0},{"t":"Cowboy Bebop","f":480576,"s":86,"q":0},{"t":"One-Punch Man Season 2","f":479194,"s":74,"q":1},{"t":"Mushoku Tensei: Jobless Reincarnation","f":478068,"s":81,"q":0},{"t":"Death Parade","f":477573,"s":80,"q":0},{"t":"The Rising of the Shield Hero","f":474354,"s":76,"q":0},{"t":"Blue Exorcist","f":471113,"s":72,"q":0},{"t":"Solo Leveling","f":470494,"s":80,"q":0},{"t":"Kakegurui","f":466161,"s":70,"q":0},{"t":"Sword Art Online II","f":462719,"s":65,"q":1},{"t":"Classroom of the Elite","f":462619,"s":76,"q":0},{"t":"Mob Psycho 100 II","f":460856,"s":87,"q":1},{"t":"Tokyo Revengers","f":459052,"s":77,"q":0},{"t":"Attack on Titan Final Season Part 2","f":457883,"s":87,"q":1},{"t":"Angel Beats!","f":453490,"s":77,"q":0},{"t":"My Dress-Up Darling","f":449489,"s":80,"q":0},{"t":"Charlotte","f":446348,"s":76,"q":0},{"t":"Kaguya-sama: Love is War?","f":445734,"s":85,"q":1},{"t":"The Future Diary","f":441736,"s":69,"q":0},{"t":"Bungo Stray Dogs","f":431527,"s":77,"q":0},{"t":"My Hero Academia Season 5","f":426614,"s":73,"q":1},{"t":"Kill la Kill","f":424329,"s":79,"q":0},{"t":"Overlord","f":417685,"s":76,"q":0},{"t":"Tokyo Ghoul √A","f":417339,"s":67,"q":1},{"t":"Made in Abyss","f":416988,"s":84,"q":0},{"t":"Food Wars!","f":411707,"s":78,"q":0},{"t":"HAIKYU!! 2nd Season","f":408021,"s":86,"q":1},{"t":"Is It Wrong to Try to Pick Up Girls in a Dungeon?","f":407705,"s":73,"q":0},{"t":"Soul Eater","f":406013,"s":77,"q":0},{"t":"DAN DA DAN","f":405637,"s":83,"q":0},{"t":"The Devil is a Part-Timer!","f":404651,"s":75,"q":0},{"t":"Anohana: The Flower We Saw That Day","f":402536,"s":80,"q":0},{"t":"Another","f":395084,"s":71,"q":0},{"t":"Re:ZERO -Starting Life in Another World- Season 2","f":394933,"s":83,"q":1},{"t":"My Teen Romantic Comedy SNAFU","f":394277,"s":78,"q":0},{"t":"Gurren Lagann","f":393592,"s":85,"q":0},{"t":"Fairy Tail","f":390392,"s":72,"q":0},{"t":"Demon Slayer: Kimetsu no Yaiba Swordsmith Village Arc","f":388231,"s":80,"q":1},{"t":"KONOSUBA -God's blessing on this wonderful world! 2","f":386699,"s":80,"q":1},{"t":"Dororo","f":385248,"s":81,"q":0},{"t":"Hell’s Paradise","f":379041,"s":80,"q":0},{"t":"Assassination Classroom Second Season","f":378521,"s":83,"q":1},{"t":"Code Geass: Lelouch of the Rebellion R2","f":374433,"s":87,"q":1},{"t":"Demon Slayer: Kimetsu no Yaiba Mugen Train Arc","f":374162,"s":82,"q":1},{"t":"HAIKYU!! 3rd Season","f":370625,"s":87,"q":1},{"t":"PSYCHO-PASS","f":364809,"s":81,"q":0},{"t":"Love, Chunibyo & Other Delusions","f":363675,"s":76,"q":0},{"t":"Hyouka","f":360660,"s":78,"q":0},{"t":"Monster","f":356208,"s":88,"q":0},{"t":"JoJo's Bizarre Adventure: Stardust Crusaders","f":356028,"s":79,"q":1},{"t":"Fate/Zero","f":355791,"s":81,"q":0},{"t":"The Apothecary Diaries","f":352620,"s":87,"q":0},{"t":"Bakemonogatari","f":351224,"s":82,"q":0},{"t":"Dr. STONE: STONE WARS","f":344382,"s":81,"q":1},{"t":"Tower of God","f":343989,"s":74,"q":0},{"t":"OSHI NO KO","f":342247,"s":84,"q":0},{"t":"86 EIGHTY-SIX","f":339790,"s":83,"q":0},{"t":"BLUE LOCK","f":339220,"s":79,"q":0},{"t":"SPY x FAMILY Cour 2","f":339015,"s":81,"q":1},{"t":"Mushoku Tensei: Jobless Reincarnation Cour 2","f":338604,"s":85,"q":1},{"t":"Seraph of the End: Vampire Reign","f":338302,"s":73,"q":0},{"t":"Puella Magi Madoka Magica","f":337154,"s":83,"q":0},{"t":"Wotakoi: Love is Hard for Otaku","f":336959,"s":78,"q":0},{"t":"Miss Kobayashi's Dragon Maid","f":336860,"s":77,"q":0},{"t":"The Quintessential Quintuplets","f":335285,"s":75,"q":0},{"t":"That Time I Got Reincarnated as a Slime Season 2","f":333595,"s":82,"q":0},{"t":"Komi Can’t Communicate","f":331133,"s":76,"q":0},{"t":"The Eminence in Shadow","f":331083,"s":81,"q":0},{"t":"Solo Leveling Season 2 -Arise from the Shadow-","f":327961,"s":84,"q":1},{"t":"The Promised Neverland Season 2","f":327668,"s":51,"q":1},{"t":"To Your Eternity","f":326300,"s":81,"q":0},{"t":"JoJo's Bizarre Adventure: Diamond is Unbreakable","f":326151,"s":84,"q":1},{"t":"High School DxD","f":324281,"s":69,"q":0},{"t":"Re:ZERO -Starting Life in Another World- Season 2 Part 2","f":321140,"s":84,"q":1},{"t":"Fruits Basket (2019)","f":319719,"s":82,"q":0},{"t":"Noragami Aragoto","f":316908,"s":80,"q":1},{"t":"BANANA FISH","f":316348,"s":84,"q":0},{"t":"Tokyo Ghoul:re","f":316064,"s":61,"q":1},{"t":"Rent-a-Girlfriend","f":315518,"s":65,"q":0},{"t":"GOBLIN SLAYER","f":311793,"s":71,"q":0},{"t":"JoJo's Bizarre Adventure: Golden Wind","f":310073,"s":85,"q":1},{"t":"Clannad","f":309450,"s":77,"q":0},{"t":"Fire Force Season 2","f":309360,"s":78,"q":1},{"t":"The God of High School","f":306264,"s":69,"q":0},{"t":"Gintama","f":304235,"s":85,"q":0},{"t":"MASHLE: MAGIC AND MUSCLES","f":303386,"s":76,"q":0},{"t":"Kaguya-sama: Love is War -Ultra Romantic-","f":301763,"s":89,"q":1},{"t":"HAIKYU!! TO THE TOP","f":300790,"s":83,"q":1},{"t":"JoJo's Bizarre Adventure: Stardust Crusaders - Battle in Egypt","f":300768,"s":83,"q":1},{"t":"Durarara!!","f":300222,"s":78,"q":0},{"t":"Terror in Resonance","f":299669,"s":78,"q":0},{"t":"Sword Art Online: Alicization","f":296551,"s":75,"q":1},{"t":"Kaiju No. 8","f":296542,"s":81,"q":0},{"t":"Maid-Sama!","f":295688,"s":78,"q":0},{"t":"Call of the Night","f":295136,"s":79,"q":0},{"t":"Kuroko's Basketball","f":294817,"s":78,"q":0},{"t":"High School of the Dead","f":294278,"s":67,"q":0},{"t":"The Seven Deadly Sins: Revival of the Commandments","f":293136,"s":73,"q":1},{"t":"Demon Slayer: Kimetsu no Yaiba Hashira Training Arc","f":291794,"s":79,"q":1},{"t":"WONDER EGG PRIORITY","f":290578,"s":74,"q":0},{"t":"Saga of Tanya the Evil","f":289494,"s":78,"q":0},{"t":"Samurai Champloo","f":288122,"s":84,"q":0},{"t":"Vinland Saga Season 2","f":287939,"s":88,"q":1},{"t":"K-ON!","f":287518,"s":78,"q":0},{"t":"Beyond the Boundary","f":285315,"s":74,"q":0},{"t":"My Teen Romantic Comedy SNAFU TOO!","f":284658,"s":81,"q":1},{"t":"The Pet Girl of Sakurasou","f":283886,"s":78,"q":0},{"t":"Elfen Lied","f":283804,"s":68,"q":0},{"t":"That Time I Got Reincarnated as a Slime Season 2 Part 2","f":281391,"s":82,"q":1},{"t":"My Hero Academia Season 6","f":281175,"s":82,"q":1},{"t":"JUJUTSU KAISEN Season 3: The Culling Game Part 1","f":280136,"s":86,"q":1},{"t":"Mushoku Tensei: Jobless Reincarnation Season 2","f":277976,"s":81,"q":1},{"t":"BOCCHI THE ROCK!","f":277687,"s":87,"q":0},{"t":"The Misfit of Demon King Academy: History’s Strongest Demon King Reincarnates and Goes to School with His Descendants","f":275877,"s":72,"q":0},{"t":"Gachiakuta","f":275390,"s":82,"q":0},{"t":"DON'T TOY WITH ME, MISS NAGATORO","f":274756,"s":69,"q":0},{"t":"Nisekoi","f":274704,"s":73,"q":0},{"t":"Mob Psycho 100 III","f":274388,"s":87,"q":1},{"t":"Overlord II","f":274247,"s":76,"q":1},{"t":"Golden Time","f":273846,"s":75,"q":0},{"t":"Fullmetal Alchemist","f":273535,"s":79,"q":0},{"t":"Fate/stay night: Unlimited Blade Works","f":271911,"s":80,"q":1},{"t":"Classroom of the Elite Season 2","f":271602,"s":78,"q":1},{"t":"My Little Monster","f":268993,"s":72,"q":0},{"t":"Black Butler","f":267336,"s":72,"q":0},{"t":"Dragon Ball Z","f":267122,"s":81,"q":1},{"t":"The Irregular at Magic High School","f":266521,"s":70,"q":0},{"t":"Plastic Memories","f":266082,"s":77,"q":0},{"t":"Ouran High School Host Club","f":265202,"s":80,"q":0},{"t":"Food Wars! The Second Plate","f":265188,"s":78,"q":1},{"t":"BEASTARS","f":263519,"s":76,"q":0},{"t":"Serial Experiments Lain","f":262272,"s":80,"q":0},{"t":"HAIKYU!! TO THE TOP Part 2","f":261347,"s":85,"q":1},{"t":"Kimi ni Todoke: From Me to You","f":259887,"s":79,"q":0},{"t":"Black Lagoon","f":259778,"s":78,"q":0},{"t":"Prison School","f":255635,"s":73,"q":0},{"t":"Deadman Wonderland","f":255407,"s":67,"q":0},{"t":"TONIKAWA: Over The Moon For You","f":254466,"s":77,"q":0},{"t":"Date A Live","f":254375,"s":68,"q":0},{"t":"Overlord III","f":253824,"s":77,"q":1},{"t":"Chivalry of a Failed Knight","f":253416,"s":72,"q":0},{"t":"The Rising of the Shield Hero Season 2","f":253128,"s":65,"q":1},{"t":"The Ancient Magus' Bride","f":252050,"s":78,"q":0},{"t":"Masamune-kun's Revenge","f":251177,"s":66,"q":0},{"t":"Blue Spring Ride","f":250949,"s":75,"q":0},{"t":"Is It Wrong to Try to Pick Up Girls in a Dungeon? II","f":250645,"s":71,"q":1},{"t":"Zom 100: Bucket List of the Dead","f":250643,"s":76,"q":0},{"t":"SPY x FAMILY Season 2","f":247762,"s":80,"q":1},{"t":"Nichijou - My Ordinary Life","f":247030,"s":83,"q":0},{"t":"Fate/Zero Season 2","f":246863,"s":84,"q":1},{"t":"Guilty Crown","f":246480,"s":69,"q":0},{"t":"Tokyo Ghoul:re 2","f":244136,"s":62,"q":1},{"t":"Toilet-bound Hanako-kun","f":243996,"s":77,"q":0},{"t":"Log Horizon","f":243664,"s":76,"q":0},{"t":"Bungo Stray Dogs 2","f":243648,"s":81,"q":1},{"t":"Grand Blue Dreaming","f":242892,"s":82,"q":0},{"t":"Frieren: Beyond Journey’s End Season 2","f":242053,"s":87,"q":1},{"t":"Dragon Ball","f":242024,"s":78,"q":0},{"t":"Orange","f":241744,"s":75,"q":0},{"t":"Kakegurui xx","f":241575,"s":70,"q":1},{"t":"The Quintessential Quintuplets 2","f":241568,"s":79,"q":1},{"t":"SK8 the Infinity","f":239768,"s":79,"q":0},{"t":"DAN DA DAN Season 2","f":239534,"s":83,"q":1},{"t":"Arifureta: From Commonplace to World's Strongest","f":238579,"s":65,"q":0},{"t":"Danganronpa: The Animation","f":238300,"s":69,"q":0},{"t":"Magi: The Labyrinth of Magic","f":238083,"s":78,"q":0},{"t":"Delicious in Dungeon","f":236752,"s":85,"q":0},{"t":"Yuri!!! on ICE","f":236120,"s":78,"q":0},{"t":"Blood Blockade Battlefront","f":235703,"s":74,"q":0},{"t":"Summer Time Rendering","f":234466,"s":83,"q":0},{"t":"Food Wars! The Third Plate","f":232099,"s":78,"q":1},{"t":"My Teen Romantic Comedy SNAFU Climax!","f":231419,"s":82,"q":1},{"t":"Ranking of Kings","f":230536,"s":83,"q":0},{"t":"Boruto: Naruto Next Generations","f":230184,"s":56,"q":1},{"t":"Clannad: After Story","f":229231,"s":88,"q":1},{"t":"Domestic Girlfriend","f":228841,"s":63,"q":0},{"t":"Steins;Gate 0","f":228696,"s":84,"q":1},{"t":"Sword Art Online: Alicization - War of Underworld","f":227477,"s":75,"q":1},{"t":"Monthly Girls' Nozaki-kun","f":226762,"s":76,"q":0},{"t":"The Fragrant Flower Blooms With Dignity","f":226426,"s":84,"q":0},{"t":"Dragon Ball Super","f":225567,"s":73,"q":1},{"t":"Shikimori's Not Just a Cutie","f":224477,"s":68,"q":0},{"t":"Yona of the Dawn","f":223555,"s":79,"q":0},{"t":"Angels of Death","f":223429,"s":67,"q":0},{"t":"The Apothecary Diaries Season 2","f":223363,"s":88,"q":1},{"t":"Mushoku Tensei: Jobless Reincarnation Season 2 Part 2","f":223094,"s":83,"q":1},{"t":"Tengoku Daimakyo","f":220806,"s":81,"q":0},{"t":"March comes in like a lion","f":219066,"s":83,"q":0},{"t":"Alya Sometimes Hides Her Feelings in Russian","f":218779,"s":75,"q":0},{"t":"BLEACH: Thousand-Year Blood War","f":218428,"s":88,"q":1},{"t":"Lycoris Recoil","f":217625,"s":81,"q":0},{"t":"The Case Study of Vanitas","f":217157,"s":78,"q":0},{"t":"My Love Story with Yamada-kun at Lv999","f":216458,"s":77,"q":0},{"t":"given","f":215738,"s":83,"q":0},{"t":"NANA","f":215272,"s":85,"q":0},{"t":"SHIMONETA: A Boring World Where the Concept of Dirty Jokes Doesn’t Exist","f":212977,"s":69,"q":0},{"t":"The World's Finest Assassin Gets Reincarnated in Another World as an Aristocrat","f":212850,"s":72,"q":0},{"t":"How NOT to Summon a Demon Lord","f":212344,"s":66,"q":0},{"t":"Welcome to the N-H-K","f":210453,"s":82,"q":0},{"t":"Re:ZERO -Starting Life in Another World- Season 3","f":209907,"s":84,"q":1},{"t":"Dr. STONE New World","f":209225,"s":81,"q":1},{"t":"Fate/stay night: Unlimited Blade Works 2nd Season","f":208940,"s":82,"q":1},{"t":"The Seven Deadly Sins: Imperial Wrath of the Gods","f":207926,"s":63,"q":1},{"t":"Kiznaiver","f":207335,"s":71,"q":0},{"t":"Akashic Records of Bastard Magic Instructor","f":207048,"s":68,"q":0},{"t":"Cautious Hero: The Hero Is Overpowered but Overly Cautious","f":206950,"s":73,"q":0},{"t":"The Melancholy of Haruhi Suzumiya","f":205901,"s":76,"q":0},{"t":"86 EIGHTY-SIX Part 2","f":205893,"s":87,"q":1},{"t":"The Eminence in Shadow Season 2","f":205879,"s":82,"q":1},{"t":"Cells at Work!","f":205468,"s":73,"q":0},{"t":"Is It Wrong to Try to Pick Up Girls in a Dungeon? III","f":205397,"s":74,"q":1},{"t":"My Dress-Up Darling Season 2","f":205046,"s":82,"q":1},{"t":"Gate","f":203582,"s":74,"q":0},{"t":"91 Days","f":203482,"s":76,"q":0},{"t":"TRINITY SEVEN","f":203103,"s":67,"q":0},{"t":"Seraph of the End: Battle in Nagoya","f":202801,"s":75,"q":1},{"t":"Kabaneri of the Iron Fortress","f":202460,"s":71,"q":0},{"t":"High School DxD NEW","f":202439,"s":71,"q":1},{"t":"Bungo Stray Dogs 3","f":202210,"s":81,"q":1},{"t":"Sword Art Online: Alicization - War of Underworld Part 2","f":202183,"s":74,"q":1},{"t":"Shangri-La Frontier","f":201916,"s":80,"q":0},{"t":"WIND BREAKER","f":200144,"s":77,"q":0},{"t":"Black Bullet","f":200038,"s":67,"q":0},{"t":"MUSHI-SHI","f":199417,"s":85,"q":0},{"t":"That Time I Got Reincarnated as a Slime Season 3","f":198633,"s":78,"q":1},{"t":"Daily Lives of High School Boys","f":198195,"s":80,"q":0},{"t":"Classroom of the Elite Season 3","f":197634,"s":78,"q":1},{"t":"Dorohedoro","f":196790,"s":79,"q":0},{"t":"A Certain Magical Index","f":196037,"s":70,"q":0},{"t":"Haven't You Heard? I'm Sakamoto","f":195466,"s":73,"q":0},{"t":"Yamada and the Seven Witches","f":195305,"s":73,"q":0},{"t":"Kokoro Connect","f":195252,"s":75,"q":0},{"t":"My Hero Academia Season 7","f":195133,"s":82,"q":1},{"t":"The Disastrous Life of Saiki K. Season 2","f":195091,"s":83,"q":1},{"t":"Fate/stay night","f":193737,"s":69,"q":0},{"t":"Baccano!","f":193630,"s":81,"q":0},{"t":"Berserk","f":192886,"s":84,"q":0},{"t":"Higehiro: After Being Rejected, I Shaved and Took in a High School Runaway","f":192053,"s":70,"q":0},{"t":"MASHLE: MAGIC AND MUSCLES Season 2","f":191663,"s":78,"q":1},{"t":"Wise Man’s Grandchild","f":190944,"s":64,"q":0},{"t":"Fruits Basket Season 2","f":190527,"s":85,"q":1},{"t":"Eromanga Sensei","f":190157,"s":59,"q":0},{"t":"Fairy Tail Series 2","f":189893,"s":74,"q":1},{"t":"Nisemonogatari","f":189740,"s":79,"q":1},{"t":"Grimgar of Fantasy and Ash","f":188486,"s":74,"q":0},{"t":"BOFURI: I Don't Want to Get Hurt, so I'll Max Out My Defense.","f":188452,"s":73,"q":0},{"t":"Love, Chunibyo & Other Delusions - Heart Throb -","f":188004,"s":74,"q":1},{"t":"Kuroko's Basketball 2","f":187665,"s":80,"q":1},{"t":"KONOSUBA -God's blessing on this wonderful world! 3","f":187536,"s":82,"q":1},{"t":"Wistoria: Wand and Sword","f":187379,"s":79,"q":0},{"t":"Snow White with the Red Hair","f":186585,"s":77,"q":0},{"t":"Spice and Wolf","f":186169,"s":80,"q":0},{"t":"OSHI NO KO Season 2","f":186144,"s":85,"q":1},{"t":"Free! -Iwatobi Swim Club-","f":186134,"s":71,"q":0},{"t":"Scum's Wish","f":186064,"s":68,"q":0},{"t":"Hell’s Paradise Season 2","f":185646,"s":82,"q":1},{"t":"Vivy -Fluorite Eye's Song-","f":185522,"s":82,"q":0},{"t":"Overlord IV","f":184911,"s":80,"q":1},{"t":"Tomo-chan Is a Girl!","f":184775,"s":76,"q":0},{"t":"BLEND-S","f":184177,"s":70,"q":0},{"t":"The Angel Next Door Spoils Me Rotten","f":184013,"s":78,"q":0},{"t":"Mushoku Tensei: Jobless Reincarnation Season 3","f":182812,"s":86,"q":1},{"t":"Saekano: How to Raise a Boring Girlfriend","f":182774,"s":73,"q":0},{"t":"From the New World","f":182629,"s":80,"q":0},{"t":"Blue Exorcist: Kyoto Saga","f":182275,"s":72,"q":1},{"t":"TSUKIMICHI -Moonlit Fantasy-","f":182202,"s":77,"q":0},{"t":"When They Cry","f":182197,"s":76,"q":0},{"t":"High School DxD BorN","f":182057,"s":71,"q":1},{"t":"Darker than Black","f":181397,"s":77,"q":0},{"t":"Fruits Basket The Final Season","f":181169,"s":89,"q":1},{"t":"GTO: Great Teacher Onizuka","f":181013,"s":84,"q":1},{"t":"Food Wars! The Fourth Plate","f":179954,"s":76,"q":1},{"t":"GAMERS!","f":178942,"s":65,"q":0},{"t":"INUYASHIKI LAST HERO","f":178310,"s":74,"q":0},{"t":"Darwin's Game","f":177812,"s":70,"q":0},{"t":"InuYasha","f":177359,"s":77,"q":0},{"t":"K","f":176906,"s":71,"q":0},{"t":"Himouto! Umaru-chan","f":176812,"s":67,"q":0},{"t":"More than a Married Couple, but Not Lovers.","f":176438,"s":76,"q":0},{"t":"Kamisama Kiss","f":176291,"s":81,"q":0},{"t":"The Seven Deadly Sins: Signs of A Holy War","f":175913,"s":67,"q":1},{"t":"Food Wars! The Third Plate: Totsuki Train Arc","f":175666,"s":77,"q":1},{"t":"Monster Musume: Everyday Life With Monster Girls","f":175191,"s":65,"q":0},{"t":"Trigun","f":175079,"s":80,"q":0},{"t":"Welcome to Demon School! Iruma-kun","f":175065,"s":77,"q":0},{"t":"Monogatari Series Second Season","f":175020,"s":88,"q":1},{"t":"Teasing Master Takagi-san","f":173971,"s":74,"q":0},{"t":"Sentenced to Be a Hero","f":172903,"s":80,"q":0},{"t":"Komi Can't Communicate Part 2","f":172839,"s":78,"q":1},{"t":"takt op.Destiny","f":172767,"s":69,"q":0},{"t":"Horimiya: The Missing Pieces","f":172389,"s":81,"q":0},{"t":"Magi: The Kingdom of Magic","f":172238,"s":81,"q":1},{"t":"K-ON! Season 2","f":171257,"s":82,"q":1},{"t":"A Place Further Than the Universe","f":171080,"s":84,"q":0},{"t":"Sword Art Online Alternative: Gun Gale Online","f":170896,"s":69,"q":0},{"t":"Little Witch Academia (TV)","f":170521,"s":77,"q":0},{"t":"Haganai","f":170009,"s":67,"q":1},{"t":"Laid-Back Camp","f":169804,"s":81,"q":0},{"t":"Nisekoi:","f":169429,"s":71,"q":1},{"t":"The Dangers in My Heart","f":169363,"s":81,"q":0},{"t":"Miss Kobayashi's Dragon Maid S","f":169164,"s":81,"q":1},{"t":"Amagi Brilliant Park","f":168689,"s":72,"q":0},{"t":"Akudama Drive","f":168493,"s":74,"q":0},{"t":"BTOOOM!","f":167725,"s":68,"q":0},{"t":"Kuroko's Basketball 3","f":166908,"s":81,"q":1},{"t":"The Testament of Sister New Devil","f":166639,"s":63,"q":0},{"t":"Mieruko-chan","f":166636,"s":72,"q":0},{"t":"In/Spectre","f":166293,"s":68,"q":0},{"t":"The Millionaire Detective - Balance: UNLIMITED","f":166277,"s":74,"q":0},{"t":"Land of the Lustrous","f":164773,"s":83,"q":0},{"t":"Kaiju No. 8 Season 2","f":163269,"s":78,"q":1},{"t":"Yu Yu Hakusho: Ghostfiles","f":162827,"s":83,"q":0},{"t":"Tsukigakirei","f":162656,"s":78,"q":0},{"t":"Re:ZERO -Starting Life in Another World- Season 4","f":162402,"s":90,"q":1},{"t":"Ergo Proxy","f":162310,"s":76,"q":0},{"t":"The Devil is a Part-Timer! Season 2","f":161473,"s":65,"q":1},{"t":"In Another World With My Smartphone","f":161412,"s":57,"q":0},{"t":"Moriarty the Patriot","f":161387,"s":80,"q":0},{"t":"Made in Abyss: The Golden City of the Scorching Sun","f":161306,"s":85,"q":1},{"t":"My Love Story!!","f":160974,"s":77,"q":0},{"t":"The Asterisk War","f":160639,"s":65,"q":0},{"t":"The Familiar of Zero","f":160531,"s":68,"q":0},{"t":"One-Punch Man Season 3","f":159290,"s":50,"q":1},{"t":"So I'm a Spider, So What?","f":159094,"s":72,"q":0},{"t":"I Got a Cheat Skill in Another World and Became Unrivaled in The Real World, Too","f":158236,"s":63,"q":0},{"t":"A Certain Scientific Railgun","f":158227,"s":75,"q":0},{"t":"Say \"I love you\".","f":158174,"s":71,"q":0},{"t":"WataMote: No Matter How I Look At It, It's You Guys' Fault I'm Not Popular!","f":157968,"s":67,"q":0},{"t":"Wandering Witch: The Journey of Elaina","f":157724,"s":74,"q":0},{"t":"ZOMBIE LAND SAGA","f":157523,"s":74,"q":0},{"t":"Gleipnir","f":156379,"s":66,"q":0},{"t":"Barakamon","f":156319,"s":82,"q":0},{"t":"Sound! Euphonium","f":155442,"s":80,"q":0},{"t":"The Rising of the Shield Hero Season 3","f":155246,"s":70,"q":1},{"t":"Uzaki-chan Wants to Hang Out!","f":155216,"s":67,"q":0},{"t":"ODDTAXI","f":155207,"s":85,"q":0},{"t":"Kaguya-sama: Love is War -The First Kiss That Never Ends-","f":154200,"s":87,"q":1},{"t":"Nekomonogatari Black","f":153470,"s":77,"q":0},{"t":"BLEACH: Thousand-Year Blood War - The Separation","f":152864,"s":86,"q":1},{"t":"Pokémon","f":152519,"s":73,"q":0},{"t":"Food Wars! The Fifth Plate","f":152477,"s":71,"q":1},{"t":"My First Girlfriend is a Gal","f":152459,"s":59,"q":0},{"t":"That Time I Got Reincarnated as a Slime Season 4","f":152312,"s":83,"q":1},{"t":"The Tatami Galaxy","f":152196,"s":84,"q":0},{"t":"HINAMATSURI","f":152096,"s":80,"q":0},{"t":"Date A Live II","f":152040,"s":69,"q":1},{"t":"Asobi Asobase - workshop of fun -","f":151932,"s":79,"q":0},{"t":"The Summer Hikaru Died","f":151926,"s":81,"q":0},{"t":"My Next Life as a Villainess: All Routes Lead to Doom!","f":151590,"s":73,"q":0},{"t":"Hajime no Ippo: The Fighting!","f":150695,"s":87,"q":0},{"t":"Hellsing","f":150420,"s":72,"q":0},{"t":"BLUE LOCK Season 2","f":150170,"s":75,"q":1},{"t":"And you thought there is never a girl online?","f":149952,"s":63,"q":0},{"t":"Daemons of the Shadow Realm","f":149746,"s":78,"q":0},{"t":"Oreimo","f":149509,"s":65,"q":0},{"t":"My Happy Marriage","f":149360,"s":76,"q":0},{"t":"Lucky☆Star","f":149341,"s":75,"q":0},{"t":"Tokyo Revengers Season 2","f":149211,"s":75,"q":1},{"t":"The Fruit of Grisaia","f":148954,"s":71,"q":0},{"t":"Citrus","f":147275,"s":60,"q":0},{"t":"A Sign of Affection","f":147089,"s":81,"q":0},{"t":"Bottom-Tier Character Tomozaki","f":146714,"s":69,"q":0},{"t":"Plunderer","f":146177,"s":63,"q":0},{"t":"Seirei Gensouki: Spirit Chronicles","f":146098,"s":69,"q":0},{"t":"Dr. STONE New World Part 2","f":145712,"s":82,"q":1},{"t":"How a Realist Hero Rebuilt the Kingdom","f":145459,"s":71,"q":0},{"t":"To Love Ru","f":145024,"s":65,"q":0},{"t":"Fairy Tail Final Season","f":144906,"s":75,"q":1},{"t":"My Hero Academia FINAL SEASON","f":144200,"s":87,"q":1},{"t":"I've Been Killing Slimes for 300 Years and Maxed Out My Level","f":143875,"s":68,"q":0},{"t":"Golden Kamuy","f":143495,"s":77,"q":0},{"t":"ORESUKI: Are you the only one who loves me?","f":143464,"s":70,"q":0},{"t":"The Seven Deadly Sins: Dragon's Judgement","f":143182,"s":65,"q":1},{"t":"Smoking Behind the Supermarket with You","f":143037,"s":81,"q":0},{"t":"Blood Lad","f":143020,"s":69,"q":0},{"t":"Lovely Complex","f":142810,"s":78,"q":0},{"t":"BEASTARS Season 2","f":142799,"s":77,"q":1},{"t":"The Misfit of Demon King Academy Ⅱ: History's Strongest Demon King Reincarnates and Goes to School with His Descendants","f":142772,"s":68,"q":1},{"t":"Girls' Last Tour","f":142111,"s":82,"q":0},{"t":"SPY x FAMILY Season 3","f":141772,"s":82,"q":1},{"t":"Megalobox","f":141708,"s":77,"q":0},{"t":"High School DxD HERO","f":141634,"s":69,"q":1},{"t":"PSYCHO-PASS 2","f":141416,"s":71,"q":1},{"t":"Bloom Into You","f":141393,"s":78,"q":0},{"t":"Myriad Colors Phantom World","f":141216,"s":65,"q":0},{"t":"Sonny Boy","f":141058,"s":78,"q":0},{"t":"The 100 Girlfriends Who Really, Really, Really, Really, REALLY Love You","f":141055,"s":76,"q":0},{"t":"Death March to the Parallel World Rhapsody","f":140955,"s":61,"q":0},{"t":"A Lull in the Sea","f":140297,"s":76,"q":0},{"t":"Rent-a-Girlfriend Season 2","f":140193,"s":64,"q":1},{"t":"GANGSTA.","f":139496,"s":72,"q":0},{"t":"You and I Are Polar Opposites","f":139078,"s":82,"q":0},{"t":"Recovery of an MMO Junkie","f":139026,"s":73,"q":0},{"t":"Sankarea: Undying Love","f":138945,"s":70,"q":0},{"t":"Hunter x Hunter","f":138731,"s":83,"q":0},{"t":"Re:CREATORS","f":138642,"s":73,"q":0},{"t":"Makeine: Too Many Losing Heroines!","f":138495,"s":80,"q":0},{"t":"Uncle from Another World","f":138357,"s":76,"q":0},{"t":"Skip and Loafer","f":138169,"s":81,"q":0},{"t":"The World God Only Knows","f":138074,"s":74,"q":1},{"t":"Arifureta: From Commonplace to World's Strongest Season 2","f":137748,"s":70,"q":1},{"t":"Trapped in a Dating Sim: The World of Otome Games Is Tough for Mobs","f":137446,"s":71,"q":0},{"t":"DRIFTERS","f":137430,"s":76,"q":0},{"t":"Fire Force Season 3","f":136829,"s":78,"q":1},{"t":"Undead Unluck","f":136826,"s":76,"q":0},{"t":"Katanagatari","f":136736,"s":81,"q":0},{"t":"Rokka -Braves of the Six Flowers-","f":136722,"s":69,"q":0},{"t":"Infinite Stratos","f":136604,"s":61,"q":0},{"t":"The Wrong Way to Use Healing Magic","f":136530,"s":75,"q":0},{"t":"The Detective Is Already Dead","f":136130,"s":61,"q":0},{"t":"Girlfriend, Girlfriend","f":135865,"s":62,"q":0},{"t":"Paranoia Agent","f":135539,"s":76,"q":0},{"t":"Accel World","f":135029,"s":67,"q":0},{"t":"Oreshura","f":134968,"s":65,"q":0},{"t":"Fate/Apocrypha","f":134913,"s":70,"q":0},{"t":"Shiki","f":134634,"s":75,"q":0},{"t":"We Never Learn: BOKUBEN","f":134304,"s":70,"q":0},{"t":"Log Horizon 2","f":133434,"s":73,"q":1},{"t":"Is It Wrong to Try to Pick Up Girls in a Dungeon? IV","f":133262,"s":77,"q":1},{"t":"The Hidden Dungeon Only I Can Enter","f":132815,"s":60,"q":0},{"t":"How NOT to Summon a Demon Lord Ω","f":132736,"s":65,"q":1},{"t":"Dragon Ball GT","f":132605,"s":63,"q":1},{"t":"Owarimonogatari","f":132547,"s":85,"q":1},{"t":"Aharen-san wa Hakarenai","f":132445,"s":71,"q":0},{"t":"Buddy Daddies","f":132440,"s":80,"q":0},{"t":"Gabriel DropOut","f":132213,"s":72,"q":0},{"t":"March comes in like a lion Season 2","f":132135,"s":89,"q":1},{"t":"Platinum End","f":131948,"s":58,"q":0},{"t":"Tamako Market","f":131424,"s":73,"q":0},{"t":"Banished from the Hero’s Party, I Decided to Live a Quiet Life in the Countryside","f":131241,"s":68,"q":0},{"t":"Orb: On the Movements of the Earth","f":130761,"s":86,"q":0},{"t":"Natsume's Book of Friends Season 1","f":130709,"s":80,"q":0},{"t":"School Days (TV)","f":130627,"s":50,"q":0},{"t":"Strike the Blood","f":130217,"s":66,"q":0},{"t":"ID: INVADED","f":129932,"s":77,"q":0},{"t":"Gate 2","f":129754,"s":75,"q":1},{"t":"Kemono Jihen","f":129519,"s":72,"q":0},{"t":"Rosario + Vampire","f":129137,"s":63,"q":0},{"t":"Gosick","f":129056,"s":77,"q":0},{"t":"Tanaka-kun is Always Listless","f":128823,"s":76,"q":0},{"t":"Combatants Will Be Dispatched!","f":128434,"s":68,"q":0},{"t":"Wistoria: Wand and Sword Season 2","f":128116,"s":82,"q":1},{"t":"Ping Pong the Animation","f":128015,"s":86,"q":0},{"t":"Twin Star Exorcists","f":127860,"s":69,"q":0},{"t":"SCHOOL-LIVE!","f":127754,"s":74,"q":0},{"t":"KONOSUBA -An Explosion on This Wonderful World!","f":127547,"s":74,"q":0},{"t":"BLEACH: Thousand-Year Blood War - The Conflict","f":127451,"s":86,"q":1},{"t":"Skeleton Knight in Another World","f":127151,"s":70,"q":0},{"t":"How Heavy Are the Dumbbells You Lift?","f":127050,"s":70,"q":0},{"t":"Tower of God Season 2","f":126981,"s":66,"q":1},{"t":"Classroom of the Elite 4th Season: Second Year, First Semester","f":126765,"s":78,"q":1},{"t":"TSUKIMICHI -Moonlit Fantasy- Season 2","f":126643,"s":78,"q":1},{"t":"Campfire Cooking in Another World with my Absurd Skill","f":126518,"s":75,"q":0},{"t":"Owarimonogatari Second Season","f":126093,"s":89,"q":1},{"t":"Chihayafuru","f":125745,"s":80,"q":0},{"t":"Talentless Nana","f":125558,"s":70,"q":0},{"t":"Hanamonogatari","f":124994,"s":78,"q":0},{"t":"Problem Children Are Coming From Another World, Aren't They?","f":124833,"s":70,"q":0},{"t":"Kimi ni Todoke: From Me to You Season 2","f":124804,"s":79,"q":1},{"t":"Claymore","f":124782,"s":74,"q":0},{"t":"AJIN: Demi-Human","f":124669,"s":71,"q":0},{"t":"NieR:Automata Ver1.1a","f":124232,"s":73,"q":0},{"t":"Bakuman.","f":124221,"s":79,"q":0},{"t":"World Trigger","f":124149,"s":73,"q":0},{"t":"Absolute Duo","f":124061,"s":60,"q":0},{"t":"Tsukimonogatari","f":123489,"s":79,"q":0},{"t":"Ascendance of a Bookworm","f":123288,"s":78,"q":0},{"t":"WorldEnd: What are you doing at the end of the world? Are you busy? Will you save us?","f":123285,"s":75,"q":0},{"t":"GOBLIN SLAYER II","f":123263,"s":71,"q":1},{"t":"NEW GAME!","f":122891,"s":74,"q":0},{"t":"The Melancholy of Haruhi Suzumiya (2009)","f":122670,"s":72,"q":0},{"t":"Dr. STONE SCIENCE FUTURE","f":122648,"s":82,"q":1},{"t":"Non Non Biyori","f":122601,"s":78,"q":0},{"t":"Magi: Adventure of Sinbad","f":122229,"s":77,"q":0},{"t":"Gintama Season 3","f":122134,"s":90,"q":1},{"t":"Shangri-La Frontier Season 2","f":121541,"s":82,"q":1},{"t":"Dagashi Kashi","f":121330,"s":64,"q":0},{"t":"Baka and Test - Summon the Beasts","f":121266,"s":71,"q":0},{"t":"Ragna Crimson","f":121152,"s":74,"q":0},{"t":"Chained Soldier","f":120609,"s":68,"q":0},{"t":"D.Gray-man","f":120129,"s":76,"q":0},{"t":"Initial D 1st Stage","f":120081,"s":82,"q":0},{"t":"Boarding School Juliet","f":119842,"s":73,"q":0},{"t":"The Greatest Demon Lord Is Reborn as a Typical Nobody","f":118488,"s":62,"q":0},{"t":"Farming Life in Another World","f":118361,"s":74,"q":0},{"t":"Keep Your Hands Off Eizouken!","f":117973,"s":80,"q":0},{"t":"God Eater","f":117961,"s":69,"q":1},{"t":"A Couple of Cuckoos","f":117853,"s":67,"q":0},{"t":"LAZARUS","f":117822,"s":70,"q":0},{"t":"My Senpai is Annoying","f":117521,"s":74,"q":0},{"t":"The Irregular at Magic High School: Visitor Arc","f":117512,"s":71,"q":1},{"t":"Is this a Zombie?","f":117448,"s":69,"q":0},{"t":"LOVE and LIES","f":117381,"s":61,"q":0},{"t":"OSHI NO KO Season 3","f":117310,"s":86,"q":1},{"t":"Blast of Tempest","f":116387,"s":76,"q":0},{"t":"Our Last Crusade or the Rise of a New World","f":116126,"s":66,"q":0},{"t":"Vermeil in Gold","f":116090,"s":67,"q":0},{"t":"Date A Live III","f":115656,"s":70,"q":1},{"t":"Panty & Stocking with Garterbelt","f":115595,"s":76,"q":0},{"t":"Azumanga Daioh","f":115549,"s":80,"q":0},{"t":"Remake Our Life!","f":115423,"s":72,"q":0},{"t":"Love Live! School Idol Project","f":115203,"s":72,"q":0},{"t":"The Genius Prince's Guide to Raising a Nation Out of Debt","f":114817,"s":72,"q":0},{"t":"Insomniacs After School","f":114606,"s":80,"q":0},{"t":"I'm Quitting Heroing","f":114104,"s":69,"q":0},{"t":"Eden of the East","f":114092,"s":74,"q":0},{"t":"SHIROBAKO","f":113834,"s":81,"q":0},{"t":"ASSASSINS PRIDE","f":113780,"s":57,"q":0},{"t":"Maoyu: Archenemy & Hero","f":113484,"s":70,"q":0},{"t":"O Maidens in Your Savage Season","f":113377,"s":71,"q":0},{"t":"Bungo Stray Dogs 4","f":113069,"s":84,"q":1},{"t":"Blood Blockade Battlefront & Beyond","f":112519,"s":77,"q":1},{"t":"Durarara!! X2","f":112390,"s":78,"q":1},{"t":"Seitokai Yakuindomo","f":112375,"s":73,"q":0},{"t":"Gintama Season 2","f":112345,"s":89,"q":1},{"t":"Keijo!!!!!!!!","f":112121,"s":68,"q":0},{"t":"The Faraway Paladin","f":111877,"s":68,"q":0},{"t":"My Stepmom's Daughter is My Ex","f":111822,"s":66,"q":0},{"t":"The Helpful Fox Senko-san","f":111458,"s":71,"q":0},{"t":"The Dangers in My Heart Season 2","f":110692,"s":86,"q":1},{"t":"I Made Friends with the Second Prettiest Girl in My Class","f":110655,"s":79,"q":0},{"t":"Welcome to Demon School! Iruma-kun Season 2","f":110231,"s":80,"q":1},{"t":"I Was Reincarnated as the 7th Prince so I Can Take My Time Perfecting My Magical Ability","f":110192,"s":73,"q":0},{"t":"Call of the Night Season 2","f":109702,"s":84,"q":1},{"t":"To Your Eternity Season 2","f":109664,"s":80,"q":1},{"t":"Beelzebub","f":109001,"s":75,"q":0},{"t":"Black Lagoon: The Second Barrage","f":108843,"s":80,"q":1},{"t":"When Supernatural Battles Became Commonplace","f":108732,"s":67,"q":0},{"t":"Kakushigoto","f":108516,"s":78,"q":0},{"t":"Chillin' in Another World with Level 2 Super Cheat Powers","f":108506,"s":69,"q":0},{"t":"kiss×sis (TV)","f":107888,"s":59,"q":0},{"t":"Sailor Moon","f":107883,"s":76,"q":0},{"t":"Kiss Him, Not Me","f":107796,"s":65,"q":0},{"t":"Kono Oto Tomare!: Sounds of Life","f":107793,"s":78,"q":0},{"t":"ASTRA LOST IN SPACE","f":107464,"s":78,"q":0},{"t":"SSSS.GRIDMAN","f":106977,"s":71,"q":0},{"t":"Berserk of Gluttony","f":106794,"s":67,"q":0},{"t":"Haganai NEXT","f":106667,"s":69,"q":1},{"t":"Saekano: How to Raise a Boring Girlfriend ♭","f":106381,"s":76,"q":1},{"t":"The Asterisk War 2","f":106373,"s":67,"q":1},{"t":"DON'T TOY WITH ME, MISS NAGATORO 2nd Attack","f":106002,"s":73,"q":1},{"t":"Ya Boy Kongming!","f":105972,"s":79,"q":0},{"t":"Cardcaptor Sakura","f":105669,"s":81,"q":0},{"t":"WIND BREAKER Season 2","f":105587,"s":77,"q":1},{"t":"ALDNOAH.ZERO","f":105551,"s":70,"q":0},{"t":"A Sister's All You Need.","f":105434,"s":70,"q":0},{"t":"School Babysitters","f":105290,"s":79,"q":0},{"t":"No.6","f":105201,"s":73,"q":0},{"t":"The Case Study of Vanitas Part 2","f":105195,"s":81,"q":1},{"t":"WITCH WATCH","f":105112,"s":72,"q":0},{"t":"A Certain Magical Index II","f":104954,"s":72,"q":1},{"t":"Mayo Chiki!","f":104942,"s":69,"q":0},{"t":"BLEACH: Thousand-Year Blood War - The Calamity","f":104837,"s":88,"q":1},{"t":"Interviews with Monster Girls","f":104825,"s":73,"q":0},{"t":"Black Butler II","f":104795,"s":67,"q":1},{"t":"Isekai Cheat Magician","f":104607,"s":52,"q":0},{"t":"The Reincarnation of the Strongest Exorcist in Another World","f":104574,"s":70,"q":0},{"t":"Haibane Renmei","f":104331,"s":80,"q":0},{"t":"Tokyo Ravens","f":104080,"s":71,"q":0},{"t":"SHADOWS HOUSE","f":104067,"s":77,"q":0},{"t":"Carole & Tuesday","f":104057,"s":76,"q":0},{"t":"Happy Sugar Life","f":104055,"s":65,"q":0},{"t":"Demon King Daimao","f":103854,"s":62,"q":0},{"t":"I'm Standing on a Million Lives","f":103680,"s":63,"q":0},{"t":"The Slime Diaries","f":103610,"s":74,"q":0},{"t":"Bunny Drop","f":103595,"s":81,"q":0},{"t":"Blood-C","f":103399,"s":62,"q":0},{"t":"Spice and Wolf: MERCHANT MEETS THE WISE WOLF","f":103321,"s":79,"q":0},{"t":"DECA-DENCE","f":103254,"s":71,"q":0},{"t":"Vampire Knight","f":103220,"s":63,"q":0},{"t":"Hensuki: Are you willing to fall in love with a pervert, as long as she’s a cutie?","f":103089,"s":62,"q":0},{"t":"Is It Wrong to Try to Pick Up Girls in a Dungeon? IV Part 2","f":103037,"s":82,"q":1},{"t":"Saga of Tanya the Evil Season 2","f":102923,"s":80,"q":1},{"t":"Wolf Girl and Black Prince","f":102711,"s":65,"q":0},{"t":"Dead Mount Death Play","f":102602,"s":71,"q":0},{"t":"Secrets of the Silent Witch","f":101911,"s":81,"q":0},{"t":"The Strongest Sage with the Weakest Crest","f":101907,"s":61,"q":0},{"t":"Armed Girl's Machiavellism","f":101862,"s":66,"q":0},{"t":"Undefeated Bahamut Chronicle","f":101779,"s":62,"q":0},{"t":"Fruits Basket","f":101648,"s":75,"q":0},{"t":"Black Summoner","f":101539,"s":68,"q":0},{"t":"IRODUKU: The World in Colors","f":101440,"s":73,"q":0},{"t":"The Water Magician","f":101422,"s":70,"q":0},{"t":"Dragon Ball Z Kai","f":101343,"s":77,"q":1},{"t":"Failure Frame: I Became the Strongest and Annihilated Everything with Low-Level Spells","f":101171,"s":64,"q":0},{"t":"Engaged to the Unidentified","f":101032,"s":71,"q":0},{"t":"The Beginning After the End","f":100893,"s":60,"q":0},{"t":"SING \"YESTERDAY\" FOR ME","f":100802,"s":67,"q":0},{"t":"Pseudo Harem","f":100667,"s":76,"q":0},{"t":"Mekakucity Actors","f":100616,"s":67,"q":0},{"t":"Kaiji - Ultimate Survivor","f":100584,"s":82,"q":0},{"t":"Full Metal Panic!","f":100478,"s":72,"q":0},{"t":"Somali and the Forest Spirit","f":100022,"s":76,"q":0},{"t":"Run with the Wind","f":99938,"s":83,"q":0},{"t":"Real Girl","f":99894,"s":66,"q":0},{"t":"Kubo Won't Let Me Be Invisible","f":99817,"s":74,"q":0},{"t":"Princess Connect! Re:Dive","f":99736,"s":69,"q":0},{"t":"Noblesse","f":99734,"s":66,"q":1},{"t":"Spice and Wolf II","f":99313,"s":81,"q":1},{"t":"Suppose a Kid from the Last Dungeon Boonies moved to a starter town?","f":99126,"s":62,"q":0},{"t":"MARRIAGETOXIN","f":99121,"s":76,"q":0},{"t":"After the Rain","f":99108,"s":73,"q":0},{"t":"REBORN!","f":99037,"s":77,"q":0},{"t":"The Ice Guy and His Cool Female Colleague","f":99023,"s":72,"q":0},{"t":"Shakugan no Shana","f":98623,"s":70,"q":0},{"t":"Sword Oratoria: Is it Wrong to Try to Pick Up Girls in a Dungeon? On the Side","f":98583,"s":68,"q":0},{"t":"The Day I Became a God","f":98328,"s":65,"q":0},{"t":"No Longer Allowed in Another World","f":98270,"s":71,"q":0},{"t":"Kino's Journey","f":98169,"s":81,"q":0},{"t":"Aoashi","f":98168,"s":81,"q":0},{"t":"Kids on the Slope","f":98128,"s":80,"q":0},{"t":"A Certain Scientific Railgun S","f":98008,"s":79,"q":1},{"t":"Space Dandy","f":96999,"s":77,"q":0},{"t":"Heaven's Lost Property","f":96709,"s":67,"q":0},{"t":"TONIKAWA: Over The Moon For You Season 2","f":96582,"s":77,"q":1},{"t":"Hentai Prince & the Stony Cat","f":96517,"s":68,"q":0},{"t":"Inu X Boku Secret Service","f":96511,"s":69,"q":0},{"t":"Clevatess","f":96439,"s":77,"q":0},{"t":"Hokkaido Gals Are Super Adorable!","f":96322,"s":70,"q":0},{"t":"Kamisama Kiss◎","f":96307,"s":82,"q":1},{"t":"Rascal Does Not Dream of Santa Claus","f":96190,"s":82,"q":1},{"t":"Dusk Maiden of Amnesia","f":96023,"s":75,"q":0},{"t":"Mononoke","f":95827,"s":82,"q":0},{"t":"The Ramparts of Ice","f":95740,"s":83,"q":0},{"t":"I Parry Everything","f":95626,"s":68,"q":0},{"t":"Love Tyrant","f":95523,"s":62,"q":0},{"t":"Fire Force Season 3 Part 2","f":95404,"s":82,"q":1},{"t":"The Elusive Samurai","f":95180,"s":77,"q":0},{"t":"Umamusume: Pretty Derby","f":94982,"s":73,"q":0},{"t":"Engage Kiss","f":94887,"s":66,"q":0},{"t":"Oreimo 2","f":94653,"s":65,"q":1},{"t":"7th Time Loop: The Villainess Enjoys a Carefree Life Married to Her Worst Enemy!","f":94137,"s":75,"q":0},{"t":"Dr. STONE SCIENCE FUTURE Cour 2","f":94060,"s":85,"q":1},{"t":"How a Realist Hero Rebuilt the Kingdom Part 2","f":93991,"s":73,"q":1},{"t":"Wagnaria!!","f":93909,"s":74,"q":0},{"t":"Aesthetica of a Rogue Hero","f":93840,"s":61,"q":0},{"t":"Chobits","f":93819,"s":71,"q":0},{"t":"Teasing Master Takagi-san Season 2","f":93717,"s":79,"q":1},{"t":"Rage of Bahamut: Genesis","f":93529,"s":74,"q":0},{"t":"Cells at Work!!","f":93466,"s":72,"q":1},{"t":"Parallel World Pharmacy","f":93404,"s":72,"q":0},{"t":"The Magical Revolution of the Reincarnated Princess and the Genius Young Lady","f":93340,"s":76,"q":0},{"t":"The Girl I Like Forgot Her Glasses","f":93272,"s":69,"q":0},{"t":"The Dreaming Boy is a Realist","f":93148,"s":65,"q":0},{"t":"Danganronpa 3: The End of Hope’s Peak High School - Future Arc","f":92562,"s":68,"q":0},{"t":"EDENS ZERO","f":92251,"s":69,"q":0},{"t":"Jormungand","f":92211,"s":75,"q":0},{"t":"Rurouni Kenshin","f":92076,"s":79,"q":0},{"t":"The Testament of Sister New Devil BURST","f":91984,"s":64,"q":1},{"t":"When They Cry Kai","f":91970,"s":80,"q":1},{"t":"My Mental Choices Are Completely Interfering With My School Romantic Comedy","f":91946,"s":67,"q":0},{"t":"The Eden of Grisaia","f":91921,"s":75,"q":1},{"t":"BOFURI: I Don't Want to Get Hurt, so I'll Max Out My Defense. Season 2","f":91830,"s":71,"q":1},{"t":"Rainbow","f":91749,"s":82,"q":0},{"t":"Amagami SS","f":91278,"s":69,"q":0},{"t":"From Old Country Bumpkin to Master Swordsman","f":91247,"s":69,"q":0},{"t":"Tokyo Revengers Season 2 Part 2","f":91160,"s":78,"q":1},{"t":"Danganronpa 3: The End of Hope’s Peak High School - Despair Arc","f":91014,"s":71,"q":0},{"t":"Our Dating Story: The Experienced You and The Inexperienced Me","f":90837,"s":67,"q":0},{"t":"Just Because!","f":90809,"s":70,"q":0},{"t":"Snow White with the Red Hair Season 2","f":90436,"s":79,"q":1},{"t":"The Aristocrat’s Otherworldly Adventure: Serving Gods Who Go Too Far","f":90432,"s":66,"q":0},{"t":"Eureka Seven","f":90292,"s":78,"q":0},{"t":"YuruYuri","f":90291,"s":73,"q":0},{"t":"TRIGUN STAMPEDE","f":90200,"s":77,"q":0},{"t":"Afro Samurai","f":90089,"s":71,"q":0},{"t":"The Familiar of Zero: Knight of the Twin Moons","f":90076,"s":70,"q":1},{"t":"Masamune-kun's Revenge R","f":90010,"s":72,"q":1},{"t":"My Isekai Life: I Gained a Second Character Class and Became the Strongest Sage in the World!","f":89990,"s":61,"q":0},{"t":"NANBAKA","f":89817,"s":71,"q":0},{"t":"Durarara!! X2 The Second Arc","f":89809,"s":78,"q":1},{"t":"KamiKatsu: Working for God in a Godless World","f":89795,"s":65,"q":0},{"t":"Girls und Panzer","f":89690,"s":74,"q":0},{"t":"D-Frag!","f":89636,"s":72,"q":0},{"t":"My Status as an Assassin Obviously Exceeds the Hero’s","f":89488,"s":66,"q":0},{"t":"Tada Never Falls In Love","f":89305,"s":73,"q":0},{"t":"Osamake: Romcom Where The Childhood Friend Won't Lose","f":89163,"s":58,"q":0},{"t":"Life Lessons with Uramichi Oniisan","f":89081,"s":75,"q":0},{"t":"Welcome to the Ballroom","f":89000,"s":79,"q":0},{"t":"High School Prodigies Have It Easy Even In Another World","f":88973,"s":61,"q":0},{"t":"The Yakuza's Guide to Babysitting","f":88963,"s":77,"q":0},{"t":"Texhnolyze","f":88901,"s":77,"q":0},{"t":"Love After World Domination","f":88869,"s":72,"q":0},{"t":"So, I Can't Play H!","f":88834,"s":60,"q":0},{"t":"Free! -Eternal Summer-","f":88743,"s":74,"q":1},{"t":"Waiting in the Summer","f":88280,"s":71,"q":0},{"t":"Chaika -The Coffin Princess-","f":88243,"s":69,"q":0},{"t":"The Duke of Death and His Maid","f":88241,"s":74,"q":0},{"t":"The Iceblade Sorcerer Shall Rule the World","f":88151,"s":63,"q":0},{"t":"Yu-Gi-Oh!","f":88106,"s":73,"q":0},{"t":"Chainsmoker Cat","f":87850,"s":71,"q":0},{"t":"Uzumaki","f":87713,"s":54,"q":0},{"t":"Do You Love Your Mom and Her Two-Hit Multi-Target Attacks?","f":87648,"s":52,"q":0},{"t":"Outbreak Company","f":87571,"s":69,"q":0},{"t":"Am I Actually the Strongest?","f":87562,"s":63,"q":0},{"t":"Lord Marksman and Vanadis","f":87444,"s":67,"q":0},{"t":"Sweetness & Lightning","f":87351,"s":74,"q":0},{"t":"Witch Craft Works","f":87098,"s":67,"q":0},{"t":"Moriarty the Patriot Part 2","f":87000,"s":82,"q":1},{"t":"Fate/strange Fake","f":86849,"s":82,"q":1},{"t":"The Great Jahy Will Not Be Defeated!","f":86824,"s":68,"q":0},{"t":"Dr. STONE SCIENCE FUTURE Cour 3","f":86718,"s":83,"q":1},{"t":"Mysterious Girlfriend X","f":86510,"s":69,"q":0},{"t":"Full Dive: This Ultimate Next-Gen Full Dive RPG Is Even Shittier than Real Life!","f":86447,"s":62,"q":0},{"t":"Yuuna and the Haunted Hot Springs","f":86443,"s":66,"q":0},{"t":"The 8th Son? Are You Kidding Me?","f":86354,"s":61,"q":0},{"t":"Penguindrum","f":86242,"s":79,"q":0},{"t":"Sabikui Bisco","f":86187,"s":70,"q":0},{"t":"Hundred","f":86149,"s":59,"q":0},{"t":"Gintama Season 2 Part 2","f":86081,"s":89,"q":1},{"t":"The Kingdoms of Ruin","f":85928,"s":61,"q":0},{"t":"Fate/Grand Order Absolute Demonic Front: Babylonia","f":85732,"s":78,"q":1},{"t":"Record of Grancrest War","f":85566,"s":69,"q":0},{"t":"TOUGEN ANKI","f":85530,"s":69,"q":0},{"t":"Days with My Stepsister","f":85459,"s":72,"q":0},{"t":"We Never Learn!: BOKUBEN Season 2","f":85331,"s":71,"q":1},{"t":"The Angel Next Door Spoils Me Rotten2","f":85182,"s":72,"q":1},{"t":"The Ossan Newbie Adventurer, Trained to Death by the Most Powerful Party, Became Invincible","f":85054,"s":73,"q":0},{"t":"Beck: Mongolian Chop Squad","f":85044,"s":80,"q":0},{"t":"Date A Live IV","f":84890,"s":76,"q":1},{"t":"Devils' Line","f":84845,"s":66,"q":0},{"t":"As a Reincarnated Aristocrat, I'll Use My Appraisal Skill to Rise in the World","f":84772,"s":71,"q":0},{"t":"Gintama Season 4","f":84535,"s":89,"q":1},{"t":"Ghost in the Shell: Stand Alone Complex","f":84477,"s":82,"q":0},{"t":"An Archdemon's Dilemma: How to Love Your Elf Bride","f":84360,"s":73,"q":0},{"t":"Nyaruko: Crawling with Love!","f":84302,"s":66,"q":0},{"t":"Bungo Stray Dogs 5","f":84133,"s":85,"q":1},{"t":"Sasaki and Miyano","f":84129,"s":81,"q":0},{"t":"Higurashi: When They Cry - GOU","f":84097,"s":69,"q":1},{"t":"Sayonara, Zetsubou-Sensei","f":84036,"s":76,"q":0},{"t":"The 100 Girlfriends Who Really, Really, Really, Really, REALLY Love You Season 2","f":83881,"s":78,"q":1},{"t":"Showa Genroku Rakugo Shinju","f":83755,"s":84,"q":0},{"t":"Infinite Stratos 2","f":83740,"s":61,"q":1},{"t":"Revolutionary Girl Utena","f":83446,"s":83,"q":0},{"t":"Handa-kun","f":83216,"s":70,"q":0},{"t":"Ghost Stories","f":83025,"s":74,"q":0},{"t":"Black Butler: Book of Circus","f":82960,"s":78,"q":1},{"t":"By the Grace of the Gods","f":82950,"s":68,"q":0},{"t":"Villainess Level 99: I May Be the Hidden Boss but I'm Not the Demon Lord","f":82706,"s":71,"q":0},{"t":"The Saint's Magic Power is Omnipotent","f":82434,"s":71,"q":0},{"t":"Beast Tamer","f":82152,"s":68,"q":0},{"t":"Sleepy Princess in the Demon Castle","f":82038,"s":78,"q":0},{"t":"Gushing Over Magical Girls","f":81720,"s":74,"q":0},{"t":"I'm Getting Married to a Girl I Hate in My Class","f":81635,"s":67,"q":0},{"t":"The Brilliant Healer's New Life in the Shadows","f":81628,"s":68,"q":0},{"t":"Go! Go! Loser Ranger!","f":81578,"s":72,"q":0},{"t":"Durarara!! X2 The Third Arc","f":81565,"s":79,"q":1},{"t":"My Instant Death Ability is Overpowered","f":81533,"s":62,"q":0},{"t":"Restaurant to Another World","f":81427,"s":72,"q":0},{"t":"The Kawai Complex Guide to Manors and Hostel Behavior","f":81403,"s":74,"q":0},{"t":"This Art Club Has a Problem!","f":81396,"s":69,"q":0},{"t":"Stars Align","f":81070,"s":75,"q":0},{"t":"The Troubled Life of Miss Kotoura","f":80671,"s":68,"q":0},{"t":"Arifureta: From Commonplace to World's Strongest Season 3","f":80667,"s":70,"q":1},{"t":"My Next Life as a Villainess: All Routes Lead to Doom! X","f":80646,"s":71,"q":1},{"t":"Mission: Yozakura Family","f":80416,"s":74,"q":0},{"t":"Demon Lord, Retry!","f":80413,"s":63,"q":0},{"t":"Laid-Back Camp Season 2","f":80325,"s":84,"q":1},{"t":"PERSONA5 the Animation","f":80261,"s":62,"q":0},{"t":"A Returner's Magic Should Be Special","f":80194,"s":69,"q":0},{"t":"To Love Ru Darkness","f":80165,"s":71,"q":1},{"t":"BLACK TORCH","f":80107,"s":68,"q":0},{"t":"Hanasaku Iroha ~Blossoms for Tomorrow~","f":80039,"s":77,"q":0},{"t":"SHAMAN KING (2021)","f":80033,"s":64,"q":0},{"t":"Alderamin on the Sky","f":79996,"s":73,"q":0},{"t":"Blade Dance of the Elementalers","f":79696,"s":62,"q":0},{"t":"Adachi and Shimamura","f":79294,"s":70,"q":0},{"t":"Sound! Euphonium 2","f":79287,"s":83,"q":1},{"t":"Ninja Kamui","f":79230,"s":64,"q":0},{"t":"The World God Only Knows II","f":79124,"s":76,"q":1},{"t":"The Familiar of Zero F","f":79008,"s":70,"q":1},{"t":"Handyman Saitou in Another World","f":78839,"s":72,"q":0},{"t":"Sekirei","f":78812,"s":65,"q":0},{"t":"The Familiar of Zero: \"Rondo\" of Princesses","f":78808,"s":69,"q":1},{"t":"Hell Girl","f":78656,"s":72,"q":0},{"t":"The Dungeon of Black Company","f":78637,"s":70,"q":0},{"t":"Berserk (2016)","f":78539,"s":56,"q":1},{"t":"Seirei Gensouki: Spirit Chronicles Season 2","f":78380,"s":69,"q":1},{"t":"Ascendance of a Bookworm Part 2","f":78218,"s":79,"q":1},{"t":"Campione!","f":78202,"s":64,"q":0},{"t":"The Rising of the Shield Hero Season 4","f":78150,"s":70,"q":1},{"t":"Arakawa Under the Bridge","f":77506,"s":74,"q":0},{"t":"ONIMAI: I'm Now Your Sister!","f":77457,"s":75,"q":0},{"t":"Welcome to Demon School! Iruma-kun Season 3","f":77247,"s":78,"q":1},{"t":"My Hero Academia: Vigilantes","f":77235,"s":75,"q":0},{"t":"MAGICAL GIRL SITE","f":77152,"s":61,"q":0},{"t":"The Heroic Legend of Arslan","f":77081,"s":73,"q":0},{"t":"My Girlfriend is Shobitch","f":76970,"s":58,"q":0},{"t":"PandoraHearts","f":76784,"s":72,"q":0},{"t":"Gargantia on the Verdurous Planet","f":76776,"s":72,"q":0},{"t":"The Executioner and Her Way of Life","f":76739,"s":69,"q":0},{"t":"Brynhildr in the Darkness","f":76560,"s":64,"q":0},{"t":"Battle Game in 5 Seconds","f":76500,"s":66,"q":0},{"t":"Urusei Yatsura (2022) Seasons 1 & 2","f":76474,"s":72,"q":0},{"t":"Aria the Scarlet Ammo","f":76462,"s":64,"q":0},{"t":"Kaze no Stigma","f":76443,"s":67,"q":0},{"t":"ZENSHU","f":76442,"s":73,"q":0},{"t":"Rent-a-Girlfriend Season 3","f":76246,"s":67,"q":1},{"t":"The Fruit of Evolution: Before I Knew It, My Life Had It Made","f":76235,"s":59,"q":0},{"t":"Place to Place","f":76233,"s":72,"q":0},{"t":"One Week Friends","f":76230,"s":73,"q":0},{"t":"A Certain Magical Index III","f":76018,"s":66,"q":1},{"t":"Flying Witch","f":76007,"s":73,"q":0},{"t":"Gals Can't Be Kind to Otaku!?","f":75870,"s":75,"q":0},{"t":"Slam Dunk","f":75642,"s":83,"q":0},{"t":"Akebi’s Sailor Uniform","f":75622,"s":75,"q":0},{"t":"JUNI TAISEN：ZODIAC WAR","f":75615,"s":62,"q":0},{"t":"Mobile Suit Gundam: The Witch from Mercury","f":75504,"s":78,"q":1},{"t":"Fena: Pirate Princess","f":75377,"s":69,"q":0},{"t":"Knight's & Magic","f":75343,"s":68,"q":0},{"t":"NEW GAME!!","f":75218,"s":76,"q":1},{"t":"Hitoribocchi no Marumaruseikatsu","f":75185,"s":73,"q":0},{"t":"Tales of Zestiria the X","f":75143,"s":69,"q":0},{"t":"Let This Grieving Soul Retire","f":75125,"s":69,"q":0},{"t":"Akiba Maid War","f":75123,"s":74,"q":0},{"t":"You and I Are Polar Opposites Season 2","f":75048,"s":84,"q":1},{"t":"Why Raeliana Ended Up at the Duke’s Mansion","f":75019,"s":74,"q":0},{"t":"PSYCHO-PASS 3","f":74977,"s":73,"q":0},{"t":"Reign of the Seven Spellblades","f":74866,"s":64,"q":0},{"t":"Re:Monster","f":74318,"s":65,"q":0},{"t":"Hi Score Girl","f":74234,"s":75,"q":0},{"t":"Anti-Magic Academy: The 35th Test Platoon","f":74212,"s":64,"q":0},{"t":"I Couldn’t Become a Hero, So I Reluctantly Decided to Get a Job.","f":73817,"s":64,"q":0},{"t":"The Misfit of Demon King Academy II (Cour 2)","f":73796,"s":66,"q":1},{"t":"OniAi","f":73702,"s":60,"q":0},{"t":"A Certain Scientific Accelerator","f":73540,"s":70,"q":0},{"t":"xxxHOLiC","f":73330,"s":77,"q":0},{"t":"Reborn as a Vending Machine, I Now Wander the Dungeon","f":73281,"s":62,"q":0},{"t":"Children of the Whales","f":73255,"s":69,"q":0},{"t":"Log Horizon: Destruction of the Round Table","f":73123,"s":69,"q":1},{"t":"Diabolik Lovers","f":73105,"s":46,"q":0},{"t":"Hybrid x Heart Magias Academy Ataraxia","f":73056,"s":56,"q":0},{"t":"The Witch and the Beast","f":73020,"s":73,"q":0},{"t":"Digimon: Digital Monsters","f":72947,"s":76,"q":1},{"t":"ZOMBIE LAND SAGA REVENGE","f":72929,"s":79,"q":1},{"t":"Boogiepop and Others","f":72924,"s":68,"q":0},{"t":"World Break: Aria of Curse for a Holy Swordsman","f":72900,"s":63,"q":0},{"t":"Yamada's First Time: B Gata H Kei","f":72702,"s":64,"q":0},{"t":"Sakura Trick","f":72687,"s":66,"q":0},{"t":"A Certain Scientific Railgun T","f":72507,"s":81,"q":1},{"t":"Grand Blue Dreaming Season 2","f":72483,"s":84,"q":1},{"t":"Ben-To","f":72348,"s":68,"q":0},{"t":"A Galaxy Next Door","f":72208,"s":70,"q":0},{"t":"Tokyo Magnitude 8.0","f":71941,"s":77,"q":0},{"t":"2.5 Dimensional Seduction","f":71933,"s":72,"q":0},{"t":"Princess Principal","f":71916,"s":75,"q":0},{"t":"Uzaki-chan Wants to Hang Out! Season 2","f":71774,"s":71,"q":1},{"t":"Rosario + Vampire Capu2","f":71729,"s":64,"q":1},{"t":"Didn't I Say to Make My Abilities Average in the Next Life?!","f":71711,"s":66,"q":0},{"t":"Attack on Titan: Junior High","f":71672,"s":70,"q":0},{"t":"Little Busters!","f":71613,"s":72,"q":0},{"t":"Grimoire of Zero","f":71529,"s":68,"q":0},{"t":"Motto To Love Ru","f":71517,"s":69,"q":1},{"t":"Silver Spoon","f":71517,"s":79,"q":0},{"t":"Dark Gathering","f":71516,"s":75,"q":0},{"t":"Ground Control to Psychoelectric Girl","f":71509,"s":68,"q":0},{"t":"Can a Boy-Girl Friendship Survive?","f":71490,"s":64,"q":0},{"t":"The World is Still Beautiful","f":71418,"s":72,"q":0},{"t":"Fuuka","f":71403,"s":61,"q":1},{"t":"Sirius the Jaeger","f":71223,"s":68,"q":0},{"t":"SERVAMP","f":71141,"s":65,"q":0},{"t":"Ranma1/2 (2024)","f":71032,"s":79,"q":0},{"t":"Mobile Suit GUNDAM Iron Blooded Orphans","f":70758,"s":78,"q":0},{"t":"I'm in Love with the Villainess","f":70752,"s":73,"q":0},{"t":"Mother of the Goddess’ Dormitory","f":70740,"s":62,"q":0},{"t":"Is the Order a Rabbit?","f":70623,"s":72,"q":0},{"t":"Black Rock Shooter","f":70262,"s":63,"q":0},{"t":"Unbreakable Machine-Doll","f":69957,"s":66,"q":0},{"t":"Girls Band Cry","f":69719,"s":83,"q":0},{"t":"Summoned to Another World for a Second Time","f":69660,"s":55,"q":0},{"t":"KOWLOON GENERIC ROMANCE","f":69610,"s":72,"q":0},{"t":"Monster Girl Doctor","f":69566,"s":62,"q":0},{"t":"Blood+","f":69487,"s":74,"q":0},{"t":"The World God Only Knows: Goddesses","f":69385,"s":78,"q":1},{"t":"If It's for My Daughter, I'd Even Defeat a Demon Lord","f":69382,"s":68,"q":0},{"t":"FLIP FLAPPERS","f":69360,"s":75,"q":0},{"t":"MUSHI-SHI The Next Passage","f":69339,"s":86,"q":1},{"t":"His and Her Circumstances","f":69293,"s":76,"q":0},{"t":"Liar, Liar","f":69118,"s":61,"q":0},{"t":"Shomin Sample","f":69069,"s":63,"q":0},{"t":"Chillin’ in My 30s after Getting Fired from the Demon King’s Army","f":69051,"s":68,"q":0},{"t":"Actually, I Am","f":69007,"s":65,"q":0},{"t":"Himouto! Umaru-chan R","f":68784,"s":71,"q":1},{"t":"Our love has always been 10 centimeters apart.","f":68735,"s":72,"q":0},{"t":"Pop Team Epic","f":68574,"s":69,"q":0},{"t":"I May Be a Guild Receptionist, but I’ll Solo Any Boss to Clock Out on Time","f":68566,"s":66,"q":0},{"t":"King's Game","f":68531,"s":46,"q":0},{"t":"My Gift Lvl 9999 Unlimited Gacha: Backstabbed in a Backwater Dungeon, I'm Out for Revenge!","f":68488,"s":70,"q":0},{"t":"Kyousougiga","f":68188,"s":75,"q":0},{"t":"Taboo Tattoo","f":68162,"s":53,"q":0},{"t":"Is this A Zombie? of the Dead","f":68076,"s":71,"q":1},{"t":"Ace of the Diamond","f":67851,"s":80,"q":0},{"t":"Maken-Ki! Battling Venus","f":67762,"s":59,"q":0},{"t":"Love of Kill","f":67720,"s":67,"q":0},{"t":"Life With an Ordinary Guy Who Reincarnated Into a Total Fantasy Knockout","f":67694,"s":70,"q":0},{"t":"RADIANT","f":67606,"s":66,"q":0},{"t":"[C] - CONTROL - The Money and Soul of Possibility","f":67550,"s":67,"q":0},{"t":"Spy Classroom","f":67493,"s":61,"q":0},{"t":"Undead Murder Farce","f":67197,"s":77,"q":0},{"t":"I Was Reincarnated as the 7th Prince so I Can Take My Time Perfecting My Magical Ability Season 2","f":67143,"s":76,"q":1},{"t":"I Want to End this Love Game","f":67095,"s":75,"q":0},{"t":"Cells at Work! CODE BLACK","f":67007,"s":73,"q":0},{"t":"Golden Kamuy Season 2","f":66921,"s":81,"q":1},{"t":"Planetes","f":66808,"s":80,"q":0},{"t":"Devil May Cry","f":66702,"s":67,"q":0},{"t":"K: RETURN OF KINGS","f":66681,"s":73,"q":1},{"t":"Code:Breaker","f":66602,"s":63,"q":0},{"t":"The Demon Girl Next Door","f":66572,"s":75,"q":0},{"t":"Baka and Test - Summon the Beasts 2","f":66467,"s":74,"q":1},{"t":"Love Live! School Idol Project 2nd Season","f":66224,"s":75,"q":1},{"t":"Sparks of Tomorrow","f":66157,"s":74,"q":0},{"t":"LOVE FLOPS","f":66121,"s":65,"q":0},{"t":"WATATEN!: an Angel Flew Down to Me","f":65938,"s":69,"q":0},{"t":"White Album 2","f":65780,"s":74,"q":0},{"t":"Dimension W","f":65608,"s":68,"q":0},{"t":"Even Given the Worthless “Appraiser” Class, I’m Actually the Strongest","f":65543,"s":63,"q":0},{"t":"Honey Lemon Soda","f":65437,"s":70,"q":0},{"t":"Yakuza Fiancé: Raise wa Tanin ga Ii","f":65301,"s":71,"q":0},{"t":"Paradise Kiss","f":65261,"s":78,"q":0},{"t":"Darker than Black: Gemini of the Meteor","f":65185,"s":71,"q":0},{"t":"Princess Jellyfish","f":65116,"s":79,"q":0},{"t":"Gantz","f":64875,"s":64,"q":0},{"t":"The Qwaser of Stigmata","f":64841,"s":55,"q":0},{"t":"Majikoi: Oh! Samurai Girls","f":64812,"s":62,"q":0},{"t":"Blue Exorcist -Shimane Illuminati Saga-","f":64753,"s":71,"q":1},{"t":"The aquatope on white sand","f":64672,"s":73,"q":0},{"t":"ALDNOAH.ZERO Season 2","f":64655,"s":65,"q":1},{"t":"SHOSHIMIN: How to Become Ordinary","f":64615,"s":74,"q":0},{"t":"Michiko & Hatchin","f":64553,"s":76,"q":0},{"t":"The Ancient Magus' Bride Season 2","f":64464,"s":77,"q":1},{"t":"DEMON LORD 2099","f":64418,"s":70,"q":0},{"t":"Reborn to Master the Blade: From Hero-King to Extraordinary Squire","f":64257,"s":64,"q":0},{"t":"In Another World With My Smartphone 2","f":64177,"s":62,"q":1},{"t":"Jellyfish Can’t Swim in the Night","f":64105,"s":76,"q":0},{"t":"Phantom: Requiem for the Phantom","f":63942,"s":75,"q":0},{"t":"My Bride is a Mermaid","f":63918,"s":73,"q":0},{"t":"Seiren","f":63716,"s":59,"q":1},{"t":"Bakuman. 2","f":63673,"s":81,"q":1},{"t":"Hajime no Ippo: The Fighting! New Challenger","f":63649,"s":86,"q":1},{"t":"I Have a Crush at Work","f":63644,"s":74,"q":0},{"t":"Fate/EXTRA Last Encore","f":63634,"s":61,"q":0}]}</script>
+<script>
+(function(){
+  // SQL tabs
+  var tabs = document.querySelectorAll('.sqltab');
+  tabs.forEach(function(tab){
+    tab.addEventListener('click', function(){
+      tabs.forEach(function(t){ t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); });
+      document.querySelectorAll('.sqlcode').forEach(function(p){ p.hidden = p.id !== tab.dataset.pane; });
+      document.getElementById('sqlFile').textContent = tab.dataset.file;
+    });
+  });
+
+  if (!window.Chart) return;
+  // ask for the chart fonts by name: fonts.ready can settle before the browser has started loading them
+  var ready = document.fonts && document.fonts.load
+    ? Promise.all(['400 12px Inter', '500 12px Inter', '600 12px Inter'].map(function(f){ return document.fonts.load(f); })).catch(function(){})
+    : Promise.resolve();
+  var timeout = new Promise(function(res){ setTimeout(res, 2500); });
+  Promise.race([ready, timeout]).then(drawCharts);
+
+  function drawCharts(){
+  var DATA = JSON.parse(document.getElementById('site-data').textContent);
+  var css = getComputedStyle(document.documentElement);
+  var C1 = css.getPropertyValue('--series-1').trim(), C2 = css.getPropertyValue('--series-2').trim();
+  var INK = '#16141f', MUTED = '#5c6070', GRID = '#eceaf3';
+  var nf = new Intl.NumberFormat('en-US');
+  function compact(n){ return n >= 1e6 ? (n/1e6).toFixed(n % 1e6 === 0 ? 0 : 1) + 'M' : n >= 1e3 ? Math.round(n/1e3) + 'K' : String(n); }
+
+  Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+  Chart.defaults.font.size = 12;
+  Chart.defaults.color = MUTED;
+  Chart.defaults.animation.duration = 500;
+  Chart.defaults.plugins.legend.display = false;
+  var tip = { backgroundColor: '#1b1440', titleColor: '#fff', bodyColor: 'rgba(255,255,255,.86)', padding: 10, cornerRadius: 8, displayColors: false, titleFont: { weight: '600' } };
+
+  // value label at the tip of each bar
+  var barLabels = { id: 'barLabels', afterDatasetsDraw: function(chart, args, opts){
+    var ctx = chart.ctx, meta = chart.getDatasetMeta(0);
+    ctx.save(); ctx.fillStyle = INK; ctx.font = "600 12px 'Inter', sans-serif"; ctx.textBaseline = 'middle';
+    meta.data.forEach(function(bar, i){ ctx.fillText(opts.format(chart.data.datasets[0].data[i]), bar.x + 6, bar.y); });
+    ctx.restore();
+  }};
+
+  function hbar(id, rows, value, o){
+    var el = document.getElementById(id); if (!el) return;
+    new Chart(el, {
+      type: 'bar',
+      data: { labels: rows.map(o.label), datasets: [{ data: rows.map(value), backgroundColor: rows.map(function(r){ return o.fade && r.titles < 30 ? '#b3a6ec' : C1; }), hoverBackgroundColor: '#7a62e6',
+              borderRadius: 4, borderSkipped: 'start', barThickness: o.thick || 20 }] },
+      options: { indexAxis: 'y', maintainAspectRatio: false, layout: { padding: { left: 6, right: o.pad || 46 } },
+        scales: { x: { beginAtZero: true, max: o.max, grid: { color: GRID }, border: { display: false }, ticks: { callback: o.tick, maxTicksLimit: o.ticks || 6 } },
+                  y: { grid: { display: false }, border: { color: GRID }, ticks: { color: INK, font: { size: 12.5 } } } },
+        plugins: { tooltip: Object.assign({}, tip, { callbacks: { title: function(items){ return rows[items[0].dataIndex].name; }, label: function(item){ return o.tip(rows[item.dataIndex]); } } }),
+                   barLabels: { format: o.format } } },
+      plugins: [barLabels]
+    });
+  }
+  var pct = function(v){ return v + '%'; };
+  function groupTip(r){ return [r.acclaimed_pct + '% score 80 or higher', nf.format(r.titles) + ' shows · average score ' + r.avg_score.toFixed(1)]; }
+
+  hbar('cSource', DATA.by_source, function(r){ return r.acclaimed_pct; },
+       { label: function(r){ return r.name + ' · ' + r.titles; }, max: 40, tick: pct, format: pct, tip: groupTip, fade: true });
+  hbar('cLenScore', DATA.by_length, function(r){ return r.acclaimed_pct; },
+       { label: function(r){ return r.name; }, max: 50, tick: pct, format: pct, tip: groupTip, ticks: 3, thick: 18 });
+  hbar('cLenFollow', DATA.by_length, function(r){ return r.median_followers; },
+       { label: function(r){ return r.name; }, max: 200000, tick: compact, format: compact, ticks: 3, thick: 18,
+         tip: function(r){ return [nf.format(r.median_followers) + ' median followers', nf.format(r.titles) + ' shows']; } });
+  var genres = DATA.by_genre.slice().sort(function(a, b){ return b.acclaimed_pct - a.acclaimed_pct || b.avg_score - a.avg_score; });
+  hbar('cGenre', genres, function(r){ return r.acclaimed_pct; },
+       { label: function(r){ return r.name; }, max: 60, tick: pct, format: pct, tip: groupTip, thick: 14 });
+
+  // studios: volume vs score
+  (function(){
+    var el = document.getElementById('cStudio'); if (!el) return;
+    var studios = DATA.by_studio, avg = DATA.overview.avg_score;
+    var named = {"J.C.STAFF": "left", "A-1 Pictures": "top", "MADHOUSE": "right", "bones": "top", "WIT STUDIO": "right", "SILVER LINK.": "right", "MAPPA": "top", "diomedéa": "right"}, wideOnly = ['MAPPA', 'bones'];
+    var labels = { id: 'studioLabels', afterDatasetsDraw: function(chart){
+      var ctx = chart.ctx, meta = chart.getDatasetMeta(0), area = chart.chartArea, y = chart.scales.y.getPixelForValue(avg);
+      ctx.save();
+      ctx.strokeStyle = MUTED; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(area.left, y); ctx.lineTo(area.right, y); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = MUTED; ctx.font = "500 11px 'Inter', sans-serif"; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+      ctx.fillText('List average ' + avg.toFixed(1), area.right, y + 4);
+      ctx.fillStyle = INK; ctx.font = "600 11.5px 'Inter', sans-serif"; ctx.textBaseline = 'middle';
+      meta.data.forEach(function(pt, i){
+        var place = named[studios[i].name]; if (!place) return;
+        if (chart.width < 420 && wideOnly.indexOf(studios[i].name) !== -1) return;
+        ctx.textAlign = place === 'left' ? 'right' : place === 'top' || place === 'bottom' ? 'center' : 'left';
+        var dx = place === 'left' ? -9 : place === 'right' ? 9 : 0, dy = place === 'top' ? -13 : place === 'bottom' ? 14 : 0;
+        ctx.fillText(studios[i].name, pt.x + dx, pt.y + dy);
+      });
+      ctx.restore();
+    }};
+    new Chart(el, {
+      type: 'scatter',
+      data: { datasets: [{ data: studios.map(function(s){ return { x: s.titles, y: s.avg_score }; }), backgroundColor: C1,
+              borderColor: '#fff', borderWidth: 2, pointRadius: 6, pointHoverRadius: 8, pointHitRadius: 14 }] },
+      options: { maintainAspectRatio: false, layout: { padding: { top: 8, right: 14 } },
+        scales: { x: { min: 0, max: 80, title: { display: true, text: 'Shows on the list' }, grid: { color: GRID }, border: { display: false } },
+                  y: { min: 64, max: 84, title: { display: true, text: 'Average score' }, grid: { color: GRID }, border: { display: false }, ticks: { stepSize: 4 } } },
+        plugins: { tooltip: Object.assign({}, tip, { callbacks: { title: function(items){ return studios[items[0].dataIndex].name; },
+          label: function(item){ var s = studios[item.dataIndex]; return [s.titles + ' shows · average score ' + s.avg_score.toFixed(1), s.acclaimed_pct + '% score 80 or higher']; } } }) } },
+      plugins: [labels]
+    });
+  })();
+
+  // every show: followers vs score
+  (function(){
+    var el = document.getElementById('cScatter'); if (!el) return;
+    function set(flag, color){
+      var pts = DATA.points.filter(function(p){ return p.q === flag; });
+      return { label: flag ? 'Sequel' : 'First season', data: pts.map(function(p){ return { x: p.f, y: p.s, t: p.t }; }),
+               backgroundColor: color + '8c', borderColor: 'rgba(255,255,255,.7)', borderWidth: 0.5, pointRadius: 3, pointHoverRadius: 6, pointHoverBackgroundColor: color };
+    }
+    new Chart(el, {
+      type: 'scatter',
+      data: { datasets: [set(0, C1), set(1, C2)] },
+      options: { maintainAspectRatio: false, interaction: { mode: 'nearest', intersect: false },
+        scales: { x: { type: 'logarithmic', min: 60000, max: 1200000, title: { display: true, text: 'Followers' }, grid: { color: GRID }, border: { display: false },
+                       afterBuildTicks: function(axis){ axis.ticks = [60000, 100000, 200000, 500000, 1000000].map(function(v){ return { value: v }; }); },
+                       ticks: { callback: function(v){ return compact(v); } } },
+                  y: { min: 44, max: 92, title: { display: true, text: 'Score (out of 100)' }, grid: { color: GRID }, border: { display: false }, ticks: { stepSize: 8 } } },
+        plugins: { tooltip: Object.assign({}, tip, { callbacks: { title: function(items){ return items[0].raw.t; },
+          label: function(item){ return ['Score ' + item.raw.y + ' · ' + nf.format(item.raw.x) + ' followers', item.dataset.label]; } } }) } }
+    });
+  })();
+  }
+})();
+</script>
+</body>
+</html>
