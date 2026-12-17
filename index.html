@@ -1,678 +1,296 @@
 <!DOCTYPE html>
-<html lang="en" class="no-js">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Del Manuel Cruz — Business Analyst &amp; AI Builder</title>
-<meta name="description" content="Del Manuel Cruz — a Business Analyst who builds real AI products. Creator of TrajectIQ™. Selected work, experience, and skills.">
+<title>Del Manuel Cruz — Data &amp; Business Analyst</title>
+<meta name="description" content="Del Manuel Cruz is a data and business analyst in South Florida. See projects, articles, background and how to get in touch.">
 <link rel="canonical" href="https://delmanuelcruz.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Del Manuel Cruz">
-<meta property="og:title" content="Del Manuel Cruz — Business Analyst &amp; AI Builder">
-<meta property="og:description" content="Del Manuel Cruz — a Business Analyst who builds real AI products. Creator of TrajectIQ™. Selected work, experience, and skills.">
+<meta property="og:title" content="Del Manuel Cruz — Data &amp; Business Analyst">
+<meta property="og:description" content="Del Manuel Cruz is a data and business analyst in South Florida. See projects, articles, background and how to get in touch.">
 <meta property="og:url" content="https://delmanuelcruz.com/">
 <meta property="og:image" content="https://delmanuelcruz.com/trajectiq-hero.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0B0711">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%239D4EDD'/%3E%3Cstop offset='.55' stop-color='%23C8198A'/%3E%3Cstop offset='1' stop-color='%23E8440E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230B0711'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' fill='url(%23g)' text-anchor='middle'%3EDC%3C/text%3E%3C/svg%3E">
-<script>document.documentElement.className='js';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
- --bg:#0B0711;--bg2:#140B1C;--ink:#F5EFF7;--muted:#A99FB4;--dim:#6E6182;
- --line:rgba(255,255,255,0.09);--faint:rgba(255,255,255,0.045);
- --p1:#9D4EDD;--p2:#C8198A;--p3:#E8440E;
- --grad:linear-gradient(100deg,var(--p1),var(--p2) 55%,var(--p3));
- --serif:'Fraunces',Georgia,serif;--sans:'Hanken Grotesk',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;
+ color-scheme:dark;
+ --bg:#0B0711;--card:#171020;--ink:#F7F2F9;--muted:#BDB3C8;--line:rgba(255,255,255,.14);
+ --pink:#FF7CC4;
+ --grad:linear-gradient(100deg,#8B3BD1,#B91680 60%,#C93A0B);
+ --serif:'Fraunces',Georgia,serif;--sans:'Hanken Grotesk',system-ui,sans-serif;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-/* grain */
-body::before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0.04;mix-blend-mode:overlay;
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-::selection{background:rgba(200,25,138,0.35);color:#fff}
-::-webkit-scrollbar{width:11px}
-::-webkit-scrollbar-track{background:#0B0711}
-::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#9D4EDD,#C8198A,#E8440E);border-radius:8px;border:3px solid #0B0711}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{font:400 17px/1.6 var(--sans);background:radial-gradient(900px 520px at 85% -120px,rgba(157,78,221,.28),transparent 65%),radial-gradient(700px 460px at 0 60px,rgba(200,25,138,.16),transparent 60%),var(--bg);background-repeat:no-repeat;color:var(--ink);-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
-.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
-.mono{font-family:var(--mono);font-size:.72rem;letter-spacing:.18em;text-transform:uppercase}
+h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.2;letter-spacing:-.01em}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+.tag{font-size:14px;font-weight:600;color:#CBB6EA}
+.small{font-size:15px;color:var(--muted)}
+.link{color:var(--pink);font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.link:hover{text-decoration-thickness:2px}
 
-/* scroll progress */
-.progress{position:fixed;top:0;left:0;height:2.5px;width:0;background:var(--grad);z-index:60;transition:width .08s linear;box-shadow:0 0 12px rgba(200,25,138,.6)}
+/* top */
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:66px}
+.name{display:flex;align-items:center;gap:11px;font-family:var(--serif);font-size:18px;font-weight:500;min-height:44px}
+.name i{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--grad);font:600 14px var(--serif);color:#fff}
+.menu{display:flex;gap:4px;margin-left:auto}
+.menu a{padding:10px 13px;border-radius:9px;font-size:16px;font-weight:500;color:var(--ink)}
+.menu a:hover{background:rgba(255,255,255,.08)}
+.menu svg{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:11px 22px;border-radius:12px;border:1px solid rgba(255,255,255,.4);font:600 16px var(--sans);color:var(--ink);background:none;cursor:pointer}
+.btn:hover{background:rgba(255,255,255,.08)}
+.btn.main{background:var(--grad);border-color:transparent;color:#fff}
+.btn.main:hover{filter:brightness(1.12)}
+.top .btn{min-height:44px;padding:8px 18px}
 
-/* nav */
-.nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;
- padding:16px clamp(20px,5vw,52px);backdrop-filter:blur(14px);background:rgba(11,7,17,0.55);border-bottom:1px solid transparent;transition:border-color .3s,background .3s}
-.nav.scrolled{border-bottom:1px solid var(--line);background:rgba(11,7,17,0.82)}
-.mark{display:flex;align-items:center;gap:11px;font-family:var(--serif);font-size:1.05rem;font-weight:500}
-.mark .badge{width:30px;height:30px;border-radius:9px;background:var(--grad);display:grid;place-items:center;font-family:var(--serif);font-size:.82rem;font-weight:600;color:#fff;transition:transform .25s}
-.mark:hover .badge{transform:rotate(-8deg) scale(1.06)}
-.nav-links{display:flex;gap:6px;align-items:center}
-.nav-links a{font-size:.84rem;color:var(--muted);padding:8px 12px;border-radius:8px;transition:color .2s,background .2s}
-.nav-links a:hover,.nav-links a.active{color:var(--ink);background:var(--faint)}
-.nav-cta{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);padding:9px 15px;border-radius:999px;color:var(--ink);transition:border-color .2s,transform .2s}
-.nav-cta:hover{border-color:var(--p2);transform:translateY(-1px)}
-@media(max-width:760px){.nav-links{display:none}}
+/* intro */
+.intro{padding:72px 0 0}
+.intro h1{font-size:clamp(36px,6vw,62px);font-weight:400;line-height:1.08;letter-spacing:-.02em;max-width:17ch}
+.intro p{font-size:clamp(18px,2vw,20px);color:var(--muted);max-width:60ch;margin:22px 0 28px}
+.intro p b{color:var(--ink);font-weight:600}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:52px;padding-top:28px;border-top:1px solid var(--line)}
+.facts b{display:block;font:500 34px/1.1 var(--serif)}
+.facts span{display:block;font-size:16px;color:var(--muted);margin-top:6px;max-width:34ch}
 
-.wrap{max-width:1080px;margin:0 auto;padding:0 clamp(20px,5vw,52px);position:relative;z-index:2}
+/* sections */
+section{padding-top:84px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px 24px;flex-wrap:wrap;margin-bottom:24px}
+.head h2{font-size:clamp(29px,4vw,38px)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.card .pic{height:112px;display:grid;place-items:center;font:500 27px var(--serif);color:#fff;text-align:center}
+.pic.med{background:linear-gradient(140deg,#0b2239,#1d4ed8)}
+.pic.wsc{background:linear-gradient(140deg,#10262a,#1f7d73)}
+.pic.tiq{background:linear-gradient(140deg,#2a0f52,#b91680)}
+.card .in{padding:20px 22px 22px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{font-size:22px}
+.card p{font-size:16px;color:var(--muted)}
+.card .go{margin-top:auto;padding-top:8px;display:flex;gap:6px 20px;flex-wrap:wrap}
+.go a{min-height:32px}
+a.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:center;padding:18px 4px;border-top:1px solid var(--line)}
+a.item:last-child{border-bottom:1px solid var(--line)}
+a.item h3{font-size:20px}
+a.item p{font-size:16px;color:var(--muted);grid-column:1}
+a.item .tag{grid-column:1}
+a.item .arrow{grid-column:2;grid-row:1/4;font-size:22px;color:var(--pink)}
+a.item:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.more{margin-top:34px}
+.more>h3{font-size:22px;margin-bottom:12px}
 
-/* ---------- hero with aurora ---------- */
-.hero-zone{position:relative;overflow:hidden}
-.aurora{position:absolute;inset:-20% -10%;z-index:0;pointer-events:none;filter:blur(70px);opacity:.55}
-.aurora i{position:absolute;border-radius:50%}
-.aurora i:nth-child(1){width:46vw;height:46vw;min-width:420px;min-height:420px;left:-8%;top:-12%;background:radial-gradient(circle,rgba(157,78,221,.5),transparent 65%);animation:drift1 22s ease-in-out infinite alternate}
-.aurora i:nth-child(2){width:38vw;height:38vw;min-width:360px;min-height:360px;right:-6%;top:-4%;background:radial-gradient(circle,rgba(200,25,138,.42),transparent 65%);animation:drift2 26s ease-in-out infinite alternate}
-.aurora i:nth-child(3){width:30vw;height:30vw;min-width:300px;min-height:300px;left:38%;top:34%;background:radial-gradient(circle,rgba(232,68,14,.25),transparent 65%);animation:drift3 30s ease-in-out infinite alternate}
-@keyframes drift1{to{transform:translate(9%,14%) scale(1.12)}}
-@keyframes drift2{to{transform:translate(-12%,10%) scale(.92)}}
-@keyframes drift3{to{transform:translate(-8%,-12%) scale(1.18)}}
-.hero{position:relative;z-index:2;padding:clamp(130px,18vh,200px) 0 70px}
-.avail{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
- border:1px solid var(--line);border-radius:999px;padding:7px 14px;margin-bottom:30px;backdrop-filter:blur(6px);background:rgba(11,7,17,.35)}
-.avail .dot{width:7px;height:7px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 0 rgba(61,220,132,0.5);animation:pulse 2.4s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(61,220,132,0.45)}70%{box-shadow:0 0 0 7px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
-.hero-eyebrow{color:var(--muted);margin-bottom:18px}
-.hero-eyebrow .rotator{display:inline-block;color:var(--ink);min-width:15ch;text-align:left}
-.hero-eyebrow .rotator span{display:inline-block;animation:wordIn .5s cubic-bezier(.2,.7,.2,1)}
-@keyframes wordIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(3.4rem,10vw,7rem);line-height:.93;letter-spacing:-.025em;margin-bottom:26px}
-.hero h1 .dot-end{font-style:italic}
-.hero .lede{font-family:var(--serif);font-style:italic;font-weight:300;font-size:clamp(1.4rem,3vw,2.15rem);line-height:1.22;color:var(--ink);max-width:760px;margin-bottom:20px}
-.hero .lede .hl{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.hero .sub{color:var(--muted);max-width:600px;font-size:1.02rem;margin-bottom:34px}
-.btns{display:flex;gap:12px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:11px;font-size:.92rem;font-weight:600;cursor:pointer;transition:transform .18s,box-shadow .25s,border-color .2s,background .2s}
-.btn .ar{transition:transform .2s}.btn:hover .ar{transform:translate(3px,-3px)}
-.btn-primary{background:var(--grad);color:#fff;box-shadow:0 10px 30px rgba(200,25,138,0.32)}
-.btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 42px rgba(200,25,138,0.5)}
-.btn-ghost{border:1px solid var(--line);color:var(--ink);backdrop-filter:blur(6px)}
-.btn-ghost:hover{border-color:var(--p2);background:var(--faint);transform:translateY(-2px)}
-
-/* metrics */
-.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:36px;backdrop-filter:blur(8px)}
-@media(max-width:680px){.metrics{grid-template-columns:repeat(2,1fr)}}
-.metric{background:rgba(11,7,17,.72);padding:24px 20px;transition:background .3s;position:relative;overflow:hidden}
-.metric::after{content:"";position:absolute;inset:0;opacity:0;background:radial-gradient(220px 160px at var(--mx,50%) var(--my,50%),rgba(200,25,138,0.16),transparent 70%);transition:opacity .3s;pointer-events:none}
-.metric:hover{background:rgba(20,11,28,.85)}
-.metric:hover::after{opacity:1}
-.metric .n{font-family:var(--serif);font-size:2.3rem;line-height:1;font-weight:500;margin-bottom:8px}
-.metric .l{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-
-/* ---------- ticker ---------- */
-.ticker{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:15px 0;position:relative;z-index:2;
- -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
-.ticker-track{display:flex;width:max-content;animation:ticker 36s linear infinite}
-.ticker:hover .ticker-track{animation-play-state:paused}
-@keyframes ticker{to{transform:translateX(-50%)}}
-.tk{display:flex;align-items:center;gap:26px;padding-right:26px}
-.tk span{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
-.tk i{width:5px;height:5px;border-radius:50%;background:var(--grad);flex:none}
-
-/* ---------- sections ---------- */
-section{padding:clamp(70px,11vh,120px) 0 0;scroll-margin-top:72px;position:relative}
-.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:38px;border-bottom:1px solid var(--line);padding-bottom:16px;position:relative;z-index:2}
-.sec-num{font-family:var(--mono);font-size:.78rem;letter-spacing:.1em}
-.sec-head h2{font-family:var(--serif);font-weight:400;font-size:clamp(1.8rem,4.2vw,2.7rem);letter-spacing:-.01em}
-.sec-head h2 em{font-style:italic}
-.ghost{position:absolute;top:-30px;right:-10px;z-index:0;font-family:var(--serif);font-weight:600;font-size:clamp(7rem,17vw,12rem);line-height:1;color:transparent;
- -webkit-text-stroke:1px rgba(255,255,255,.055);pointer-events:none;user-select:none}
-
-/* featured card */
-.feature{position:relative;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:linear-gradient(160deg,rgba(157,78,221,0.10),rgba(20,11,28,0.6));
- display:grid;grid-template-columns:1.05fr 1fr;transition:transform .3s,box-shadow .3s,border-color .3s;z-index:2}
-.feature::after{content:"";position:absolute;inset:0;opacity:0;z-index:1;pointer-events:none;
- background:radial-gradient(440px 340px at var(--mx,50%) var(--my,50%),rgba(200,25,138,0.13),transparent 70%);transition:opacity .3s}
-.feature:hover{transform:translateY(-4px);box-shadow:0 34px 80px rgba(8,4,14,0.6);border-color:rgba(200,25,138,0.42)}
-.feature:hover::after{opacity:1}
-@media(max-width:780px){.feature{grid-template-columns:1fr}}
-.shot-wrap{position:relative;overflow:hidden;min-height:280px;border-right:1px solid var(--line)}
-@media(max-width:780px){.shot-wrap{border-right:none;border-bottom:1px solid var(--line)}}
-.shot-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
-.feature:hover .shot-wrap img{transform:scale(1.045)}
-/* floating stat pills over the image */
-.pill{position:absolute;z-index:3;font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:#fff;
- background:rgba(11,7,17,.62);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:8px 13px;backdrop-filter:blur(8px);
- animation:bob 5.5s ease-in-out infinite}
-.pill b{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:600}
-.pill.p-a{top:14px;left:14px;animation-delay:0s}
-.pill.p-b{bottom:48px;right:14px;animation-delay:1.4s}
-.pill.p-c{bottom:12px;left:14px;animation-delay:2.8s}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-.fc{padding:clamp(26px,4vw,38px);position:relative;z-index:2}
-.fc .kicker{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--p2);margin-bottom:12px;font-weight:600}
-.fc h3{font-family:var(--serif);font-weight:500;font-size:clamp(1.8rem,3.4vw,2.2rem);margin-bottom:12px}
-.fc p{color:var(--muted);margin-bottom:18px;font-size:.97rem}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{font-family:var(--mono);font-size:.7rem;letter-spacing:.04em;color:var(--ink);background:var(--faint);border:1px solid var(--line);border-radius:7px;padding:6px 11px;transition:border-color .2s,transform .2s,box-shadow .2s}
-.chip:hover{border-color:var(--p2);transform:translateY(-1px);box-shadow:0 4px 14px rgba(200,25,138,.18)}
-.fc .btns{margin-top:22px}
-.feature.stacked{grid-template-columns:1fr}
-.feature.stacked .banner-wrap{height:228px;overflow:hidden;border-bottom:1px solid var(--line);background:#F7F4ED;position:relative}
-.feature.stacked .banner-wrap img{width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .5s}
-.feature.stacked:hover .banner-wrap img{transform:scale(1.03)}
-.feature.stacked .banner-wrap.hoops-banner{background:radial-gradient(700px 280px at 85% 12%,rgba(245,132,38,.32),transparent 60%),linear-gradient(160deg,#001B33,#006BB6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center}
-.hoops-banner .hb-eyebrow{font-family:var(--mono);font-size:.62rem;letter-spacing:.22em;color:rgba(255,255,255,.62)}
-.hoops-banner .hb-score{font-family:var(--serif);font-size:2.6rem;font-weight:600;color:#fff;letter-spacing:.02em}
-.hoops-banner .hb-score span{color:#FF9A3D}
-.hoops-banner .hb-title{font-family:var(--mono);font-size:.74rem;letter-spacing:.4em;text-transform:uppercase;color:rgba(255,255,255,.85)}
-.feature.stacked .banner-wrap.anime-banner{background:radial-gradient(700px 280px at 85% 12%,rgba(224,69,123,.34),transparent 60%),linear-gradient(160deg,#0f0a26,#3b2a9e);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center}
-.anime-banner .ab-eyebrow{font-family:var(--mono);font-size:.62rem;letter-spacing:.22em;color:rgba(255,255,255,.66)}
-.anime-banner .ab-score{font-family:var(--serif);font-size:2.6rem;font-weight:600;color:#fff;letter-spacing:.02em}
-.anime-banner .ab-score span{color:#ff8fb5}
-.anime-banner .ab-title{font-family:var(--mono);font-size:.74rem;letter-spacing:.4em;text-transform:uppercase;color:rgba(255,255,255,.85)}
-.feature.stacked .banner-wrap.med-banner{background:radial-gradient(700px 280px at 85% 12%,rgba(194,65,12,.42),transparent 60%),linear-gradient(160deg,#071627,#173b8f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center}
-.med-banner .md-eyebrow{font-family:var(--mono);font-size:.62rem;letter-spacing:.22em;color:rgba(255,255,255,.7)}
-.med-banner .md-score{font-family:var(--serif);font-size:2.6rem;font-weight:600;color:#fff;letter-spacing:.02em}
-.med-banner .md-score span{color:#ffb385}
-.med-banner .md-title{font-family:var(--mono);font-size:.74rem;letter-spacing:.4em;text-transform:uppercase;color:rgba(255,255,255,.85)}
-.feature.stacked .banner-wrap.wsc-banner{background:radial-gradient(700px 280px at 85% 12%,rgba(43,155,143,.5),transparent 60%),linear-gradient(160deg,#0d161c,#1d6a62);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center}
-.wsc-banner .ws-eyebrow{font-family:var(--mono);font-size:.62rem;letter-spacing:.22em;color:rgba(255,255,255,.75)}
-.wsc-banner .ws-score{font-family:var(--serif);font-size:2.6rem;font-weight:600;color:#fff;letter-spacing:.02em}
-.wsc-banner .ws-score span{color:#8fe3d8}
-.wsc-banner .ws-title{font-family:var(--mono);font-size:.74rem;letter-spacing:.4em;text-transform:uppercase;color:rgba(255,255,255,.88)}
-.feature.stacked .banner-wrap.mc-banner{background:radial-gradient(600px 260px at 82% 6%,rgba(232,68,14,.30),transparent 60%),linear-gradient(135deg,#2a0f52,#7D2AB8 52%,#C8198A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
-.mc-banner .mc-eyebrow{font-family:var(--mono);font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.62)}
-.mc-banner .mc-stats{display:flex;gap:34px;flex-wrap:wrap;justify-content:center}
-.mc-banner .mc-stats div{display:flex;flex-direction:column}
-.mc-banner .mc-stats .v{font-family:var(--serif);font-size:1.8rem;font-weight:600;color:#fff}
-.mc-banner .mc-stats .v span{color:#FFC56B}
-.mc-banner .mc-stats .k{font-family:var(--mono);font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.7);margin-top:2px}
-.mc-banner .mc-title{font-family:var(--mono);font-size:.7rem;letter-spacing:.38em;text-transform:uppercase;color:rgba(255,255,255,.85);margin-top:4px}
-.banner-wrap .bw-cap{position:absolute;left:0;right:0;bottom:0;font-family:var(--mono);font-size:.58rem;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:linear-gradient(0deg,rgba(11,7,17,.78),transparent);padding:18px 14px 9px;text-align:left}
-
-/* about */
-.about-lede{font-family:var(--serif);font-weight:300;font-size:clamp(1.3rem,2.8vw,1.8rem);line-height:1.45;color:var(--ink);max-width:900px;position:relative;z-index:2}
-.about-lede b{font-weight:500;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-
-/* ---------- experience timeline ---------- */
-.xp{position:relative;z-index:2}
-.xp::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:1.5px;background:linear-gradient(180deg,var(--p1),var(--p2),var(--p3));opacity:.45}
-.role{position:relative;padding:0 0 38px 38px}
-.role:last-child{padding-bottom:0}
-.role::before{content:"";position:absolute;left:0;top:7px;width:15px;height:15px;border-radius:50%;background:var(--bg);border:2px solid var(--p2);transition:box-shadow .3s,border-color .3s}
-.role:hover::before{border-color:var(--p3);box-shadow:0 0 0 5px rgba(200,25,138,.18)}
-.role-date{font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
-.role-title{font-family:var(--serif);font-weight:500;font-size:1.45rem;color:var(--ink)}
-.role-org{color:var(--p2);font-weight:600;font-size:.92rem;margin:3px 0 13px}
-.role-points{list-style:none;display:grid;gap:9px}
-.role-points li{position:relative;padding-left:18px;font-size:.95rem;color:var(--muted)}
-.role-points li::before{content:"";position:absolute;left:0;top:9px;width:6px;height:6px;border-radius:50%;background:var(--grad)}
-.role-points b{color:var(--ink);font-weight:600}
-.pt-link{font-family:var(--mono);font-size:.72rem;letter-spacing:.04em;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:600;white-space:nowrap}
-.pt-link:hover{text-decoration:underline;-webkit-text-fill-color:var(--p2)}
-
-/* skills */
-.skill-group{display:grid;grid-template-columns:170px 1fr;gap:20px;padding:22px 0;border-top:1px solid var(--line);align-items:start;position:relative;z-index:2}
-@media(max-width:680px){.skill-group{grid-template-columns:1fr;gap:10px}}
-.skill-key{font-family:var(--mono);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);padding-top:6px}
-.skill-group .chips .chip{font-size:.74rem;padding:7px 12px;border-radius:999px}
-
-/* education */
-.edu{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border:1px solid var(--line);border-radius:14px;padding:22px 24px;background:var(--bg2);position:relative;z-index:2}
-.edu b{font-family:var(--serif);font-weight:500;font-size:1.15rem}
-.edu .where{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+/* fold-outs */
+details>summary{cursor:pointer;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+.fold>summary{display:inline-flex;align-items:center;min-height:48px;margin-top:8px}
+.job{border-top:1px solid var(--line)}
+.job:last-of-type{border-bottom:1px solid var(--line)}
+.job summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;padding:20px 4px}
+.job h3{font-size:21px}
+.job .where{font-size:16px;color:var(--ink);font-weight:500;grid-column:1}
+.job .did{font-size:16.5px;color:var(--muted);grid-column:1;margin-top:4px;max-width:66ch}
+.job .when{font-size:15px;color:var(--muted);grid-column:2;grid-row:1;padding-top:4px}
+.job .plus{grid-column:2;grid-row:2/4;justify-self:end;align-self:center;font-size:15px;font-weight:600;color:var(--pink)}
+.job .plus::after{content:"+ More"}
+.job[open] .plus::after{content:"– Less"}
+.job ul{padding:0 4px 24px 24px;color:var(--muted);font-size:16.5px;max-width:78ch}
+.job li{margin:8px 0}
+.job li b{color:var(--ink)}
+.job li a{color:var(--pink);text-decoration:underline}
+.know{display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px 24px;margin-top:44px}
+.know dt{font-weight:600}
+.know dd{color:var(--muted)}
 
 /* contact */
-.contact{text-align:center;padding:clamp(90px,15vh,140px) 0 40px}
-.contact .small{font-family:var(--mono);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:24px}
-.contact .big{font-family:var(--serif);font-weight:300;font-size:clamp(2.2rem,6vw,4.2rem);line-height:1.05;letter-spacing:-.02em;margin-bottom:28px}
-.contact .big a{position:relative;font-style:italic}
-.contact .big a::after{content:"";position:absolute;left:0;bottom:.06em;width:100%;height:2px;background:var(--grad);transform:scaleX(0);transform-origin:left;transition:transform .35s}
-.contact .big a:hover::after{transform:scaleX(1)}
-.copy-email{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.74rem;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:10px 18px;cursor:pointer;background:none;transition:border-color .2s,color .2s,transform .2s;margin-bottom:28px}
-.copy-email:hover{border-color:var(--p2);color:var(--ink);transform:translateY(-1px)}
-.copy-email.copied{border-color:#3ddc84;color:#3ddc84}
-.foot{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 22px;font-family:var(--mono);font-size:.74rem;color:var(--muted);padding-top:30px;border-top:1px solid var(--line)}
-.foot a:hover{color:var(--ink)}
+.talk{margin-top:84px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:44px 40px}
+.talk h2{font-size:clamp(29px,4vw,38px);margin-bottom:8px}
+.talk .row{margin-top:24px}
+.say{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:8px 34px;margin-top:26px;font-size:16px}
+footer.wrap{padding-top:30px;padding-bottom:56px}
 
-/* back to top */
-.top-btn{position:fixed;right:22px;bottom:22px;z-index:45;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(11,7,17,0.8);backdrop-filter:blur(10px);color:var(--ink);font-size:1rem;display:grid;place-items:center;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .3s,transform .3s,border-color .2s}
-.top-btn.show{opacity:1;pointer-events:auto;transform:none}
-.top-btn:hover{border-color:var(--p2)}
-
-/* motion */
-.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
-.js .reveal.in{opacity:1;transform:none}
-.js .hero>*{opacity:0;transform:translateY(18px);animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards}
-.js .hero>*:nth-child(1){animation-delay:.05s}.js .hero>*:nth-child(2){animation-delay:.15s}
-.js .hero>*:nth-child(3){animation-delay:.25s}.js .hero>*:nth-child(4){animation-delay:.35s}
-.js .hero>*:nth-child(5){animation-delay:.45s}.js .hero>*:nth-child(6){animation-delay:.55s}
-@keyframes rise{to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){
- *{animation:none!important;transition:none!important}
- .js .reveal,.js .hero>*{opacity:1;transform:none}
- .progress,.aurora{display:none}
- .ticker-track{animation:none!important;transform:none}
+@media(max-width:860px){.cards{grid-template-columns:1fr}.card{display:grid;grid-template-columns:120px minmax(0,1fr)}.card .pic{height:100%;font-size:18px;padding:8px}}
+@media(max-width:700px){
+ body{padding-bottom:74px}
+ .wrap{padding:0 18px}
+ .intro{padding-top:38px}
+ .hi{display:none}
+ .facts{grid-template-columns:1fr;gap:16px;margin-top:36px;padding-top:24px}
+ .facts div{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:12px}
+ .facts b{font-size:28px}
+ .facts span{margin:0}
+ section{padding-top:60px}
+ .talk{margin-top:60px;padding:28px 22px}
+ .say{grid-template-columns:1fr 1fr}
+ .say a{min-height:40px}
+ .know{grid-template-columns:1fr;gap:2px}
+ .know dd{margin-bottom:14px}
+ .job summary{grid-template-columns:1fr}
+ .job .when,.job .plus{grid-column:1;grid-row:auto;justify-self:start;padding-top:2px}
+ .card{grid-template-columns:1fr}
+ .card .pic{height:74px;font-size:22px}
+ .menu{position:fixed;left:0;right:0;bottom:0;margin:0;gap:0;background:#140C1D;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+ .menu a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;font-size:13.5px}
+ .menu svg{display:block;width:22px;height:22px;fill:none;stroke:var(--pink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 }
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.top,.menu{position:static}body{background:#fff;color:#000}}
 </style>
 </head>
 <body>
-<div class="progress" id="progress"></div>
-<nav class="nav" id="nav">
-  <a class="mark" href="#top"><span class="badge">DC</span> Del Manuel Cruz</a>
-  <div class="nav-links">
-    <a href="#work">Work</a><a href="#about">About</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#contact">Contact</a>
-  </div>
-  <a class="nav-cta" href="Del_Manuel_Cruz_Resume.pdf" target="_blank" rel="noopener">Résumé ↗</a>
-</nav>
 
-<div class="hero-zone" id="top">
-  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="top">
   <div class="wrap">
-    <header class="hero">
-      <div class="hero-eyebrow mono">I am <span class="rotator" id="rotator"><span>a Business Analyst</span></span></div>
-      <h1>Del Manuel<br>Cruz<span class="grad-text dot-end">.</span></h1>
-      <p class="lede">I build <span class="hl">real AI products</span> — not just slides about them.</p>
-      <p class="sub">Creator of TrajectIQ™, a live AI career-intelligence platform I shipped solo, end-to-end. I turn ambiguous problems into working tools.</p>
-      <div class="btns">
-        <a class="btn btn-primary" href="trajectiq.html">View TrajectIQ case study <span class="ar">↗</span></a>
-        <a class="btn btn-ghost" href="mailto:delmanuelcruz@gmail.com">Email me</a>
-        <a class="btn btn-ghost" href="https://linkedin.com/in/delmanuelcruz" target="_blank" rel="noopener">LinkedIn</a>
-      </div>
-      <div class="metrics" id="metrics">
-        <div class="metric"><div class="n grad-text" data-count="5">0</div><div class="l">AI products shipped</div></div>
-        <div class="metric"><div class="n grad-text" data-count="55" data-suffix="+">0</div><div class="l">versioned iterations</div></div>
-        <div class="metric"><div class="n grad-text" data-count="9022" data-prefix="$" data-comma="1">0</div><div class="l">saved for an employer</div></div>
-        <div class="metric"><div class="n grad-text" data-count="0" data-prefix="$">$0</div><div class="l">infrastructure budget</div></div>
-      </div>
-    </header>
+    <a class="name" href="#top"><i aria-hidden="true">DC</i>Del Manuel Cruz</a>
+    <nav class="menu" aria-label="Main">
+      <a href="#work"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Work</a>
+      <a href="#writing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8.5 9h7M8.5 12.500h7M8.5 16h4"/></svg>Writing</a>
+      <a href="#experience"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/></svg>Background</a>
+      <a href="#contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12.5" rx="2"/><path d="m4.5 7.5 7.5 6 7.5-6"/></svg>Contact</a>
+    </nav>
+    <a class="btn" href="Del_Manuel_Cruz_Resume.pdf" target="_blank" rel="noopener">Résumé</a>
   </div>
-</div>
+</header>
 
-<div class="ticker" aria-hidden="true">
-  <div class="ticker-track">
-    <div class="tk"><span>SQL</span><i></i><span>Python</span><i></i><span>GA4</span><i></i><span>Tableau</span><i></i><span>Advanced Excel</span><i></i><span>SDLC</span><i></i><span>UAT</span><i></i><span>Gap Analysis</span><i></i><span>Claude API</span><i></i><span>Agentic Workflows</span><i></i><span>Supabase</span><i></i><span>CI/CD</span><i></i></div>
-    <div class="tk"><span>SQL</span><i></i><span>Python</span><i></i><span>GA4</span><i></i><span>Tableau</span><i></i><span>Advanced Excel</span><i></i><span>SDLC</span><i></i><span>UAT</span><i></i><span>Gap Analysis</span><i></i><span>Claude API</span><i></i><span>Agentic Workflows</span><i></i><span>Supabase</span><i></i><span>CI/CD</span><i></i></div>
+<main class="wrap" id="top">
+  <div class="intro">
+    <h1>I turn messy data into answers people can use.</h1>
+    <p>I'm Del, a <b>data and business analyst</b> in South Florida. Today I'm a <b>Data Engineer Associate at FloMed Infusion</b>. I also build working AI tools, and write about data, AI and healthcare.</p>
+    <div class="row">
+      <a class="btn main" href="#work">See my work</a>
+      <a class="btn" href="Del_Manuel_Cruz_Resume.pdf" target="_blank" rel="noopener">One-page résumé</a>
+      <a class="btn hi" href="#contact">Say hello</a>
+    </div>
+    <div class="facts">
+      <div><b>~60K</b><span>records refreshed daily in a Power BI dashboard I built for leadership</span></div>
+      <div><b>$9,022</b><span>commission protected by catching missing data on one order</span></div>
+      <div><b>~98%</b><span>accuracy across 500+ records cases a month at NYC Health</span></div>
+    </div>
   </div>
-</div>
-
-<div class="wrap">
 
   <section id="work">
-    <div class="ghost" aria-hidden="true">01</div>
-    <div class="sec-head"><span class="sec-num grad-text">01</span><h2>Selected <em>work</em></h2></div>
-
-    <div class="feature reveal spot tilt">
-      <div class="shot-wrap">
-        <img src="trajectiq-hero.png" alt="TrajectIQ — find out which career type you actually are.">
-        <span class="pill p-a"><b>28%</b>&nbsp;visitor → lead</span>
-        <span class="pill p-b"><b>55</b>&nbsp;versioned builds</span>
-        <span class="pill p-c"><b>40+</b>&nbsp;beta users</span>
-      </div>
-      <div class="fc">
-        <div class="kicker">Live product · trajectiq.delmanuelcruz.com</div>
-        <h3>TrajectIQ<span class="grad-text">™</span></h3>
-        <p>A live AI career-intelligence platform I built end-to-end with Claude Code — authentication, an instant-scoring career assessment, lead capture, and PayPal billing. Zero infrastructure cost.</p>
-        <div class="chips">
-          <span class="chip">Supabase</span><span class="chip">Netlify serverless</span><span class="chip">Claude API</span><span class="chip">OAuth2</span><span class="chip">PayPal</span>
-        </div>
-        <div class="btns">
-          <a class="btn btn-primary" href="https://trajectiq.delmanuelcruz.com" target="_blank" rel="noopener">Visit live site <span class="ar">↗</span></a>
-          <a class="btn btn-ghost" href="trajectiq.html">Read the case study</a>
-          <a class="btn btn-ghost" href="TrajectIQ-Campus-Flyer.pdf" target="_blank" rel="noopener">Campus flyer <span class="ar">↗</span></a>
-        </div>
-      </div>
+    <div class="head"><h2>Start with these three</h2></div>
+    <div class="cards">
+      <article class="card">
+        <div class="pic med" aria-hidden="true">$0.4B → $8.1B</div>
+        <div class="in"><div class="tag">Healthcare data</div><h3>The biggest item on Medicare's drug bill isn't a drug</h3><p>Five years of public Medicare spending, explained in plain English.</p><div class="go"><a class="link" href="medinsights.html">Read the story</a></div></div>
+      </article>
+      <article class="card">
+        <div class="pic wsc" aria-hidden="true">WSC Hub</div>
+        <div class="in"><div class="tag">App you can try</div><h3>An app that spots turnover early</h3><p>Switch logins, fix a risk, and watch the cost change. Uses sample data.</p><div class="go"><a class="link" href="wsc-hub.html">Try the demo</a></div></div>
+      </article>
+      <article class="card">
+        <div class="pic tiq" aria-hidden="true">TrajectIQ™</div>
+        <div class="in"><div class="tag">AI product</div><h3>A free career quiz I built and launched on my own</h3><p>Ten questions, about five minutes. Built with Claude Code.</p><div class="go"><a class="link" href="https://trajectiq.delmanuelcruz.com" target="_blank" rel="noopener">Take the quiz</a><a class="link" href="trajectiq.html">How I built it</a></div></div>
+      </article>
     </div>
 
-    <div class="feature stacked reveal spot" style="margin-top:22px">
-      <div class="banner-wrap"><img src="ai-hiring-lens-cover.png" alt="The AI Hiring Lens — Morgan Stanley, 2026"></div>
-      <div class="fc">
-        <div class="kicker">Data analysis · Python pipeline</div>
-        <h3>The AI Hiring Lens — Morgan Stanley</h3>
-        <p>I read 20 of Morgan Stanley's live job postings and measured the skills they actually hire for — then scored a real candidate against the role. A Python pipeline (scrape → classify → score → editorial report) with transparent, cited data provenance and a candidate-readiness score.</p>
-        <div class="chips">
-          <span class="chip">Python</span><span class="chip">Data analysis</span><span class="chip">Web scraping</span><span class="chip">matplotlib</span><span class="chip">Data provenance</span>
-        </div>
-        <div class="btns">
-          <a class="btn btn-primary" href="ai-hiring-lens.html">Read the analysis <span class="ar">↗</span></a>
-        </div>
-      </div>
-    </div>
-
-    <div class="feature stacked reveal spot" style="margin-top:22px">
-      <div class="banner-wrap"><img src="sf-crime-map.png" alt="Tableau neighborhood crime map of San Francisco"><span class="bw-cap">Tableau · SF neighborhood incident map</span></div>
-      <div class="fc">
-        <div class="kicker">Team data analysis · SQL · Python · Tableau</div>
-        <h3>Addressing Crime in San Francisco</h3>
-        <p>With a five-person team, I analyzed a year of San Francisco's incident data — SQL for extraction and cleaning, Python for statistics, Tableau for the dashboards — to map hotspots, decode timing patterns, and recommend where the city should spend prevention dollars.</p>
-        <div class="chips">
-          <span class="chip">SQL</span><span class="chip">Python</span><span class="chip">Tableau</span><span class="chip">Team of 5</span><span class="chip">Geospatial</span>
-        </div>
-        <div class="btns">
-          <a class="btn btn-primary" href="sf-crime.html">Read the case study <span class="ar">↗</span></a>
-        </div>
-      </div>
-    </div>
-
-    <div class="feature stacked reveal spot" style="margin-top:22px">
-      <div class="banner-wrap mc-banner">
-        <div class="mc-eyebrow">Campaign optimization · capstone</div>
-        <div class="mc-stats">
-          <div><span class="v">~$<span>500K</span></span><span class="k">potential savings</span></div>
-          <div><span class="v"><span>+8.54%</span></span><span class="k">conversion lift</span></div>
-        </div>
-        <div class="mc-title">Magic City Telecom</div>
-      </div>
-      <div class="fc">
-        <div class="kicker">Audience analytics · A/B testing · KPIs</div>
-        <h3>Magic City Telecom — Audience Analytics Capstone</h3>
-        <p>As an audience analyst on a four-team capstone, I ran segmentation, A/B testing, and CPA/CTR/CVR analysis that pointed a telecom's budget at the states and audiences that convert — surfacing ~$500K in potential savings and an 8.54% conversion lift.</p>
-        <div class="chips">
-          <span class="chip">Audience segmentation</span><span class="chip">A/B testing</span><span class="chip">CPA · CTR · CVR</span><span class="chip">Cross-functional</span>
-        </div>
-        <div class="btns">
-          <a class="btn btn-primary" href="magic-city.html">Read the case study <span class="ar">↗</span></a>
-        </div>
-      </div>
-    </div>
-
-    <div class="feature stacked reveal spot" style="margin-top:22px">
-      <div class="banner-wrap wsc-banner">
-        <div class="ws-eyebrow">A new hire's first 90 days</div>
-        <div class="ws-score">7 <span>·</span> 30 <span>·</span> 60 <span>·</span> 90</div>
-        <div class="ws-title">WSC Hub</div>
-      </div>
-      <div class="fc">
-        <div class="kicker">Workforce app · AppSheet + Google Sheets</div>
-        <h3>WSC Hub — Spot Turnover Early, and See What It Costs</h3>
-        <p>A workforce app that checks on every new hire, flags the ones at risk, and puts turnover in dollars. Each client and each role sees only its own data. This is a working copy with sample data, so you can switch logins, fix a risk, and watch the numbers move.</p>
-        <div class="chips">
-          <span class="chip">Data modeling</span><span class="chip">Role-based access</span><span class="chip">Dashboards</span><span class="chip">Mobile views</span>
-        </div>
-        <div class="btns">
-          <a class="btn btn-primary" href="wsc-hub.html">Try the demo <span class="ar">↗</span></a>
-        </div>
-      </div>
-    </div>
-
-    <div class="feature stacked reveal spot" style="margin-top:22px">
-      <div class="banner-wrap med-banner">
-        <div class="md-eyebrow">Five years of Medicare drug spending</div>
-        <div class="md-score">$0.4B <span>→</span> $8.1B</div>
-        <div class="md-title">Medinsights</div>
-      </div>
-      <div class="fc">
-        <div class="kicker">Healthcare analytics · Python + SQL</div>
-        <h3>Medinsights — The Biggest Item on Medicare's Drug Bill Isn't a Drug</h3>
-        <p>I ran five years of public Medicare spending data through a Python + SQL pipeline and found that a wound-care product drove about a third of all the growth. Then one price rule changed, and spending on it fell 97%. Written in plain English, with the key numbers checked twice.</p>
-        <div class="chips">
-          <span class="chip">Python</span><span class="chip">SQL</span><span class="chip">CMS public data</span><span class="chip">Healthcare</span>
-        </div>
-        <div class="btns">
-          <a class="btn btn-primary" href="medinsights.html">Read the breakdown <span class="ar">↗</span></a>
-        </div>
-      </div>
-    </div>
-
-    <div class="feature stacked reveal spot" style="margin-top:22px">
-      <div class="banner-wrap hoops-banner">
-        <div class="hb-eyebrow">2026 Eastern Conference Finals</div>
-        <div class="hb-score">NYK <span>4</span>–<span>0</span> CLE</div>
-        <div class="hb-title">Hoopinsights</div>
-      </div>
-      <div class="fc">
-        <div class="kicker">Data storytelling · Python + SQL</div>
-        <h3>Hoopinsights — Why the Knicks Swept Cleveland</h3>
-        <p>I pulled the real box scores from the Knicks' 4–0 sweep of Cleveland, built a Python + SQL pipeline to analyze them, and turned the numbers into a story anyone can follow — data analysis as plain-English narrative.</p>
-        <div class="chips">
-          <span class="chip">Python</span><span class="chip">SQL</span><span class="chip">Data pipeline</span><span class="chip">Data storytelling</span>
-        </div>
-        <div class="btns">
-          <a class="btn btn-primary" href="hoopinsights.html">Read the breakdown <span class="ar">↗</span></a>
-        </div>
-      </div>
-    </div>
-
-    <div class="feature stacked reveal spot" style="margin-top:22px">
-      <div class="banner-wrap anime-banner">
-        <div class="ab-eyebrow">The 1,000 most-followed TV anime</div>
-        <div class="ab-score">Good <span>vs</span> Great</div>
-        <div class="ab-title">Animeinsights</div>
-      </div>
-      <div class="fc">
-        <div class="kicker">Data storytelling · Python + SQL</div>
-        <h3>Animeinsights — What Separates a Good Anime from a Great One?</h3>
-        <p>I pulled the 1,000 most-followed TV anime from a public API, checked and analyzed them with a Python + SQL pipeline, and found that sequels don't really get better. Good shows get sequels. Written for people who don't watch anime.</p>
-        <div class="chips">
-          <span class="chip">Python</span><span class="chip">SQL</span><span class="chip">Public API</span><span class="chip">Data storytelling</span>
-        </div>
-        <div class="btns">
-          <a class="btn btn-primary" href="animeinsights.html">Read the breakdown <span class="ar">↗</span></a>
-        </div>
-      </div>
+    <div class="more">
+      <h3>More projects</h3>
+      <a class="item" href="magic-city.html"><div class="tag">Marketing</div><h3>Finding about $500K in possible savings in a telecom's ad budget</h3><p>Customer groups, A/B tests and cost per sale, on a four-team capstone.</p><span class="arrow" aria-hidden="true">→</span></a>
+      <a class="item" href="ai-hiring-lens.html"><div class="tag">Jobs</div><h3>What Morgan Stanley really asks for in 20 job posts</h3><p>I counted the skills, then scored a real candidate against them.</p><span class="arrow" aria-hidden="true">→</span></a>
+      <a class="item" href="sf-crime.html"><div class="tag">Public safety</div><h3>A year of San Francisco crime, on a map</h3><p>Where and when it happens, with a five-person team.</p><span class="arrow" aria-hidden="true">→</span></a>
+      <a class="item" href="hoopinsights.html"><div class="tag">Basketball</div><h3>Why the Knicks swept Cleveland</h3><p>The box scores, turned into a story anyone can follow.</p><span class="arrow" aria-hidden="true">→</span></a>
+      <a class="item" href="animeinsights.html"><div class="tag">Anime</div><h3>What separates a good anime from a great one?</h3><p>The 1,000 most-followed shows, for people who don't watch anime.</p><span class="arrow" aria-hidden="true">→</span></a>
     </div>
   </section>
 
-  <section id="about">
-    <div class="ghost" aria-hidden="true">02</div>
-    <div class="sec-head"><span class="sec-num grad-text">02</span><h2>About</h2></div>
-    <p class="about-lede reveal">I'm a Business &amp; Data Analyst who builds the reporting leaders run on — and ships working AI products, not slideware. Today I'm a Data Engineer Associate at <b>FloMed Infusion</b>, where I run weekly manufacturer data submissions, a nightly Power BI data feed, and KPI reporting for the CRO and CFO. Before that, at Fustech Consulting, I built <b>TrajectIQ™</b> — a live AI career-intelligence platform — solo, plus four more AI apps, at zero infrastructure cost. Along the way: I caught a <b>$9,022</b> commission loss before it happened, built an <b>833-firm</b> go-to-market database for C-suite leadership, and generated <b>$24,036</b> in revenue. Google-certified in Business Intelligence and AI Essentials.</p>
+  <section id="writing">
+    <div class="head"><h2>My writing</h2><a class="link" href="https://medium.com/@delmanuelcruz" target="_blank" rel="noopener">Follow me on Medium</a></div>
+    <a class="item" href="https://medium.com/@delmanuelcruz/its-not-just-what-you-ask-ai-it-s-how-you-ask-19f46e905287" target="_blank" rel="noopener"><div class="tag">AI · October 2026</div><h3>It’s Not Just What You Ask AI. It’s How You Ask.</h3><p>The way you word a request can change the answer you get.</p><span class="arrow" aria-hidden="true">→</span></a>
+    <a class="item" href="https://medium.com/@delmanuelcruz/latin-americas-biggest-ai-gap-isn-t-access-to-the-tools-36f3d8347f52" target="_blank" rel="noopener"><div class="tag">Latin America · October 2026</div><h3>Latin America’s Biggest AI Gap Isn’t Access to the Tools</h3><p>The tools are there. Skills and management are the harder part.</p><span class="arrow" aria-hidden="true">→</span></a>
+    <a class="item" href="https://medium.com/@delmanuelcruz/a-patient-portal-is-only-helpful-if-people-can-use-it-59500ab113fa" target="_blank" rel="noopener"><div class="tag">Healthcare · October 2026</div><h3>A Patient Portal Is Only Helpful If People Can Use It</h3><p>Online access isn&#x27;t enough without clear help.</p><span class="arrow" aria-hidden="true">→</span></a>
+    <details class="fold"><summary class="link">Show 4 more articles</summary>
+    <a class="item" href="https://medium.com/@delmanuelcruz/good-care-includes-helping-people-afford-it-b475227b57e8" target="_blank" rel="noopener"><div class="tag">Healthcare · October 2026</div><h3>Good Care Includes Helping People Afford It</h3><p>Why being able to afford medicine is part of care.</p><span class="arrow" aria-hidden="true">→</span></a>
+    <a class="item" href="https://medium.com/@delmanuelcruz/ai-should-understand-us-without-asking-us-to-sound-the-same-b111b53e5268" target="_blank" rel="noopener"><div class="tag">AI · September 2026</div><h3>AI Should Understand Us Without Asking Us to Sound the Same</h3><p>What research says about language bias, and how to reduce it.</p><span class="arrow" aria-hidden="true">→</span></a>
+    <a class="item" href="https://medium.com/@delmanuelcruz/we-polish-our-r%C3%A9sum%C3%A9s-we-should-practice-our-people-skills-too-073d2707bd43" target="_blank" rel="noopener"><div class="tag">Career · September 2026</div><h3>We Polish Our Résumés. We Should Practice Our People Skills, Too.</h3><p>Small habits that make it easier to connect with people.</p><span class="arrow" aria-hidden="true">→</span></a>
+    <a class="item" href="https://medium.com/@delmanuelcruz/i-studied-international-relations-then-i-built-a-dashboard-to-explore-it-69ecef389cd9" target="_blank" rel="noopener"><div class="tag">Career · September 2026</div><h3>I Studied International Relations. Then I Built a Dashboard to Explore It.</h3><p>How a trade dashboard became my way into data.</p><span class="arrow" aria-hidden="true">→</span></a>
+    </details>
   </section>
 
   <section id="experience">
-    <div class="ghost" aria-hidden="true">03</div>
-    <div class="sec-head"><span class="sec-num grad-text">03</span><h2>Experience</h2></div>
-
-    <div class="xp">
-        <article class="role reveal">
-          <div class="role-date">September 2026 – Present</div>
-          <h3 class="role-title">Data Engineer Associate</h3>
-          <div class="role-org">FloMed Infusion · Delray Beach, FL</div>
-          <ul class="role-points">
+    <span id="about"></span>
+    <div class="head"><h2>My background</h2><a class="link" href="Del_Manuel_Cruz_Resume.pdf" target="_blank" rel="noopener">See it on one page</a></div>
+    <details class="job"><summary><h3>Data Engineer Associate</h3><div class="when">September 2026 – Present</div><div class="where">FloMed Infusion</div><div class="did">I build the reports leadership uses and keep the data behind them accurate.</div><span class="plus"></span></summary>
+      <ul>
             <li>Enabled a CFO distributor-partnership review — <b>104 matching products and 33,550 units</b> across FL, NJ and pharmacy — by matching a 3,314-NDC catalog against 6 months of administrations with a tested Looker-to-Excel process and built-in checks.</li>
             <li>Gave the CRO a trusted referral-to-first-treatment KPI, <b>within 0.2%</b> of an independent system check, and flagged a quarter-over-quarter conversion decline by reconciling every figure to source.</li>
             <li>Cut providers with no county on the leadership dashboard by <b>95% (175 to 9)</b> by tracing the gap to one misfiled nightly source file and reloading it from the original reports.</li>
             <li>Built the CRO's 4-page Power BI referral dashboard end to end, refreshing <b>~60K records daily</b> from 8 scheduled nightly Looker exports without full re-pulls.</li>
             <li>Kept 2 manufacturer data contracts free of flagged errors <b>4 weeks running</b> with blank sweeps and format checks on weekly patient-level files against each data spec.</li>
-          </ul>
-        </article>
-
-        <article class="role reveal">
-          <div class="role-date">January 2025 – September 2026</div>
-          <h3 class="role-title">AI Business Analyst</h3>
-          <div class="role-org">Fustech Consulting, LLC · Fort Lauderdale, FL</div>
-          <ul class="role-points">
+      </ul></details>
+    <details class="job"><summary><h3>AI Business Analyst</h3><div class="when">January 2025 – September 2026</div><div class="where">Fustech Consulting, LLC</div><div class="did">I designed, built and launched TrajectIQ and four more AI apps.</div><span class="plus"></span></summary>
+      <ul>
             <li>Built and launched <b>TrajectIQ™</b> by driving the full SDLC solo with Claude Code — requirements → architecture → <b>55 versioned iterations</b> → release QA audits → UAT with 40+ beta users → CI/CD deployment, at $0 infrastructure cost.</li>
             <li>Analyzed the platform's first-week GA4 data — built the visitor→lead→signup conversion funnel (122 visitors → 34 leads, <b>28% visitor-to-lead</b>), traced acquisition to Instagram, LinkedIn, and direct links, and diagnosed a 58% homepage bounce. <a class="pt-link" href="growth-analytics.html">Read the full analysis ↗</a></li>
             <li>Converted that analysis into a prioritized 30-day growth plan — lead-nurture emails to all 34 captured contacts, one-click shareable results, a homepage first-screen rework, and GA4 bot filtering with full-funnel event tracking.</li>
             <li>Engineered the full auth &amp; security stack (Supabase, Google OAuth2, Row-Level Security) so each user's records stay locked to their own account.</li>
             <li>Shipped 3-tier subscription billing (PayPal) on launch day, plus 4 more production AI apps via GitHub Actions CI/CD.</li>
             <li>Ran USPTO trademark research across 4 brand names — caught a conflict with a funded competitor and recommended the rename that avoided a six-figure dispute.</li>
-          </ul>
-        </article>
-
-        <article class="role reveal">
-          <div class="role-date">January 2026 – March 2026</div>
-          <h3 class="role-title">Data Analyst — Contract</h3>
-          <div class="role-org">NEO Architectural Lighting LLC · via PrideStaff · Hollywood, FL</div>
-          <ul class="role-points">
+      </ul></details>
+    <details class="job"><summary><h3>Data Analyst — Contract</h3><div class="when">January 2026 – March 2026</div><div class="where">NEO Architectural Lighting LLC</div><div class="did">I built an 833-firm market database and caught a $9,022 mistake before it happened.</div><span class="plus"></span></summary>
+      <ul>
             <li>Delivered an <b>833-firm</b> NYC market database (399 verified emails, 586 LinkedIn URLs) to C-suite leadership — campaign-ready, zero cleanup needed.</li>
             <li>Caught missing data on a purchase order before entry — protecting <b>$9,022</b> in commission from an unrecoverable loss.</li>
             <li>Caught a 53% European discount wrongly applied to a US contract and corrected the price before the order processed.</li>
-          </ul>
-        </article>
-
-        <article class="role reveal">
-          <div class="role-date">June 2025 – December 2025</div>
-          <h3 class="role-title">Account Manager</h3>
-          <div class="role-org">Pharmsource Wholesale · Sunrise, FL</div>
-          <ul class="role-points">
+      </ul></details>
+    <details class="job"><summary><h3>Account Manager</h3><div class="when">June 2025 – December 2025</div><div class="where">Pharmsource Wholesale</div><div class="did">I managed 603 pharmacy accounts and brought in $24,036 in six months.</div><span class="plus"></span></summary>
+      <ul>
             <li>Generated <b>$24,036</b> in revenue across 39 orders in 6 months — zero billing disputes.</li>
             <li>Owned a 603-account pharmacy portfolio and managed the full order lifecycle in Oracle NetSuite with zero errors.</li>
-          </ul>
-        </article>
-
-        <article class="role reveal">
-          <div class="role-date">July 2023 – September 2024</div>
-          <h3 class="role-title">Case Navigator</h3>
-          <div class="role-org">NYC Department of Health &amp; Mental Hygiene · Office of Vital Records · New York, NY</div>
-          <ul class="role-points">
+      </ul></details>
+    <details class="job"><summary><h3>Case Navigator</h3><div class="when">July 2023 – September 2024</div><div class="where">NYC Department of Health &amp; Mental Hygiene</div><div class="did">I reviewed 500+ vital-record cases a month at about 98% accuracy.</div><span class="plus"></span></summary>
+      <ul>
             <li>Held <b>about 98% accuracy across 500+ vital-record cases a month</b> by checking each application for completeness and regulatory requirements, then approving, rejecting or escalating it per policy.</li>
             <li>Kept time-sensitive requests, including burial-related cases, moving by tracking case queues, workload and processing activity, and supported the team's operational metrics.</li>
             <li>Resolved record discrepancies with hospitals, funeral homes and partner agencies, keeping eVital records audit-ready.</li>
-          </ul>
-        </article>
-
-        <article class="role reveal">
-          <div class="role-date">August 2024 – December 2024</div>
-          <h3 class="role-title">Data Analytics Fellow</h3>
-          <div class="role-org">COOP Careers — Data Analytics Fellowship · Miami, FL (Remote)</div>
-          <ul class="role-points">
+      </ul></details>
+    <details class="job"><summary><h3>Data Analytics Fellow</h3><div class="when">August 2024 – December 2024</div><div class="where">COOP Careers — Data Analytics Fellowship</div><div class="did">200+ hours of SQL, Tableau and Excel training, with three full projects.</div><span class="plus"></span></summary>
+      <ul>
             <li>200+ hours of applied SQL, Tableau, and Advanced Excel training — 3 full analytics projects delivered.</li>
-          </ul>
-        </article>
+      </ul></details>
+    <dl class="know" id="skills">
+      <dt>Data</dt><dd>SQL, Python, Power BI, Excel, Tableau, Google Analytics</dd>
+      <dt>Business</dt><dd>Finding gaps, user testing, working with stakeholders, market research</dd>
+      <dt>AI and tools</dt><dd>Claude API, Claude Code, prompt writing, Supabase, GitHub Actions, NetSuite</dd>
+      <dt>Certificates</dt><dd>Google Business Intelligence, Google AI Essentials, Anthropic Claude 101</dd>
+      <dt>Education</dt><dd>BA in International Relations, Florida International University</dd>
+    </dl>
+  </section>
+
+  <div class="talk" id="contact">
+    <h2>Say hello</h2>
+    <p class="small">Questions about a project, an article, or just want to talk data? Email is best.</p>
+    <div class="row">
+      <a class="btn main" href="mailto:delmanuelcruz@gmail.com">Email me</a>
+      <button class="btn" id="copy" type="button">Copy my email</button>
     </div>
-  </section>
-
-  <section id="skills">
-    <div class="ghost" aria-hidden="true">04</div>
-    <div class="sec-head"><span class="sec-num grad-text">04</span><h2>Toolkit</h2></div>
-
-        <div class="skill-group reveal">
-          <div class="skill-key">Data &amp; Analytics</div>
-          <div class="chips"><span class="chip">SQL (PostgreSQL)</span><span class="chip">Python (ETL pipelines)</span><span class="chip">Advanced Excel (Pivot Tables, XLOOKUP, Macros, Power Query)</span><span class="chip">Tableau</span><span class="chip">Google Analytics 4</span><span class="chip">Relational data modeling</span><span class="chip">Data validation</span></div>
-        </div>
-        <div class="skill-group reveal">
-          <div class="skill-key">Business Analysis</div>
-          <div class="chips"><span class="chip">SDLC &amp; iterative delivery</span><span class="chip">Gap analysis</span><span class="chip">UAT</span><span class="chip">QA / release audits</span><span class="chip">Stakeholder &amp; client management</span><span class="chip">Pricing &amp; business-case analysis</span><span class="chip">Market &amp; competitive research</span></div>
-        </div>
-        <div class="skill-group reveal">
-          <div class="skill-key">AI</div>
-          <div class="chips"><span class="chip">Anthropic Claude API</span><span class="chip">Claude Code (AI pair-programming)</span><span class="chip">Prompt engineering</span><span class="chip">Agentic workflows</span><span class="chip">AI product management</span></div>
-        </div>
-        <div class="skill-group reveal">
-          <div class="skill-key">Platforms &amp; Cloud</div>
-          <div class="chips"><span class="chip">Supabase (Auth, Postgres, Row-Level Security)</span><span class="chip">Netlify serverless</span><span class="chip">GitHub Actions CI/CD</span><span class="chip">OAuth2</span><span class="chip">PayPal billing</span><span class="chip">Oracle NetSuite CRM</span><span class="chip">SPS Commerce</span><span class="chip">Acctivate ERP</span></div>
-        </div>
-        <div class="skill-group reveal">
-          <div class="skill-key">Certifications</div>
-          <div class="chips"><span class="chip">Google Business Intelligence</span><span class="chip">Google AI Essentials</span><span class="chip">Anthropic Claude 101</span><span class="chip">In progress: CompTIA Security+ &amp; Azure AZ-900 (June 2026)</span></div>
-        </div>
-  </section>
-
-  <section id="education">
-    <div class="sec-head"><span class="sec-num grad-text">05</span><h2>Education</h2></div>
-    <div class="edu reveal"><span><b>Florida International University</b> &nbsp;— Bachelor of Arts, International Relations</span><span class="where">Miami, FL</span></div>
-  </section>
-
-  <section class="contact" id="contact">
-    <div class="small">Get in touch</div>
-    <p class="big">Let's build<br>something <a href="mailto:delmanuelcruz@gmail.com">worth shipping.</a></p>
-    <button class="copy-email" id="copyEmail" type="button"><span id="copyLabel">delmanuelcruz@gmail.com — click to copy</span></button>
-    <div class="foot">
-      <a href="mailto:delmanuelcruz@gmail.com">delmanuelcruz@gmail.com</a>
-      <span>(754) 215-5207</span>
-      <a href="https://linkedin.com/in/delmanuelcruz" target="_blank" rel="noopener">LinkedIn ↗</a>
-      <a href="https://trajectiq.delmanuelcruz.com" target="_blank" rel="noopener">TrajectIQ ↗</a>
-      <a href="Del_Manuel_Cruz_Resume.pdf" target="_blank" rel="noopener">Résumé ↗</a>
+    <div class="say">
+      <a class="link" href="tel:+17542155207">(754) 215-5207</a>
+      <a class="link" href="https://linkedin.com/in/delmanuelcruz" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="link" href="https://medium.com/@delmanuelcruz" target="_blank" rel="noopener">Medium</a>
+      <a class="link" href="Del_Manuel_Cruz_Resume.pdf" target="_blank" rel="noopener">Résumé</a>
     </div>
-  </section>
-
-</div>
-
-<button class="top-btn" id="topBtn" type="button" aria-label="Back to top">↑</button>
+  </div>
+</main>
+<footer class="wrap small">© 2026 Del Manuel Cruz</footer>
 
 <script>
 (function(){
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // nav state + progress bar + back-to-top
-  var nav=document.getElementById('nav'), prog=document.getElementById('progress'), topBtn=document.getElementById('topBtn');
-  var onScroll=function(){
-    nav.classList.toggle('scrolled', window.scrollY>20);
-    var max=document.documentElement.scrollHeight-window.innerHeight;
-    prog.style.width=(max>0?(window.scrollY/max)*100:0)+'%';
-    topBtn.classList.toggle('show', window.scrollY>600);
-  };
-  onScroll(); window.addEventListener('scroll',onScroll,{passive:true});
-  topBtn.addEventListener('click',function(){ window.scrollTo({top:0,behavior:reduced?'auto':'smooth'}); });
-
-  // reveal on scroll
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:0.12,rootMargin:'0px 0px -8% 0px'});
-  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
-
-  // active nav link
-  var links=[].slice.call(document.querySelectorAll('.nav-links a'));
-  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));}).filter(Boolean);
-  var so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(l){l.classList.toggle('active',l.getAttribute('href')==='#'+e.target.id);});}});},{rootMargin:'-45% 0px -50% 0px'});
-  secs.forEach(function(s){so.observe(s);});
-
-  // rotating word
-  var words=['a Business Analyst','an AI Builder','a Data Storyteller','a Problem Solver'];
-  var rot=document.getElementById('rotator'), wi=0;
-  if(rot && !reduced){
-    setInterval(function(){
-      wi=(wi+1)%words.length;
-      rot.innerHTML='<span>'+words[wi]+'</span>';
-    },2600);
-  }
-
-  // count-up metrics
-  function animateCount(el){
-    var target=parseInt(el.getAttribute('data-count'),10);
-    var prefix=el.getAttribute('data-prefix')||'', suffix=el.getAttribute('data-suffix')||'', comma=el.getAttribute('data-comma');
-    var dur=1300, start=null;
-    function fmt(v){ var s=comma?v.toLocaleString('en-US'):String(v); return prefix+s+suffix; }
-    if(reduced || target===0){ el.textContent=fmt(target); return; }
-    function step(ts){
-      if(!start) start=ts;
-      var p=Math.min((ts-start)/dur,1);
-      var eased=1-Math.pow(1-p,3);
-      el.textContent=fmt(Math.round(target*eased));
-      if(p<1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  }
-  var mio=new IntersectionObserver(function(es){es.forEach(function(e){
-    if(e.isIntersecting){ e.target.querySelectorAll('[data-count]').forEach(animateCount); mio.unobserve(e.target); }
-  });},{threshold:0.4});
-  var m=document.getElementById('metrics'); if(m) mio.observe(m);
-
-  // pointer spotlight + tilt
-  function trackPointer(el){
-    el.addEventListener('pointermove',function(ev){
-      var r=el.getBoundingClientRect();
-      el.style.setProperty('--mx',(ev.clientX-r.left)+'px');
-      el.style.setProperty('--my',(ev.clientY-r.top)+'px');
-    });
-  }
-  if(!reduced){
-    document.querySelectorAll('.spot,.metric').forEach(trackPointer);
-    var tilt=document.querySelector('.feature.tilt');
-    if(tilt && window.matchMedia('(hover:hover)').matches){
-      tilt.addEventListener('pointermove',function(ev){
-        var r=tilt.getBoundingClientRect();
-        var rx=((ev.clientY-r.top)/r.height-0.5)*-2.4;
-        var ry=((ev.clientX-r.left)/r.width-0.5)*2.4;
-        tilt.style.transform='translateY(-4px) perspective(900px) rotateX('+rx+'deg) rotateY('+ry+'deg)';
-      });
-      tilt.addEventListener('pointerleave',function(){ tilt.style.transform=''; });
-    }
-  }
-
-  // copy email (with execCommand fallback)
-  var copyBtn=document.getElementById('copyEmail'), copyLabel=document.getElementById('copyLabel');
-  if(copyBtn){
-    copyBtn.addEventListener('click',function(){
-      var EMAIL='delmanuelcruz@gmail.com';
-      var done=function(){
-        copyBtn.classList.add('copied'); copyLabel.textContent='Copied to clipboard ✓';
-        setTimeout(function(){ copyBtn.classList.remove('copied'); copyLabel.textContent=EMAIL+' — click to copy'; },2200);
-      };
-      var fallback=function(){
-        var ta=document.createElement('textarea'); ta.value=EMAIL; ta.style.position='fixed'; ta.style.opacity='0';
-        document.body.appendChild(ta); ta.select();
-        try{ document.execCommand('copy'); }catch(e){}
-        document.body.removeChild(ta); done();
-      };
-      if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(EMAIL).then(done,fallback); }
-      else{ fallback(); }
-    });
-  }
+  var button = document.getElementById('copy'), email = 'delmanuelcruz@gmail.com';
+  button.addEventListener('click', function(){
+    function say(text){ button.textContent = text; setTimeout(function(){ button.textContent = 'Copy my email'; }, 2500); }
+    if (!navigator.clipboard) return say(email);
+    navigator.clipboard.writeText(email).then(function(){ say('Copied ✓'); }, function(){ say(email); });
+  });
 })();
 </script>
 </body>
