@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,22 +18,31 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>(function(d){d.classList.add('js');try{if(localStorage.getItem('theme')==='light')d.dataset.theme='light';}catch(e){}})(document.documentElement);</script>
 <style>
 :root{
  color-scheme:dark;
- --bg:#0B0711;--card:#171020;--ink:#F7F2F9;--muted:#BDB3C8;--line:rgba(255,255,255,.14);
- --pink:#FF7CC4;
+ --bg:#0B0711;--card:#171020;--bar:#140C1D;--ink:#F7F2F9;--muted:#BDB3C8;--line:rgba(255,255,255,.14);
+ --edge:rgba(255,255,255,.4);--hover:rgba(255,255,255,.08);--pink:#FF7CC4;--tag:#CBB6EA;
+ --glow1:rgba(157,78,221,.28);--glow2:rgba(200,25,138,.16);
  --grad:linear-gradient(100deg,#8B3BD1,#B91680 60%,#C93A0B);
  --serif:'Fraunces',Georgia,serif;--sans:'Hanken Grotesk',system-ui,sans-serif;
 }
+[data-theme=light]{
+ color-scheme:light;
+ --bg:#FBF8FC;--card:#FFFFFF;--bar:#FFFFFF;--ink:#1C1226;--muted:#574B63;--line:rgba(40,20,60,.16);
+ --edge:rgba(40,20,60,.45);--hover:rgba(40,20,60,.07);--pink:#A8126F;--tag:#6B3BB0;
+ --glow1:rgba(157,78,221,.13);--glow2:rgba(200,25,138,.08);
+}
+[hidden]{display:none!important}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:84px}
-body{font:400 17px/1.6 var(--sans);background:radial-gradient(900px 520px at 85% -120px,rgba(157,78,221,.28),transparent 65%),radial-gradient(700px 460px at 0 60px,rgba(200,25,138,.16),transparent 60%),var(--bg);background-repeat:no-repeat;color:var(--ink);-webkit-font-smoothing:antialiased}
+body{font:400 17px/1.6 var(--sans);background:radial-gradient(900px 520px at 85% -120px,var(--glow1),transparent 65%),radial-gradient(700px 460px at 0 60px,var(--glow2),transparent 60%),var(--bg);background-repeat:no-repeat;color:var(--ink);-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.2;letter-spacing:-.01em}
 :focus-visible{outline:3px solid var(--pink);outline-offset:3px;border-radius:6px}
 .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
-.tag{font-size:14px;font-weight:600;color:#CBB6EA}
+.tag{font-size:14px;font-weight:600;color:var(--tag)}
 .small{font-size:15px;color:var(--muted)}
 .link{color:var(--pink);font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .link:hover{text-decoration-thickness:2px}
@@ -45,13 +54,34 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.2;letter-spacing
 .name i{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--grad);font:600 14px var(--serif);color:#fff}
 .menu{display:flex;gap:4px;margin-left:auto}
 .menu a{padding:10px 13px;border-radius:9px;font-size:16px;font-weight:500;color:var(--ink)}
-.menu a:hover{background:rgba(255,255,255,.08)}
+.menu a:hover{background:var(--hover)}
 .menu svg{display:none}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:11px 22px;border-radius:12px;border:1px solid rgba(255,255,255,.4);font:600 16px var(--sans);color:var(--ink);background:none;cursor:pointer}
-.btn:hover{background:rgba(255,255,255,.08)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:11px 22px;border-radius:12px;border:1px solid var(--edge);font:600 16px var(--sans);color:var(--ink);background:none;cursor:pointer}
+.btn:hover{background:var(--hover)}
 .btn.main{background:var(--grad);border-color:transparent;color:#fff}
 .btn.main:hover{filter:brightness(1.12)}
 .top .btn{min-height:44px;padding:8px 18px}
+
+.theme{display:none;place-items:center;width:44px;height:44px;border:0;border-radius:11px;background:none;color:var(--ink);cursor:pointer}
+.js .theme{display:grid}
+.theme:hover{background:var(--hover)}
+.theme svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[data-theme=dark] .moon,[data-theme=light] .sun{display:none}
+
+/* topic buttons */
+.topics{display:none;margin-bottom:40px}
+.js .topics{display:block}
+.topics h2{font-size:clamp(29px,4vw,38px);margin-bottom:16px}
+.topics div{display:flex;flex-wrap:wrap;gap:10px}
+.topic{min-height:46px;padding:9px 18px;border-radius:999px;border:1px solid var(--edge);background:none;color:var(--ink);font:600 16px var(--sans);cursor:pointer}
+.topic:hover{background:var(--hover)}
+.topic[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.found{margin-top:18px;min-height:27px}
+.sub{font-size:24px;margin-bottom:16px}
+.picked .more{margin-top:18px}
+.picked #writing{padding-top:48px}
+.picked .topics{margin-bottom:22px}
+.picked .more>a.item:last-child{border-bottom:1px solid var(--line)}
 
 /* intro */
 .intro{padding:72px 0 0}
@@ -118,7 +148,12 @@ details>summary::-webkit-details-marker{display:none}
 footer.wrap{padding-top:30px;padding-bottom:56px}
 
 @media(max-width:860px){.cards{grid-template-columns:1fr}.card{display:grid;grid-template-columns:120px minmax(0,1fr)}.card .pic{height:100%;font-size:18px;padding:8px}}
+@media(max-width:440px){.name i{display:none}.top .wrap{gap:6px}.top .btn{padding:8px 14px}}
+@media(max-width:350px){.name{font-size:16px}}
 @media(max-width:700px){
+ .topics div{gap:8px}
+ .topic{padding:8px 13px}
+ .theme{margin-left:auto}
  body{padding-bottom:74px}
  .wrap{padding:0 18px}
  .intro{padding-top:38px}
@@ -137,7 +172,7 @@ footer.wrap{padding-top:30px;padding-bottom:56px}
  .job .when,.job .plus{grid-column:1;grid-row:auto;justify-self:start;padding-top:2px}
  .card{grid-template-columns:1fr}
  .card .pic{height:74px;font-size:22px}
- .menu{position:fixed;left:0;right:0;bottom:0;margin:0;gap:0;background:#140C1D;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+ .menu{position:fixed;left:0;right:0;bottom:0;margin:0;gap:0;background:var(--bar);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
  .menu a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;font-size:13.5px}
  .menu svg{display:block;width:22px;height:22px;fill:none;stroke:var(--pink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 }
@@ -156,6 +191,7 @@ footer.wrap{padding-top:30px;padding-bottom:56px}
       <a href="#experience"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/></svg>Background</a>
       <a href="#contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12.5" rx="2"/><path d="m4.5 7.5 7.5 6 7.5-6"/></svg>Contact</a>
     </nav>
+    <button class="theme" id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></g><path class="moon" d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg></button>
     <a class="btn" href="Del_Manuel_Cruz_Resume.pdf" target="_blank" rel="noopener">Résumé</a>
   </div>
 </header>
@@ -177,42 +213,55 @@ footer.wrap{padding-top:30px;padding-bottom:56px}
   </div>
 
   <section id="work">
-    <div class="head"><h2>Start with these three</h2></div>
+    <div class="topics">
+      <h2>What are you into?</h2>
+      <div role="group" aria-label="Show projects and articles about">
+        <button class="topic" type="button" data-topic="" aria-pressed="true">Everything</button>
+        <button class="topic" type="button" data-topic="healthcare" aria-pressed="false">Healthcare</button>
+        <button class="topic" type="button" data-topic="ai" aria-pressed="false">AI and apps</button>
+        <button class="topic" type="button" data-topic="business" aria-pressed="false">Business and careers</button>
+        <button class="topic" type="button" data-topic="places" aria-pressed="false">Cities and countries</button>
+        <button class="topic" type="button" data-topic="fun" aria-pressed="false">Sports and anime</button>
+      </div>
+      <p class="found small" id="found" aria-live="polite"></p>
+    </div>
+    <h3 class="sub all">Start with these three</h3>
     <div class="cards">
-      <article class="card">
+      <article class="card" data-topics="healthcare">
         <div class="pic med" aria-hidden="true">$0.4B → $8.1B</div>
         <div class="in"><div class="tag">Healthcare data</div><h3>The biggest item on Medicare's drug bill isn't a drug</h3><p>Five years of public Medicare spending, explained in plain English.</p><div class="go"><a class="link" href="medinsights.html">Read the story</a></div></div>
       </article>
-      <article class="card">
+      <article class="card" data-topics="ai business">
         <div class="pic wsc" aria-hidden="true">WSC Hub</div>
         <div class="in"><div class="tag">App you can try</div><h3>An app that spots turnover early</h3><p>Switch logins, fix a risk, and watch the cost change. Uses sample data.</p><div class="go"><a class="link" href="wsc-hub.html">Try the demo</a></div></div>
       </article>
-      <article class="card">
+      <article class="card" data-topics="ai business">
         <div class="pic tiq" aria-hidden="true">TrajectIQ™</div>
         <div class="in"><div class="tag">AI product</div><h3>A free career quiz I built and launched on my own</h3><p>Ten questions, about five minutes. Built with Claude Code.</p><div class="go"><a class="link" href="https://trajectiq.delmanuelcruz.com" target="_blank" rel="noopener">Take the quiz</a><a class="link" href="trajectiq.html">How I built it</a></div></div>
       </article>
     </div>
 
     <div class="more">
-      <h3>More projects</h3>
-      <a class="item" href="magic-city.html"><div class="tag">Marketing</div><h3>Finding about $500K in possible savings in a telecom's ad budget</h3><p>Customer groups, A/B tests and cost per sale, on a four-team capstone.</p><span class="arrow" aria-hidden="true">→</span></a>
-      <a class="item" href="ai-hiring-lens.html"><div class="tag">Jobs</div><h3>What Morgan Stanley really asks for in 20 job posts</h3><p>I counted the skills, then scored a real candidate against them.</p><span class="arrow" aria-hidden="true">→</span></a>
-      <a class="item" href="sf-crime.html"><div class="tag">Public safety</div><h3>A year of San Francisco crime, on a map</h3><p>Where and when it happens, with a five-person team.</p><span class="arrow" aria-hidden="true">→</span></a>
-      <a class="item" href="hoopinsights.html"><div class="tag">Basketball</div><h3>Why the Knicks swept Cleveland</h3><p>The box scores, turned into a story anyone can follow.</p><span class="arrow" aria-hidden="true">→</span></a>
-      <a class="item" href="animeinsights.html"><div class="tag">Anime</div><h3>What separates a good anime from a great one?</h3><p>The 1,000 most-followed shows, for people who don't watch anime.</p><span class="arrow" aria-hidden="true">→</span></a>
+      <h3 class="all">More projects</h3>
+      <a class="item" data-topics="business" href="magic-city.html"><div class="tag">Marketing</div><h3>Finding about $500K in possible savings in a telecom's ad budget</h3><p>Customer groups, A/B tests and cost per sale, on a four-team capstone.</p><span class="arrow" aria-hidden="true">→</span></a>
+      <a class="item" data-topics="business" href="ai-hiring-lens.html"><div class="tag">Jobs</div><h3>What Morgan Stanley really asks for in 20 job posts</h3><p>I counted the skills, then scored a real candidate against them.</p><span class="arrow" aria-hidden="true">→</span></a>
+      <a class="item" data-topics="places" href="sf-crime.html"><div class="tag">Public safety</div><h3>A year of San Francisco crime, on a map</h3><p>Where and when it happens, with a five-person team.</p><span class="arrow" aria-hidden="true">→</span></a>
+      <a class="item" data-topics="fun" href="hoopinsights.html"><div class="tag">Basketball</div><h3>Why the Knicks swept Cleveland</h3><p>The box scores, turned into a story anyone can follow.</p><span class="arrow" aria-hidden="true">→</span></a>
+      <a class="item" data-topics="fun" href="animeinsights.html"><div class="tag">Anime</div><h3>What separates a good anime from a great one?</h3><p>The 1,000 most-followed shows, for people who don't watch anime.</p><span class="arrow" aria-hidden="true">→</span></a>
     </div>
   </section>
 
   <section id="writing">
     <div class="head"><h2>My writing</h2><a class="link" href="https://medium.com/@delmanuelcruz" target="_blank" rel="noopener">Follow me on Medium</a></div>
-    <a class="item" href="https://medium.com/@delmanuelcruz/its-not-just-what-you-ask-ai-it-s-how-you-ask-19f46e905287" target="_blank" rel="noopener"><div class="tag">AI · October 2026</div><h3>It’s Not Just What You Ask AI. It’s How You Ask.</h3><p>The way you word a request can change the answer you get.</p><span class="arrow" aria-hidden="true">→</span></a>
-    <a class="item" href="https://medium.com/@delmanuelcruz/latin-americas-biggest-ai-gap-isn-t-access-to-the-tools-36f3d8347f52" target="_blank" rel="noopener"><div class="tag">Latin America · October 2026</div><h3>Latin America’s Biggest AI Gap Isn’t Access to the Tools</h3><p>The tools are there. Skills and management are the harder part.</p><span class="arrow" aria-hidden="true">→</span></a>
-    <a class="item" href="https://medium.com/@delmanuelcruz/a-patient-portal-is-only-helpful-if-people-can-use-it-59500ab113fa" target="_blank" rel="noopener"><div class="tag">Healthcare · October 2026</div><h3>A Patient Portal Is Only Helpful If People Can Use It</h3><p>Online access isn&#x27;t enough without clear help.</p><span class="arrow" aria-hidden="true">→</span></a>
-    <details class="fold"><summary class="link">Show 4 more articles</summary>
-    <a class="item" href="https://medium.com/@delmanuelcruz/good-care-includes-helping-people-afford-it-b475227b57e8" target="_blank" rel="noopener"><div class="tag">Healthcare · October 2026</div><h3>Good Care Includes Helping People Afford It</h3><p>Why being able to afford medicine is part of care.</p><span class="arrow" aria-hidden="true">→</span></a>
-    <a class="item" href="https://medium.com/@delmanuelcruz/ai-should-understand-us-without-asking-us-to-sound-the-same-b111b53e5268" target="_blank" rel="noopener"><div class="tag">AI · September 2026</div><h3>AI Should Understand Us Without Asking Us to Sound the Same</h3><p>What research says about language bias, and how to reduce it.</p><span class="arrow" aria-hidden="true">→</span></a>
-    <a class="item" href="https://medium.com/@delmanuelcruz/we-polish-our-r%C3%A9sum%C3%A9s-we-should-practice-our-people-skills-too-073d2707bd43" target="_blank" rel="noopener"><div class="tag">Career · September 2026</div><h3>We Polish Our Résumés. We Should Practice Our People Skills, Too.</h3><p>Small habits that make it easier to connect with people.</p><span class="arrow" aria-hidden="true">→</span></a>
-    <a class="item" href="https://medium.com/@delmanuelcruz/i-studied-international-relations-then-i-built-a-dashboard-to-explore-it-69ecef389cd9" target="_blank" rel="noopener"><div class="tag">Career · September 2026</div><h3>I Studied International Relations. Then I Built a Dashboard to Explore It.</h3><p>How a trade dashboard became my way into data.</p><span class="arrow" aria-hidden="true">→</span></a>
+    <a class="item" data-topics="ai" href="https://medium.com/@delmanuelcruz/its-not-just-what-you-ask-ai-it-s-how-you-ask-19f46e905287" target="_blank" rel="noopener"><div class="tag">AI · October 2026</div><h3>It’s Not Just What You Ask AI. It’s How You Ask.</h3><p>The way you word a request can change the answer you get.</p><span class="arrow" aria-hidden="true">→</span></a>
+    <a class="item" data-topics="ai places" href="https://medium.com/@delmanuelcruz/latin-americas-biggest-ai-gap-isn-t-access-to-the-tools-36f3d8347f52" target="_blank" rel="noopener"><div class="tag">Latin America · October 2026</div><h3>Latin America’s Biggest AI Gap Isn’t Access to the Tools</h3><p>The tools are there. Skills and management are the harder part.</p><span class="arrow" aria-hidden="true">→</span></a>
+    <a class="item" data-topics="healthcare" href="https://medium.com/@delmanuelcruz/a-patient-portal-is-only-helpful-if-people-can-use-it-59500ab113fa" target="_blank" rel="noopener"><div class="tag">Healthcare · October 2026</div><h3>A Patient Portal Is Only Helpful If People Can Use It</h3><p>Online access isn&#x27;t enough without clear help.</p><span class="arrow" aria-hidden="true">→</span></a>
+    <p class="small" id="none" hidden>No articles on this one yet. Pick another topic, or see them all on Medium.</p>
+    <details class="fold"><summary class="link all">Show 4 more articles</summary>
+    <a class="item" data-topics="healthcare" href="https://medium.com/@delmanuelcruz/good-care-includes-helping-people-afford-it-b475227b57e8" target="_blank" rel="noopener"><div class="tag">Healthcare · October 2026</div><h3>Good Care Includes Helping People Afford It</h3><p>Why being able to afford medicine is part of care.</p><span class="arrow" aria-hidden="true">→</span></a>
+    <a class="item" data-topics="ai" href="https://medium.com/@delmanuelcruz/ai-should-understand-us-without-asking-us-to-sound-the-same-b111b53e5268" target="_blank" rel="noopener"><div class="tag">AI · September 2026</div><h3>AI Should Understand Us Without Asking Us to Sound the Same</h3><p>What research says about language bias, and how to reduce it.</p><span class="arrow" aria-hidden="true">→</span></a>
+    <a class="item" data-topics="business" href="https://medium.com/@delmanuelcruz/we-polish-our-r%C3%A9sum%C3%A9s-we-should-practice-our-people-skills-too-073d2707bd43" target="_blank" rel="noopener"><div class="tag">Career · September 2026</div><h3>We Polish Our Résumés. We Should Practice Our People Skills, Too.</h3><p>Small habits that make it easier to connect with people.</p><span class="arrow" aria-hidden="true">→</span></a>
+    <a class="item" data-topics="places business" href="https://medium.com/@delmanuelcruz/i-studied-international-relations-then-i-built-a-dashboard-to-explore-it-69ecef389cd9" target="_blank" rel="noopener"><div class="tag">Career · September 2026</div><h3>I Studied International Relations. Then I Built a Dashboard to Explore It.</h3><p>How a trade dashboard became my way into data.</p><span class="arrow" aria-hidden="true">→</span></a>
     </details>
   </section>
 
@@ -285,6 +334,47 @@ footer.wrap{padding-top:30px;padding-bottom:56px}
 
 <script>
 (function(){
+  var root = document.documentElement;
+
+  // light and dark
+  var theme = document.getElementById('theme'), bar = document.querySelector('meta[name="theme-color"]');
+  function label(){
+    var light = root.dataset.theme === 'light', text = light ? 'Switch to dark mode' : 'Switch to light mode';
+    theme.setAttribute('aria-label', text); theme.title = text;
+    bar.content = light ? '#FBF8FC' : '#0B0711';
+  }
+  theme.addEventListener('click', function(){
+    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch (e) { /* the switch still works for this visit */ }
+    label();
+  });
+  label();
+
+  // topic buttons sort the projects and the articles
+  var topics = [].slice.call(document.querySelectorAll('.topic')), fold = document.querySelector('.fold');
+  function count(n, word){ return n + ' ' + word + (n === 1 ? '' : 's'); }
+  function pick(topic){
+    var shown = { work: 0, writing: 0 };
+    root.classList.toggle('picked', Boolean(topic));
+    topics.forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.topic === topic)); });
+    document.querySelectorAll('[data-topics]').forEach(function(el){
+      el.hidden = Boolean(topic) && el.dataset.topics.split(' ').indexOf(topic) === -1;
+      if (!el.hidden) shown[el.closest('section').id]++;
+    });
+    document.querySelectorAll('.all').forEach(function(el){ el.hidden = Boolean(topic); });
+    fold.open = Boolean(topic);
+    document.getElementById('none').hidden = shown.writing > 0;
+    document.getElementById('found').textContent = topic ? 'Showing ' + count(shown.work, 'project') + (shown.writing ? ' and ' + count(shown.writing, 'article') : '') + '.' : '';
+  }
+  function known(topic){ return topics.some(function(b){ return b.dataset.topic === topic; }); }
+  topics.forEach(function(b){ b.addEventListener('click', function(){
+    pick(b.dataset.topic);
+    history.replaceState(null, '', location.pathname + (b.dataset.topic ? '?like=' + b.dataset.topic : '') + location.hash);
+  }); });
+  var like = new URLSearchParams(location.search).get('like');
+  if (like && known(like)) pick(like);
+
+  // copy email
   var button = document.getElementById('copy'), email = 'delmanuelcruz@gmail.com';
   button.addEventListener('click', function(){
     function say(text){ button.textContent = text; setTimeout(function(){ button.textContent = 'Copy my email'; }, 2500); }
