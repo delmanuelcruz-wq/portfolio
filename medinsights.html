@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medinsights — The Biggest Item on Medicare's Drug Bill Isn't a Drug</title>
+<meta name="description" content="A plain-English data project: five years of Medicare clinic drug spending, a Python + SQL pipeline, and what happened when one price rule changed.">
+<link rel="canonical" href="https://delmanuelcruz.com/medinsights.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Medinsights — The biggest item on Medicare's drug bill isn't a drug">
+<meta property="og:description" content="Five years of Medicare drug spending, a Python + SQL pipeline, and what one price rule did.">
+<meta property="og:url" content="https://delmanuelcruz.com/medinsights.html">
+<meta property="og:image" content="https://delmanuelcruz.com/og-medinsights.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<style>
+:root{
+  color-scheme:light;
+  --blue:#1d4ed8;
+  --blue-deep:#173b8f;
+  --night:#0b2239;
+  --night-deep:#071627;
+  --rust:#c2410c;
+  --rust-hi:#ffb385;
+  --ink:#14202e;
+  --muted:#55626f;
+  --line:#e1e8f0;
+  --bg:#ffffff;
+  --soft:#f5f8fc;
+  --soft2:#e6eefb;
+  --card:#ffffff;
+  --max:1080px;
+  /* chart roles */
+  --series-1:#1d4ed8;
+  --series-2:#c2410c;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0;padding:0}
+body{font-family:'Inter',system-ui,-apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif;letter-spacing:-0.02em;line-height:1.15;margin:0}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;text-transform:uppercase;letter-spacing:.2em;font-weight:700;color:var(--blue);margin-bottom:14px}
+.eyebrow .bar{width:26px;height:3px;background:var(--rust);border-radius:2px}
+
+/* HEADER */
+header{background:var(--night);position:sticky;top:0;z-index:50;border-bottom:3px solid var(--rust)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;max-width:var(--max);margin:0 auto;color:#fff}
+.brand{display:flex;align-items:center;gap:9px;font-family:'Space Grotesk';font-weight:700;letter-spacing:.02em;font-size:15px;text-transform:uppercase;color:#fff}
+.brand .dot{width:12px;height:12px;border-radius:50%;background:var(--rust);box-shadow:-7px 0 0 #fff}
+.nav-links{display:flex;gap:22px}
+.nav-links a{color:rgba(255,255,255,.78);font-size:13.5px;font-weight:500}
+.nav-links a:hover{color:#fff;text-decoration:none}
+.nav .pill{display:inline-flex;align-items:center;gap:7px;background:var(--rust);color:#fff;font-weight:700;font-size:12px;padding:6px 11px;border-radius:999px;letter-spacing:.06em;white-space:nowrap}
+@media(max-width:720px){.nav-links{display:none}}
+
+/* HERO */
+.hero{background:
+  radial-gradient(760px 400px at 88% 6%, rgba(194,65,12,.36), transparent 60%),
+  radial-gradient(900px 600px at -8% 110%, rgba(29,78,216,.45), transparent 55%),
+  linear-gradient(180deg, var(--night-deep) 0%, var(--night) 55%, var(--blue-deep) 100%);
+  color:#fff;padding:84px 0 76px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:4px;background:linear-gradient(90deg,var(--rust) 0%,var(--rust) 50%,#fff 50%,#fff 100%);opacity:.85}
+.hero .eyebrow{color:rgba(255,255,255,.82)}
+.hero h1{font-size:clamp(34px,5.2vw,60px);font-weight:700;max-width:19ch;letter-spacing:-.025em}
+.hero h1 .hl{color:var(--rust-hi);white-space:nowrap}
+.hero .lede{font-size:clamp(16px,1.5vw,19px);max-width:62ch;color:rgba(255,255,255,.86);margin:22px 0 34px;line-height:1.65}
+.hero .lede b{color:#fff;font-weight:600}
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);border-radius:14px;overflow:hidden;margin-top:8px}
+.stat{padding:20px 18px;background:rgba(7,22,39,.72)}
+.stat .k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.62);font-weight:700}
+.stat .v{font-family:'Space Grotesk';font-size:clamp(24px,3vw,32px);font-weight:700;margin-top:7px;color:#fff}
+.stat .v.o{color:var(--rust-hi)}
+.stat .v .s{font-size:12px;font-weight:500;color:rgba(255,255,255,.55);margin-left:5px}
+@media(max-width:680px){.stat-strip{grid-template-columns:repeat(2,1fr)}}
+
+/* SECTIONS */
+section{padding:74px 0;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:none}
+.shead{margin-bottom:34px;max-width:64ch}
+.shead h2{font-size:clamp(26px,3.2vw,38px);color:var(--night)}
+.shead p{color:var(--muted);margin:14px 0 0;font-size:16.5px}
+.soft-bg{background:var(--soft)}
+
+/* TLDR */
+.tldr{background:linear-gradient(180deg,var(--night) 0%,var(--blue-deep) 100%);border-radius:20px;padding:8px;box-shadow:0 18px 50px rgba(11,34,57,.22)}
+.tldr-inner{background:var(--card);border-radius:14px;padding:36px 36px 30px}
+.tldr-tag{display:inline-flex;align-items:center;gap:8px;background:var(--rust);color:#fff;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
+.tldr h2{font-size:clamp(24px,3vw,32px);color:var(--night);margin:16px 0 6px}
+.tldr .sub{color:var(--muted);margin:0 0 26px;font-size:16px}
+.find{display:flex;gap:20px;padding:24px 0;border-top:1px solid var(--line)}
+.find:first-of-type{border-top:none;padding-top:6px}
+.find .n{font-family:'Space Grotesk';font-weight:700;font-size:30px;color:var(--rust);line-height:1;flex-shrink:0;width:42px}
+.find .body h3{font-size:21px;color:var(--night);margin-bottom:7px}
+.find .body p{color:var(--muted);margin:0;font-size:15.5px}
+.find .body p b{color:var(--ink)}
+.find .big{font-family:'Space Grotesk';font-weight:700;color:var(--blue-deep);font-size:14px;margin-top:9px;display:inline-block;background:var(--soft2);padding:5px 12px;border-radius:8px}
+@media(max-width:560px){.tldr-inner{padding:26px 20px 22px}.find{gap:12px}.find .n{width:28px;font-size:24px}}
+
+/* GLANCE CARDS */
+.games{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.game{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;position:relative;overflow:hidden;box-shadow:0 3px 12px rgba(11,34,57,.05)}
+.game::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--rust)}
+.game .gl{font-family:'Space Grotesk';font-weight:700;color:var(--blue);font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.game .gs{font-family:'Space Grotesk';font-size:28px;font-weight:700;margin:12px 0 4px;color:var(--night);letter-spacing:-.02em}
+.game .gs small{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:0}
+.game .gd{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5}
+.game .gd b{color:var(--ink)}
+@media(max-width:860px){.games{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.games{grid-template-columns:1fr}}
+
+/* GLOSSARY */
+.glossary{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin-bottom:32px}
+.glossary h3{font-size:15px;color:var(--night);text-transform:uppercase;letter-spacing:.1em;margin-bottom:16px;display:flex;align-items:center;gap:9px}
+.glossary h3::before{content:"";width:18px;height:3px;background:var(--rust);border-radius:2px}
+.gl-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 30px;margin:0}
+.gl-grid dt{font-family:'Space Grotesk';font-weight:700;color:var(--blue-deep);font-size:15px;margin-bottom:3px}
+.gl-grid dd{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+@media(max-width:680px){.gl-grid{grid-template-columns:1fr}}
+
+/* CHART CARDS */
+.ccard{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:grid;grid-template-columns:1.1fr .9fr;margin-bottom:26px;box-shadow:0 4px 18px rgba(11,34,57,.06)}
+.ccard.flip .cviz{order:2}
+.cviz{background:#fff;padding:24px 22px 16px;border-right:1px solid var(--line);min-width:0}
+.ccard.flip .cviz{border-right:none;border-left:1px solid var(--line)}
+.cviz .ct{font-family:'Space Grotesk';font-weight:600;font-size:14.5px;color:var(--ink);margin:0 0 2px}
+.cviz .cs{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+.cbody{padding:32px;min-width:0}
+.cbody .tag{display:inline-block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--rust);font-weight:700;margin-bottom:9px}
+.cbody h3{font-size:22px;color:var(--night);margin-bottom:12px;line-height:1.2}
+.cbody .look{background:var(--soft);border-left:3px solid var(--blue);border-radius:0 8px 8px 0;padding:11px 14px;font-size:14px;color:var(--muted);margin-bottom:14px}
+.cbody .look b{color:var(--night)}
+.cbody ul{margin:0;padding-left:18px;color:var(--muted);font-size:14.5px}
+.cbody li{margin:6px 0}
+.cbody li b{color:var(--ink)}
+@media(max-width:820px){.ccard,.ccard.flip{grid-template-columns:1fr}.ccard.flip .cviz{order:0;border-left:none}.cviz{border-right:none;border-bottom:1px solid var(--line)}.cbody{padding:24px 22px}}
+.host{position:relative;width:100%}
+.split{display:grid;grid-template-columns:1fr;gap:16px}
+.split>div{min-width:0}
+
+/* table twin */
+details.twin{margin-top:10px;font-size:13px}
+details.twin summary{cursor:pointer;color:var(--blue);font-weight:600;font-size:12.5px;list-style:none;display:inline-flex;align-items:center;gap:6px;padding:6px 0}
+details.twin summary::-webkit-details-marker{display:none}
+details.twin summary::before{content:"+";font-family:'JetBrains Mono',monospace;font-weight:600}
+details.twin[open] summary::before{content:"–"}
+details.twin .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin-top:6px}
+details.twin table{font-size:12.5px;min-width:340px}
+details.twin thead th{background:var(--soft2);color:var(--night);padding:8px 10px;font-size:10.5px}
+details.twin tbody td{padding:7px 10px}
+
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:0 0 8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+/* TABLES */
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 4px 16px rgba(11,34,57,.05);margin-top:18px}
+.tbl .cap{padding:16px 18px;border-bottom:1px solid var(--line);font-family:'Space Grotesk';font-weight:600;color:var(--night);font-size:15px;display:flex;align-items:center;gap:9px}
+.tbl .cap::before{content:"";width:14px;height:14px;border-radius:3px;background:var(--rust);flex-shrink:0}
+.tbl .scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead th{background:var(--night);text-align:left;padding:13px 16px;font-family:'Space Grotesk';font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#fff;white-space:nowrap}
+tbody td{padding:12px 16px;border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--soft)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:#1a7f4b;font-weight:700}
+.down{color:#b42318;font-weight:700}
+.tbl-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:820px){.tbl-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.tbl thead th{white-space:normal;padding:10px 10px;font-size:10px;letter-spacing:.05em;vertical-align:bottom}.tbl tbody td{padding:10px 10px;font-size:13.5px}.tbl .cap{padding:14px 14px;font-size:14px}}
+.code{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:12px;background:var(--soft2);color:var(--blue-deep);padding:2px 7px;border-radius:5px;font-weight:600}
+
+/* STEPS */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 4px 16px rgba(11,34,57,.05)}
+.step{padding:22px;border-right:1px solid var(--line)}
+.step:last-child{border-right:none}
+.step .sn{font-family:'Space Grotesk';font-size:11px;letter-spacing:.1em;color:#fff;background:var(--rust);padding:3px 8px;border-radius:4px;font-weight:700;text-transform:uppercase;display:inline-block}
+.step h4{font-size:16px;margin:10px 0 6px;color:var(--night)}
+.step p{font-size:13px;color:var(--muted);margin:0}
+.step .f{font-family:'JetBrains Mono',Menlo,monospace;font-size:11px;color:var(--blue);margin-top:11px;display:block;font-weight:600}
+@media(max-width:900px){.steps{grid-template-columns:1fr 1fr}.step{border-right:none;border-bottom:1px solid var(--line)}}
+@media(max-width:480px){.steps{grid-template-columns:1fr}}
+.subhead{font-family:'Space Grotesk';font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin:48px 0 18px;display:flex;align-items:center;gap:10px}
+.subhead::before{content:"";width:22px;height:3px;background:var(--rust);border-radius:2px}
+.lead{color:var(--muted);font-size:15.5px;max-width:70ch;margin:-6px 0 18px}
+
+/* SQL */
+.sqlwrap{display:grid;grid-template-columns:250px 1fr;gap:20px;align-items:start}
+.sqltabs{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:2px;box-shadow:0 4px 16px rgba(11,34,57,.05)}
+.sqltab{all:unset;cursor:pointer;display:flex;gap:11px;align-items:flex-start;padding:11px 12px;border-radius:9px;box-sizing:border-box;width:100%}
+.sqltab:hover{background:var(--soft)}
+.sqltab:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.sqltab[aria-selected="true"]{background:var(--soft2)}
+.sqltab .no{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--rust);padding-top:2px}
+.sqltab .tt{font-family:'Space Grotesk';font-weight:600;font-size:14px;color:var(--night);display:block}
+.sqltab .td{font-size:11.5px;color:var(--muted);display:block;margin-top:2px}
+.sqlpane{background:#1d1f27;border-radius:14px;overflow:hidden;box-shadow:0 8px 26px rgba(11,34,57,.18);min-width:0}
+.sqlbar{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;background:#15161c;color:#b9bdd0;font-family:'JetBrains Mono',monospace;font-size:11.5px}
+.sqlpane pre{margin:0!important;padding:18px 18px 20px!important;background:transparent!important;font-size:12.5px!important;line-height:1.6!important;max-height:440px;overflow:auto;border-radius:0!important}
+.sqlpane code{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace!important;white-space:pre!important}
+@media(max-width:820px){.sqlwrap{grid-template-columns:1fr}.sqltabs{flex-direction:row;overflow-x:auto}.sqltab{min-width:190px}}
+
+/* QUALITY */
+.qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:6px}
+.qbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 3px 12px rgba(11,34,57,.05)}
+.qbox .qk{font-size:12.5px;color:var(--muted);font-weight:600}
+.qbox .qv{font-family:'Space Grotesk';font-weight:700;font-size:34px;color:var(--night);margin-top:4px}
+.qbox .qn{font-size:12.5px;color:var(--muted);margin-top:2px}
+@media(max-width:680px){.qgrid{grid-template-columns:1fr}}
+
+/* SKILLS */
+.skills{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.skill{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 3px 12px rgba(11,34,57,.05)}
+.skill h4{font-size:15px;color:var(--night);margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{font-size:12px;font-weight:600;color:var(--blue-deep);background:var(--soft2);padding:5px 10px;border-radius:999px}
+@media(max-width:820px){.skills{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.skills{grid-template-columns:1fr}}
+
+/* SOURCES */
+.srcs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.src{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 3px 12px rgba(11,34,57,.05);color:var(--ink)}
+.src:hover{border-color:var(--blue);text-decoration:none}
+.src .st{font-family:'Space Grotesk';font-weight:600;color:var(--blue-deep);font-size:15px}
+.src .sd{font-size:13px;color:var(--muted);margin-top:4px}
+@media(max-width:680px){.srcs{grid-template-columns:1fr}}
+.honest{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:24px 26px;margin-top:22px}
+.honest h3{font-size:15px;color:var(--night);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px}
+.honest p{margin:9px 0;font-size:14.5px;color:var(--muted)}
+.honest p b{color:var(--ink)}
+
+/* FOOTER */
+footer{background:var(--night-deep);color:rgba(255,255,255,.72);padding:48px 0 30px;font-size:14px}
+.fgrid{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:30px}
+footer h5{font-family:'Space Grotesk';font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#fff;margin:0 0 10px}
+footer a{color:#fff;display:block;margin:5px 0}
+footer .fb{font-family:'Space Grotesk';font-weight:700;color:#fff;font-size:16px;margin-bottom:8px}
+footer .fine{border-top:1px solid rgba(255,255,255,.14);margin-top:30px;padding-top:18px;font-size:12px;color:rgba(255,255,255,.55)}
+@media(max-width:680px){.fgrid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+
+/* LOOKUP */
+.try{font:inherit;background:none;border:0;border-bottom:1px dashed var(--blue);padding:0;cursor:pointer;color:var(--blue);font-weight:600}
+.findcap{flex-wrap:wrap}
+.findcap input{flex:1;min-width:200px;font:500 16px 'Inter',sans-serif;color:var(--ink);padding:10px 14px;border:1px solid #8494a6;border-radius:10px;background:#fff}
+.findcap input:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+#found .sub{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+#found td:first-child{min-width:150px}
+.foundnote{padding:11px 18px;font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="brand"><span class="dot"></span> Medinsights</div>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#tldr">The findings</a>
+      <a href="#charts">The charts</a>
+      <a href="#lookup">Look up a drug</a>
+      <a href="#build">How I built it</a>
+      <a href="#sources">Sources</a>
+    </nav>
+    <span class="pill">799 products</span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="eyebrow"><span class="bar"></span> A data project, in plain English</div>
+    <h1>The biggest item on Medicare's drug bill <span class="hl">isn't a drug</span>.</h1>
+    <p class="lede">Medicare pays for drugs given in clinics and doctors' offices: infusions, injections, vaccines. I pulled <b>five years of that spending</b> from the government's public data to see where the money goes. The largest item turned out to be skin substitutes, a wound-care product. Then one payment rule changed, and most of that spending disappeared.</p>
+    <div class="stat-strip">
+      <div class="stat"><div class="k">2024 drug bill</div><div class="v">$60.8B</div></div>
+      <div class="stat"><div class="k">Skin substitutes, 2020</div><div class="v">$0.4B</div></div>
+      <div class="stat"><div class="k">Skin substitutes, 2024</div><div class="v o">$8.1B</div></div>
+      <div class="stat"><div class="k">After the 2026 rule</div><div class="v">−97%</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="tldr">
+  <div class="wrap">
+    <div class="tldr"><div class="tldr-inner">
+      <span class="tldr-tag">Read this in 30 seconds</span>
+      <h2>Three things the data found</h2>
+      <p class="sub">If you only read one part of this page, read this. Everything below is the proof.</p>
+
+      <div class="find">
+        <div class="n">1</div>
+        <div class="body">
+          <h3>Skin substitutes went from 1% of the bill to 13%.</h3>
+          <p>They are thin sheets, often made from donated birth tissue, placed over wounds that won't heal. Medicare spent <b>$373 million</b> on them in 2020 and <b>$8.1 billion</b> in 2024. That one category accounts for <b>about a third of all the growth</b> in this spending over those four years.</p>
+          <span class="big">22 times more in four years</span>
+        </div>
+      </div>
+      <div class="find">
+        <div class="n">2</div>
+        <div class="body">
+          <h3>Price did most of the work.</h3>
+          <p>Clinics used about 3.2 times as much material in 2024 as in 2020. The average price per square centimeter rose to <b>6.8 times</b> what it was. A square centimeter is about the size of a fingernail.</p>
+          <span class="big">$184 → $1,259 per square centimeter</span>
+        </div>
+      </div>
+      <div class="find">
+        <div class="n">3</div>
+        <div class="body">
+          <h3>Then Medicare set one flat price, and spending collapsed.</h3>
+          <p>On January 1, 2026, Medicare began paying about <b>$127 per square centimeter</b> for nearly every product. In the first half of 2026, spending on skin substitutes ran <b>97% below</b> an average half of 2025. Spending on everything else rose 4.5%.</p>
+          <span class="big">$8.6B → $0.25B per half-year</span>
+        </div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<section class="soft-bg" id="bill">
+  <div class="wrap">
+    <div class="shead">
+      <div class="eyebrow"><span class="bar"></span> The bill</div>
+      <h2>799 products, $60.8 billion a year.</h2>
+      <p>This is Medicare Part B, the part that covers drugs a nurse or doctor gives you. Pharmacy prescriptions are a separate program and aren't counted here.</p>
+    </div>
+    <div class="games">
+      <div class="game"><div class="gl">Growth since 2020</div><div class="gs">+$23.1B</div><div class="gd">From $37.8 billion to $60.8 billion a year.</div></div>
+      <div class="game"><div class="gl">Biggest single drug</div><div class="gs">$6.0B</div><div class="gd"><b>Keytruda</b>, a cancer drug. Skin substitutes as a group cost more.</div></div>
+      <div class="game"><div class="gl">Typical price change</div><div class="gs">+12%</div><div class="gd">The middle drug's price per unit, 2020 to 2024, among 96 large drugs.</div></div>
+      <div class="game"><div class="gl">What patients owe</div><div class="gs">up to 20%</div><div class="gd">Medicare's usual patient share. On the average 2024 skin substitute claim of $22,861, that's up to <b>$4,572</b> before any extra coverage.</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="charts">
+  <div class="wrap">
+    <div class="shead">
+      <div class="eyebrow"><span class="bar"></span> The findings, visualized</div>
+      <h2>The same story, in five charts.</h2>
+      <p>Read the takeaway first, then the detail. Hover or tap any bar or point for its numbers, or open "See the numbers" for a table.</p>
+    </div>
+
+    <div class="glossary">
+      <h3>Plain-English cheat sheet</h3>
+      <dl class="gl-grid">
+        <div><dt>Medicare Part B</dt><dd>The part of Medicare that covers doctor visits, clinics and drugs given by a professional. These numbers cover Original Medicare only. Private Medicare Advantage plans aren't included.</dd></div>
+        <div><dt>Skin substitute</dt><dd>A sheet placed over a slow-healing wound, such as a diabetic foot ulcer, to help it close. It's a real treatment. The question here is what it cost.</dd></div>
+        <div><dt>Spending</dt><dd>What Medicare paid plus what the patient owed.</dd></div>
+        <div><dt>Biosimilar</dt><dd>A close copy of a brand-name drug that's made from living cells, sold by a competitor. The same idea as a generic.</dd></div>
+      </dl>
+    </div>
+
+    <!-- Chart 1 -->
+    <div class="ccard">
+      <div class="cviz">
+        <p class="ct">Medicare spending on skin substitutes</p>
+        <p class="cs">Billions of dollars a year</p>
+        <div class="host" style="height:290px"><canvas id="cYears" role="img" aria-label="Column chart: Medicare spending on skin substitutes rose from 0.4 billion dollars in 2020 to 8.1 billion in 2024."></canvas></div>
+        <details class="twin"><summary>See the numbers</summary><div class="scroll"><table><thead><tr><th>Year</th><th class=num>Skin substitutes</th><th class=num>Whole bill</th><th class=num>Share</th></tr></thead><tbody><tr><td>2020</td><td class=num>$0.37B</td><td class=num>$37.8B</td><td class=num>1.0%</td></tr><tr><td>2021</td><td class=num>$0.67B</td><td class=num>$40.1B</td><td class=num>1.7%</td></tr><tr><td>2022</td><td class=num>$1.38B</td><td class=num>$44.2B</td><td class=num>3.1%</td></tr><tr><td>2023</td><td class=num>$4.16B</td><td class=num>$50.8B</td><td class=num>8.2%</td></tr><tr><td>2024</td><td class=num>$8.14B</td><td class=num>$60.8B</td><td class=num>13.4%</td></tr></tbody></table></div></details>
+      </div>
+      <div class="cbody">
+        <span class="tag">Chart 1 · The surge</span>
+        <h3>Spending roughly doubled every year, and tripled in 2023.</h3>
+        <div class="look"><b>What you're looking at:</b> one column per year. Taller means more money spent on skin substitutes.</div>
+        <ul>
+          <li><b>2020:</b> 1% of the bill</li>
+          <li><b>2024:</b> 13% of the bill</li>
+          <li><b>2023 to 2024 alone:</b> skin substitutes were 39% of all the growth in the bill</li>
+          <li><b>More products:</b> 31 billed in 2020, 77 in 2024</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Chart 2 -->
+    <div class="ccard flip">
+      <div class="cviz">
+        <p class="ct">Price and amount used, compared with 2020</p>
+        <p class="cs">2020 = 1. A value of 3 means three times the 2020 level.</p>
+        <div class="legend"><span><i style="background:var(--series-2)"></i>Price per square centimeter</span><span><i style="background:var(--series-1)"></i>Amount used</span></div>
+        <div class="host" style="height:270px"><canvas id="cFactor" role="img" aria-label="Line chart: by 2024 the price per square centimeter was 6.8 times its 2020 level and the amount used was 3.2 times its 2020 level."></canvas></div>
+        <details class="twin"><summary>See the numbers</summary><div class="scroll"><table><thead><tr><th>Year</th><th class=num>Price per cm²</th><th class=num>Amount used (cm²)</th></tr></thead><tbody><tr><td>2020</td><td class=num>$184</td><td class=num>2.03M</td></tr><tr><td>2021</td><td class=num>$276</td><td class=num>2.42M</td></tr><tr><td>2022</td><td class=num>$408</td><td class=num>3.38M</td></tr><tr><td>2023</td><td class=num>$800</td><td class=num>5.20M</td></tr><tr><td>2024</td><td class=num>$1,259</td><td class=num>6.45M</td></tr></tbody></table></div></details>
+      </div>
+      <div class="cbody">
+        <span class="tag">Chart 2 · Price or amount?</span>
+        <h3>Both rose. Price rose about twice as much.</h3>
+        <div class="look"><b>What you're looking at:</b> spending can grow because people use more of something or because each piece costs more. This splits the two apart.</div>
+        <ul>
+          <li><b>Amount used:</b> 3.2 times the 2020 level</li>
+          <li><b>Price:</b> 6.8 times the 2020 level</li>
+          <li><b>New products cost more:</b> the 30 that first appear in 2023 or 2024 averaged $1,464 per square centimeter. The 45 already in use averaged $1,084</li>
+          <li><b>Why it could happen:</b> Medicare paid each product's average selling price plus 6%, so a clinic could keep more by using a pricier product. Medicare's watchdog flagged that incentive in 2025</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Chart 3 -->
+    <div class="ccard">
+      <div class="cviz">
+        <p class="ct">Before and after the flat price</p>
+        <p class="cs">Billions of dollars per half-year. Early data: some 2026 claims are still coming in.</p>
+        <div class="legend"><span><i style="background:var(--series-1)"></i>Average half of 2025</span><span><i style="background:var(--series-2)"></i>First half of 2026</span></div>
+        <div class="host" style="height:250px"><canvas id="cDrop" role="img" aria-label="Bar chart: skin substitutes fell from 8.6 billion dollars per half-year in 2025 to 0.25 billion in the first half of 2026. Everything else went from 30.1 to 31.5 billion."></canvas></div>
+        <details class="twin"><summary>See the numbers</summary><div class="scroll"><table><thead><tr><th>Group</th><th class=num>Average half of 2025</th><th class=num>First half of 2026</th><th class=num>Change</th></tr></thead><tbody><tr><td>Skin substitutes</td><td class=num>$8.58B</td><td class=num>$0.25B</td><td class=num>-97.0%</td></tr><tr><td>Everything else</td><td class=num>$30.10B</td><td class=num>$31.46B</td><td class=num>+4.5%</td></tr></tbody></table></div></details>
+      </div>
+      <div class="cbody">
+        <span class="tag">Chart 3 · The rule change</span>
+        <h3>One group collapsed. Everything else held steady.</h3>
+        <div class="look"><b>What you're looking at:</b> blue is a typical half-year before the new price, orange is the first half-year after. The bottom pair is the comparison group: every other drug.</div>
+        <ul>
+          <li><b>Skin substitutes:</b> down 97%. Medicare had predicted a drop of nearly 90%</li>
+          <li><b>Average claim:</b> $36,459 before, $2,632 after</li>
+          <li><b>Number of claims:</b> down 59%, so they were also billed far less often</li>
+          <li><b>The caution:</b> late claims will nudge the 2026 figure up, and federal watchdogs were warning about fraud in this market at the same time. The rule may not explain all of it</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Chart 4 -->
+    <div class="ccard flip">
+      <div class="cviz">
+        <p class="ct">The ten biggest items on the 2024 bill</p>
+        <p class="cs">Billions of dollars. All 77 skin substitutes are counted as one item.</p>
+        <div class="host" style="height:330px"><canvas id="cTop" role="img" aria-label="Bar chart of the ten biggest items in 2024. Skin substitutes are first at 8.1 billion dollars, then Keytruda at 6.0 billion."></canvas></div>
+        <details class="twin"><summary>See the numbers</summary><div class="scroll"><table><thead><tr><th>Item</th><th class=num>2024 spending</th></tr></thead><tbody><tr><td>1. Skin substitutes (all)</td><td class=num>$8.14B</td></tr><tr><td>2. Keytruda</td><td class=num>$5.99B</td></tr><tr><td>3. Darzalex Faspro</td><td class=num>$2.53B</td></tr><tr><td>4. Prolia</td><td class=num>$2.43B</td></tr><tr><td>5. Eylea</td><td class=num>$2.37B</td></tr><tr><td>6. Opdivo</td><td class=num>$1.93B</td></tr><tr><td>7. Vabysmo</td><td class=num>$1.92B</td></tr><tr><td>8. Orencia</td><td class=num>$0.93B</td></tr><tr><td>9. Imfinzi</td><td class=num>$0.84B</td></tr><tr><td>10. Entyvio</td><td class=num>$0.77B</td></tr></tbody></table></div></details>
+      </div>
+      <div class="cbody">
+        <span class="tag">Chart 4 · The top ten</span>
+        <h3>As a group, they cost more than the top cancer drug.</h3>
+        <div class="look"><b>What you're looking at:</b> each bar is one drug, except the top one, which is a whole category.</div>
+        <ul>
+          <li><b>Cancer:</b> Keytruda, Darzalex Faspro, Opdivo and Imfinzi</li>
+          <li><b>Eye disease:</b> Eylea and Vabysmo</li>
+          <li><b>Bones:</b> Prolia, for osteoporosis. Its sister drug Xgeva shares the same billing code</li>
+          <li><b>Immune conditions:</b> Orencia and Entyvio</li>
+          <li><b>Is the grouping fair?</b> A category against single drugs isn't a perfect match. But even counted one at a time, two skin substitutes would make this list</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Chart 5 -->
+    <div class="ccard">
+      <div class="cviz">
+        <p class="ct">Average price per 10 mg, 2020 and 2024</p>
+        <p class="cs">Brand and biosimilar versions combined. Standard IV versions only.</p>
+        <div class="legend"><span><i style="background:var(--series-1)"></i>2020</span><span><i style="background:var(--series-2)"></i>2024</span></div>
+        <div class="host" style="height:300px"><canvas id="cFam" role="img" aria-label="Bar chart: average price per 10 milligrams fell between 2020 and 2024 for trastuzumab, rituximab, bevacizumab and infliximab."></canvas></div>
+        <details class="twin"><summary>See the numbers</summary><div class="scroll"><table><thead><tr><th>Drug (first brand)</th><th class=num>2020</th><th class=num>2024</th><th class=num>Change</th></tr></thead><tbody><tr><td>Trastuzumab (Herceptin)</td><td class=num>$88.46</td><td class=num>$41.84</td><td class=num>-53%</td></tr><tr><td>Rituximab (Rituxan)</td><td class=num>$83.16</td><td class=num>$46.29</td><td class=num>-44%</td></tr><tr><td>Bevacizumab (Avastin)</td><td class=num>$67.79</td><td class=num>$39.49</td><td class=num>-42%</td></tr><tr><td>Infliximab (Remicade)</td><td class=num>$48.81</td><td class=num>$28.69</td><td class=num>-41%</td></tr></tbody></table></div></details>
+      </div>
+      <div class="cbody">
+        <span class="tag">Chart 5 · The opposite case</span>
+        <h3>Where copies compete, prices fell by 41% to 53%.</h3>
+        <div class="look"><b>What you're looking at:</b> four common infusion drugs that now have several lower-cost copies.</div>
+        <ul>
+          <li><b>Biggest drop:</b> Trastuzumab (first sold as Herceptin), down 53%</li>
+          <li><b>Combined spending</b> on the four went from $4.0 billion to $2.0 billion</li>
+          <li><b>Compare:</b> the typical large drug's price rose 12% over the same years</li>
+          <li><b>My read:</b> the same payment formula gave opposite results. Where close copies competed, prices came down. With skin substitutes, they climbed</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="soft-bg" id="lookup">
+  <div class="wrap">
+    <div class="shead">
+      <div class="eyebrow"><span class="bar"></span> Look up a drug</div>
+      <h2>Search all 799 products.</h2>
+      <p>Type a brand name, an ingredient or a billing code. Try <button class="try" type="button">Prolia</button>, <button class="try" type="button">infliximab</button> or <button class="try" type="button">skin substitute</button>.</p>
+    </div>
+    <div class="tbl">
+      <div class="cap findcap"><label for="q">Find a product</label><input id="q" type="search" autocomplete="off" placeholder="Brand, ingredient or code"></div>
+      <div class="scroll"><table id="found"><thead><tr><th>Product</th><th class="num">2020</th><th class="num">2024</th><th class="num">Patients, 2024</th><th class="num">Per patient, 2024</th></tr></thead><tbody></tbody></table></div>
+      <div class="foundnote" id="foundnote" aria-live="polite"></div>
+    </div>
+    <p class="lead" style="margin:14px 0 0;font-size:13.5px">High spending isn't evidence that any product or company did something wrong. A dash means CMS left the number out, usually because too few people used the product that year.</p>
+  </div>
+</section>
+
+<section id="build">
+  <div class="wrap">
+    <div class="shead">
+      <div class="eyebrow"><span class="bar"></span> How I built it</div>
+      <h2>The engineering behind the brief.</h2>
+      <p>For a hiring manager, this is the part that matters. One command finds the newest government files, checks them, computes the headline and chart numbers twice and builds this page.</p>
+    </div>
+
+    <div class="steps">
+      <div class="step"><span class="sn">Step 1</span><h4>Ingest</h4><p>Looks up the newest files in CMS's public catalog and saves them untouched, with a fingerprint of each.</p><span class="f">ingest.py</span></div>
+      <div class="step"><span class="sn">Step 2</span><h4>Validate</h4><p>Tests every row against 10 rules. A row that fails is set aside with a reason.</p><span class="f">validate.py</span></div>
+      <div class="step"><span class="sn">Step 3</span><h4>Analyze</h4><p>Splits spending into price and amount, and compares before and after against a comparison group.</p><span class="f">analytics.py</span></div>
+      <div class="step"><span class="sn">Step 4</span><h4>Cross-check</h4><p>Computes it all again in SQL. If one number differs, the run stops.</p><span class="f">sql_mirror.py</span></div>
+      <div class="step"><span class="sn">Step 5</span><h4>Build</h4><p>Fills this page from the results. If the data stops supporting a headline, the build fails.</p><span class="f">build_site.py</span></div>
+    </div>
+
+    <div class="subhead">The same numbers, written in SQL</div>
+    <p class="lead">Python is the main path. The SQL is a second, separate version, run on SQLite. Pick a tab to read each query.</p>
+    <div class="sqlwrap">
+      <div class="sqltabs" role="tablist" aria-label="SQL queries"><button class="sqltab" role="tab" aria-selected="true" data-pane="sql1" data-file="sql/01_skin_vs_everything.sql"><span class="no">01</span><span><span class="tt">The surge</span><span class="td">conditional totals · LAG()</span></span></button><button class="sqltab" role="tab" aria-selected="false" data-pane="sql2" data-file="sql/02_price_or_amount.sql"><span class="no">02</span><span><span class="tt">Price or amount</span><span class="td">FIRST_VALUE() index</span></span></button><button class="sqltab" role="tab" aria-selected="false" data-pane="sql3" data-file="sql/03_new_products.sql"><span class="no">03</span><span><span class="tt">New products</span><span class="td">first year seen · JOIN</span></span></button><button class="sqltab" role="tab" aria-selected="false" data-pane="sql4" data-file="sql/04_before_and_after.sql"><span class="no">04</span><span><span class="tt">Before and after</span><span class="td">pivot with a comparison group</span></span></button><button class="sqltab" role="tab" aria-selected="false" data-pane="sql5" data-file="sql/06_biosimilar_prices.sql"><span class="no">06</span><span><span class="tt">Biosimilar prices</span><span class="td">weighted price · self-join</span></span></button><button class="sqltab" role="tab" aria-selected="false" data-pane="sql6" data-file="sql/07_typical_price_change.sql"><span class="no">07</span><span><span class="tt">Typical price change</span><span class="td">median with ROW_NUMBER()</span></span></button><button class="sqltab" role="tab" aria-selected="false" data-pane="sql7" data-file="sql/08_data_quality_audit.sql"><span class="no">08</span><span><span class="tt">Data audit</span><span class="td">UNION ALL · HAVING</span></span></button></div>
+      <div class="sqlpane">
+        <div class="sqlbar"><span id="sqlFile">sql/01_skin_vs_everything.sql</span><span>SQLite 3</span></div>
+        <pre class="sqlcode language-sql" id="sql1"><code class="language-sql">-- How much of Medicare&#x27;s drug bill goes to skin substitutes, and how fast is it growing?
+WITH yearly AS (
+  SELECT period AS year,
+         SUM(CASE WHEN is_skin = 1 THEN spend ELSE 0 END) AS skin_spend,
+         SUM(CASE WHEN is_skin = 0 THEN spend ELSE 0 END) AS other_spend,
+         SUM(spend)                                       AS all_spend,
+         SUM(is_skin)                                     AS products,
+         SUM(CASE WHEN is_skin = 1 THEN claims ELSE 0 END) AS claims
+  FROM drug_year
+  GROUP BY period
+)
+SELECT year, skin_spend, other_spend, all_spend, products, claims,
+       100.0 * skin_spend / all_spend AS share_pct,
+       skin_spend / claims            AS cost_per_claim,
+       100.0 * (skin_spend - LAG(skin_spend) OVER (ORDER BY year))
+             / (all_spend  - LAG(all_spend)  OVER (ORDER BY year)) AS share_of_growth_pct,
+       all_spend  - FIRST_VALUE(all_spend)  OVER (ORDER BY year) AS all_since_2020,
+       skin_spend - FIRST_VALUE(skin_spend) OVER (ORDER BY year) AS skin_since_2020,
+       100.0 * (skin_spend - FIRST_VALUE(skin_spend) OVER (ORDER BY year))
+             / (all_spend  - FIRST_VALUE(all_spend)  OVER (ORDER BY year)) AS skin_share_pct_since_2020,
+       skin_spend / FIRST_VALUE(skin_spend) OVER (ORDER BY year) AS spend_x_since_2020
+FROM yearly
+ORDER BY year;</code></pre><pre class="sqlcode language-sql" id="sql2" hidden><code class="language-sql">-- Did spending jump because more graft was used, or because each piece cost more?
+WITH sheets AS (
+  SELECT period AS year, SUM(units) AS area, SUM(spend) / SUM(units) AS price
+  FROM drug_year
+  WHERE is_skin = 1
+    AND code NOT IN (&#x27;Q4118&#x27;, &#x27;Q4310&#x27;)   -- powders, sold by weight
+  GROUP BY period
+)
+SELECT year, area, price,
+       area  / FIRST_VALUE(area)  OVER (ORDER BY year) AS area_x,
+       price / FIRST_VALUE(price) OVER (ORDER BY year) AS price_x
+FROM sheets
+ORDER BY year;</code></pre><pre class="sqlcode language-sql" id="sql3" hidden><code class="language-sql">-- Are the newest products the expensive ones?
+WITH first_seen AS (
+  SELECT code, MIN(period) AS first_year
+  FROM drug_year
+  WHERE is_skin = 1 AND code NOT IN (&#x27;Q4118&#x27;, &#x27;Q4310&#x27;)
+  GROUP BY code
+)
+SELECT CASE WHEN f.first_year &lt;= &#x27;2022&#x27; THEN &#x27;Already billed by 2022&#x27;
+            ELSE &#x27;First billed in 2023 or 2024&#x27; END AS name,
+       COUNT(*)                     AS products,
+       SUM(d.spend)                 AS spend,
+       SUM(d.spend) / SUM(d.units)  AS price
+FROM drug_year d
+JOIN first_seen f ON f.code = d.code
+WHERE d.period = &#x27;2024&#x27;
+GROUP BY 1
+ORDER BY 1;</code></pre><pre class="sqlcode language-sql" id="sql4" hidden><code class="language-sql">-- What happened after the flat rate started on January 1, 2026?
+-- Compares an average half of 2025 with the first half of 2026, inside one file.
+WITH totals AS (
+  SELECT is_skin,
+         SUM(CASE WHEN period = &#x27;2025 (Q1-Q4)&#x27; THEN spend  END) AS spend_2025,
+         SUM(CASE WHEN period = &#x27;2026 (Q1-Q2)&#x27; THEN spend  END) AS spend_2026,
+         SUM(CASE WHEN period = &#x27;2025 (Q1-Q4)&#x27; THEN claims END) AS claims_2025,
+         SUM(CASE WHEN period = &#x27;2026 (Q1-Q2)&#x27; THEN claims END) AS claims_2026
+  FROM early
+  GROUP BY is_skin
+)
+SELECT CASE WHEN is_skin = 1 THEN &#x27;Skin substitutes&#x27; ELSE &#x27;Everything else&#x27; END AS name,
+       spend_2025                                         AS year_2025,
+       spend_2025 / 2.0                                   AS half_2025,
+       spend_2026                                         AS half_2026,
+       100.0 * (spend_2026  / (spend_2025  / 2.0) - 1)    AS spend_change_pct,
+       100.0 * (claims_2026 / (claims_2025 / 2.0) - 1)    AS claims_change_pct,
+       spend_2025 / claims_2025                           AS per_claim_2025,
+       spend_2026 / claims_2026                           AS per_claim_2026
+FROM totals
+ORDER BY is_skin DESC;</code></pre><pre class="sqlcode language-sql" id="sql5" hidden><code class="language-sql">-- Average price per 10 mg before and after lower-cost copies took hold.
+WITH family AS (
+  SELECT f.name, d.period,
+         SUM(d.spend) / SUM(d.units) AS price,
+         SUM(d.spend)                AS spend
+  FROM biosimilar_family f
+  JOIN drug_year d ON d.code = f.code
+  WHERE d.period IN (&#x27;2020&#x27;, &#x27;2024&#x27;)
+  GROUP BY f.name, d.period
+)
+SELECT a.name,
+       a.price AS price_2020, b.price AS price_2024,
+       a.spend AS spend_2020, b.spend AS spend_2024,
+       100.0 * (b.price / a.price - 1) AS price_change_pct
+FROM family a
+JOIN family b ON b.name = a.name AND b.period = &#x27;2024&#x27;
+WHERE a.period = &#x27;2020&#x27;
+ORDER BY price_change_pct;</code></pre><pre class="sqlcode language-sql" id="sql6" hidden><code class="language-sql">-- How much did the typical large drug&#x27;s price change from 2020 to 2024?
+-- The middle value (median), so one extreme drug can&#x27;t skew it.
+WITH changes AS (
+  SELECT 100.0 * ((b.spend / b.units) / (a.spend / a.units) - 1) AS change_pct
+  FROM drug_year a
+  JOIN drug_year b ON b.code = a.code AND b.period = &#x27;2024&#x27;
+  WHERE a.period = &#x27;2020&#x27;
+    AND a.is_skin = 0
+    AND a.outlier = 0 AND b.outlier = 0   -- CMS marks prices it considers unreliable
+    AND b.spend &gt;= 50000000
+),
+ranked AS (
+  SELECT change_pct,
+         ROW_NUMBER() OVER (ORDER BY change_pct) AS position,
+         COUNT(*) OVER ()                        AS drugs
+  FROM changes
+)
+SELECT MAX(drugs)      AS drugs,
+       AVG(CASE WHEN position IN ((drugs + 1) / 2, (drugs + 2) / 2) THEN change_pct END) AS median_change_pct,
+       SUM(change_pct &gt; 0) AS rose
+FROM ranked;</code></pre><pre class="sqlcode language-sql" id="sql7" hidden><code class="language-sql">-- Each check returns a count. Zero means the rule held for every row.
+SELECT &#x27;duplicate code and year&#x27; AS check_name, COUNT(*) AS problems
+FROM (SELECT code, period FROM raw_drug_year GROUP BY code, period HAVING COUNT(*) &gt; 1)
+UNION ALL
+SELECT &#x27;negative spending&#x27;, COUNT(*) FROM raw_drug_year WHERE spend &lt; 0
+UNION ALL
+SELECT &#x27;fewer than 11 claims&#x27;, COUNT(*) FROM raw_drug_year WHERE claims &lt; 11
+UNION ALL
+SELECT &#x27;more patients than claims&#x27;, COUNT(*) FROM raw_drug_year WHERE patients &gt; claims
+UNION ALL
+SELECT &#x27;price per unit off by more than 1%&#x27;, COUNT(*)
+FROM raw_drug_year
+WHERE ABS(cms_unit_price - spend / units) / cms_unit_price &gt; 0.01
+UNION ALL
+SELECT &#x27;patient count left blank by CMS&#x27;, COUNT(*) FROM raw_drug_year WHERE patients IS NULL;</code></pre>
+      </div>
+    </div>
+
+    <div class="subhead">How I know the numbers are right</div>
+    <div class="qgrid">
+      <div class="qbox"><div class="qk">Rows checked</div><div class="qv">5,014</div><div class="qn">0 held back. The files were clean</div></div>
+      <div class="qbox"><div class="qk">Numbers computed twice</div><div class="qv">133</div><div class="qn">Python and SQL agree on every one</div></div>
+      <div class="qbox"><div class="qk">Automated tests</div><div class="qv">18</div><div class="qn">Including 9 that feed in deliberately broken rows</div></div>
+    </div>
+    <div class="tbl">
+      <div class="cap">What the data audit found</div>
+      <div class="scroll"><table><thead><tr><th>Check</th><th class=num>Rows</th></tr></thead><tbody><tr><td>Duplicate code and year</td><td class=num>0</td></tr><tr><td>Negative spending</td><td class=num>0</td></tr><tr><td>Fewer than 11 claims</td><td class=num>0</td></tr><tr><td>More patients than claims</td><td class=num>0</td></tr><tr><td>Price per unit off by more than 1%</td><td class=num>0</td></tr><tr><td>Patient count left blank by CMS</td><td class=num>110</td></tr></tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<section class="soft-bg" id="skills">
+  <div class="wrap">
+    <div class="shead">
+      <div class="eyebrow"><span class="bar"></span> What this shows I can do</div>
+      <h2>The skills behind the project.</h2>
+    </div>
+    <div class="skills">
+      <div class="skill"><h4>Healthcare data</h4><div class="chips"><span class="chip">Medicare Part B</span><span class="chip">HCPCS billing codes</span><span class="chip">biosimilars</span><span class="chip">payment policy</span></div></div>
+      <div class="skill"><h4>SQL</h4><div class="chips"><span class="chip">CTEs</span><span class="chip">LAG</span><span class="chip">FIRST_VALUE</span><span class="chip">RANK</span><span class="chip">ROW_NUMBER</span><span class="chip">conditional totals</span></div></div>
+      <div class="skill"><h4>Analytics</h4><div class="chips"><span class="chip">price vs volume split</span><span class="chip">before-and-after with a comparison group</span><span class="chip">medians</span></div></div>
+      <div class="skill"><h4>Data quality</h4><div class="chips"><span class="chip">validation rules</span><span class="chip">Python-vs-SQL check</span><span class="chip">unit tests</span><span class="chip">source fingerprints</span></div></div>
+      <div class="skill"><h4>Visualization</h4><div class="chips"><span class="chip">Chart.js</span><span class="chip">colorblind-safe palette</span><span class="chip">searchable table</span><span class="chip">responsive</span></div></div>
+      <div class="skill"><h4>Communication</h4><div class="chips"><span class="chip">plain-English brief</span><span class="chip">honest limits</span><span class="chip">policy context</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="sources">
+  <div class="wrap">
+    <div class="shead">
+      <div class="eyebrow"><span class="bar"></span> Check the work</div>
+      <h2>Sources, and what this can't tell you.</h2>
+    </div>
+    <div class="srcs">
+      <a class="src" href="https://data.cms.gov/summary-statistics-on-use-and-payments/medicare-medicaid-spending-by-drug/medicare-part-b-spending-by-drug" target="_blank" rel="noopener"><div class="st">Part B Spending by Drug, 2020 to 2024 ↗</div><div class="sd">CMS, released June 25, 2026. Charts 1, 2, 4 and 5.</div></a>
+      <a class="src" href="https://data.cms.gov/summary-statistics-on-use-and-payments/medicare-medicaid-spending-by-drug/medicare-quarterly-part-b-spending-by-drug" target="_blank" rel="noopener"><div class="st">Quarterly Part B Spending, 2025 to mid-2026 ↗</div><div class="sd">CMS, released November 19, 2026. Early data. Chart 3.</div></a>
+      <a class="src" href="https://www.cms.gov/newsroom/fact-sheets/calendar-year-cy-2026-medicare-physician-fee-schedule-final-rule-cms-1832-f" target="_blank" rel="noopener"><div class="st">The 2026 payment rule ↗</div><div class="sd">CMS fact sheet, October 31, 2025. The flat rate of about $127.</div></a>
+      <a class="src" href="https://oig.hhs.gov/reports/all/2025/medicare-part-b-payment-trends-for-skin-substitutes-raise-major-concerns-about-fraud-waste-and-abuse" target="_blank" rel="noopener"><div class="st">The watchdog report ↗</div><div class="sd">HHS Office of Inspector General, September 2025. Why spending was climbing.</div></a>
+      <a class="src" href="https://www.cms.gov/newsroom/press-releases/cms-modernizes-payment-accuracy-significantly-cuts-spending-waste" target="_blank" rel="noopener"><div class="st">Medicare's own prediction ↗</div><div class="sd">CMS press release, October 31, 2025. The "nearly 90%" cut.</div></a>
+      <a class="src" href="https://www.medicare.gov/coverage/prescription-drugs-outpatient" target="_blank" rel="noopener"><div class="st">What patients pay ↗</div><div class="sd">Medicare.gov. The 20% patient share.</div></a>
+    </div>
+    <div class="honest">
+      <h3>What's real, what's derived, what's limited</h3>
+      <p><b>Real:</b> every spending, claim and patient figure comes from CMS's public files, pulled December 16, 2026.</p>
+      <p><b>Derived:</b> the skin substitute group (billing codes Q4100 to Q4399), prices per unit, shares and comparisons are my calculations.</p>
+      <p><b>This undercounts:</b> CMS says Medicare spent over $10 billion on skin substitutes in 2024. This file adds up to $8.1 billion. It leaves out some hospitals and any product missing from CMS's price list, which is probably why.</p>
+      <p><b>Two files, kept apart:</b> CMS advises caution when comparing its yearly and quarterly files. So the 2025-to-2026 drop is measured entirely inside the quarterly file, and the two never share a chart.</p>
+      <p><b>Not in the data:</b> whether patients healed. Spending can't show who needed this treatment, or who may have lost access to it in 2026.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div><div class="fb">Medinsights</div>A portfolio project on what Medicare spends on clinic drugs: real public data, a Python + SQL pipeline, and a brief anyone can read.</div>
+      <div><h5>Explore</h5><a href="index.html">← Back to portfolio</a><a href="animeinsights.html">Animeinsights (the anime one)</a><a href="hoopinsights.html">Hoopinsights (the basketball one)</a></div>
+      <div><h5>Built by</h5><a href="https://linkedin.com/in/delmanuelcruz" target="_blank" rel="noopener">Del Cruz · LinkedIn</a><span>Co-authored with Claude Code</span></div>
+    </div>
+    <div class="fine">© 2026 Del Cruz · Data from CMS, pulled December 16, 2026 · Independent project, not affiliated with or endorsed by CMS, Medicare or any employer. Not medical advice. Product names belong to their owners.</div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js"></script>
+<script id="site-data" type="application/json">{"by_year":[{"year":2020,"skin_spend":372797686.9,"other_spend":37406031993.17,"all_spend":37778829680.07,"share_pct":0.9867899298549929,"products":31,"area":2026229.1,"price":183.98117117161132,"claims":105635.0,"cost_per_claim":3529.1114393903536},{"year":2021,"skin_spend":666766884.73,"other_spend":39468573890.24,"all_spend":40135340774.97,"share_pct":1.6612961840000682,"products":37,"area":2415858.6,"price":275.99582389879936,"claims":128316.0,"cost_per_claim":5196.287951073911},{"year":2022,"skin_spend":1378129111.15,"other_spend":42863130633.75,"all_spend":44241259744.9,"share_pct":3.115031351042997,"products":45,"area":3379720.3,"price":407.76224264179496,"claims":179691.0,"cost_per_claim":7669.438709506876},{"year":2023,"skin_spend":4161150492.66,"other_spend":46614702590.42999,"all_spend":50775853083.09,"share_pct":8.195136546205656,"products":60,"area":5203234.7,"price":799.7088238898775,"claims":260261.0,"cost_per_claim":15988.37510291592},{"year":2024,"skin_spend":8135254338.09,"other_spend":52702910065.020004,"all_spend":60838164403.11,"share_pct":13.37195889768517,"products":77,"area":6453635.5,"price":1258.8971750170892,"claims":355862.0,"cost_per_claim":22860.69976027224}],"before_after":[{"name":"Skin substitutes","year_2025":17152116350.45,"half_2025":8576058175.225,"half_2026":254396829.51,"spend_change_pct":-97.03363918116932,"claims_change_pct":-58.9138817207501,"per_claim_2025":36459.267058174584,"per_claim_2026":2632.3085707338273},{"name":"Everything else","year_2025":60194779761.7101,"half_2025":30097389880.85505,"half_2026":31462766261.35,"spend_change_pct":4.536527539098878,"claims_change_pct":-29.181536520183126,"per_claim_2025":929.7719243394436,"per_claim_2026":1372.4546339739725}],"top_ten":[{"rank":1,"name":"Skin substitutes (all)","spend":8135254338.09},{"rank":2,"name":"Keytruda","spend":5988521233.0},{"rank":3,"name":"Darzalex Faspro","spend":2530411475.0},{"rank":4,"name":"Prolia","spend":2430935308.0},{"rank":5,"name":"Eylea","spend":2365369089.0},{"rank":6,"name":"Opdivo","spend":1933800338.0},{"rank":7,"name":"Vabysmo","spend":1918151107.0},{"rank":8,"name":"Orencia","spend":930380810.7},{"rank":9,"name":"Imfinzi","spend":843071958.2},{"rank":10,"name":"Entyvio","spend":769418664.2}],"families":[{"name":"Trastuzumab","brand":"Herceptin","price_2020":88.46470819053246,"spend_2020":681379581.05,"units_2020":7702275.8,"price_2024":41.84194527534359,"spend_2024":249328026.19,"units_2024":5958805.8,"price_change_pct":-52.70210445364749},{"name":"Rituximab","brand":"Rituxan","price_2020":83.15771215359545,"spend_2020":1559740900.55,"units_2020":18756419.1,"price_2024":46.28950787037651,"spend_2024":736882536.9200001,"units_2024":15918997.0,"price_change_pct":-44.33527970938158},{"name":"Bevacizumab","brand":"Avastin","price_2020":67.78548548301127,"spend_2020":1021827881.3,"units_2020":15074434.8,"price_2024":39.49342165740401,"spend_2024":585389362.63,"units_2024":14822452.4,"price_change_pct":-41.737642836087616},{"name":"Infliximab","brand":"Remicade","price_2020":48.81181172753684,"spend_2020":784235095.15,"units_2020":16066502.5,"price_2024":28.68829359274305,"spend_2024":464121305.12,"units_2024":16178072.9,"price_change_pct":-41.22673882117195}],"lookup":[{"c":"J9271","b":"Keytruda","g":"Pembrolizumab","k":0,"s":[3501098225,3966530837,4935971049,5433584763,5988521233],"p":75361,"u":79464},{"c":"J9144","b":"Darzalex Faspro","g":"Daratumumab-Hyaluronidase-Fihj","k":0,"s":[null,1046702030,1576370371,2075948084,2530411475],"p":26517,"u":95426},{"c":"J0897","b":"Prolia","g":"Denosumab","k":0,"s":[1627019055,1780811015,2003916528,2190209346,2430935308],"p":700724,"u":3469},{"c":"J0178","b":"Eylea","g":"Aflibercept","k":0,"s":[3013346116,3415890772,3541909704,3148337301,2365369089],"p":293280,"u":8065},{"c":"J9299","b":"Opdivo","g":"Nivolumab","k":0,"s":[1586651124,1573611853,1849938540,1910233910,1933800338],"p":26951,"u":71752},{"c":"J2777","b":"Vabysmo","g":"Faricimab-Svoa","k":0,"s":[null,null,169912032,1296917273,1918151107],"p":172503,"u":11120},{"c":"Q4205","b":"Membrane graft or membrane wrap","g":"","k":1,"s":[2348892,22246219,12611548,339371274,1442222387],"p":10459,"u":137893},{"c":"Q4271","b":"Complete ft","g":"","k":1,"s":[null,null,null,6191515,1168304316],"p":5091,"u":229484},{"c":"J0129","b":"Orencia","g":"Abatacept","k":0,"s":[1023005572,988943742,903326017,902527110,930380811],"p":33154,"u":28062},{"c":"J9173","b":"Imfinzi","g":"Durvalumab","k":0,"s":[505845758,453544572,562741221,738581821,843071958],"p":14791,"u":56999},{"c":"J3380","b":"Entyvio","g":"Vedolizumab","k":0,"s":[434494107,526528196,673755475,727761504,769418664],"p":19661,"u":39134},{"c":"J1569","b":"Gammagard Liquid","g":"Immun Glob G(Igg)/Gly/Iga Ov50","k":0,"s":[389406039,504586233,631535232,740159848,765054524],"p":26102,"u":29310},{"c":"J0896","b":"Reblozyl","g":"Luspatercept-Aamt","k":0,"s":[108401652,266191359,332954781,451098388,755278437],"p":6466,"u":116808},{"c":"Q4191","b":"Restorigin","g":"","k":1,"s":[null,null,3851168,2418680,731657089],"p":5256,"u":139204},{"c":"91320","b":"Comirnaty","g":"Covid Vac (12up)(Raxt)/PF","k":0,"s":[null,null,null,439648107,696321611],"p":4283296,"u":163},{"c":"J9022","b":"Tecentriq","g":"Atezolizumab","k":0,"s":[624194084,656074898,777758575,755223832,677665952],"p":10191,"u":66497},{"c":"J2350","b":"Ocrevus","g":"Ocrelizumab","k":0,"s":[618776537,608203407,693652844,697178191,668719044],"p":11764,"u":56845},{"c":"J0177","b":"Eylea Hd","g":"Aflibercept","k":0,"s":[null,null,null,null,665780688],"p":66767,"u":9972},{"c":"J9177","b":"Padcev","g":"Enfortumab Vedotin-Ejfv","k":0,"s":[63345400,154355577,189323880,311587696,641224462],"p":5839,"u":109818},{"c":"J3111","b":"Evenity (2 Syringes)","g":"Romosozumab-Aqqg","k":0,"s":[118098744,195888959,297475910,451203842,639373585],"p":52146,"u":12261},{"c":"Q4164","b":"Helicoll","g":"","k":1,"s":[null,null,5580091,51293292,637329041],"p":2421,"u":263250},{"c":"J1303","b":"Ultomiris","g":"Ravulizumab-Cwvz","k":0,"s":[146656849,177654131,263257392,471519422,609346340],"p":1844,"u":330448},{"c":"91322","b":"Spikevax","g":"Covid Vac (12up)(Andu)/PF","k":0,"s":[null,null,null,509003635,596768492],"p":3479068,"u":172},{"c":"J9358","b":"Enhertu","g":"Fam-Trastuzumab Deruxtecn-Nxki","k":0,"s":[37181509,109118974,257875575,464747799,581465185],"p":8410,"u":69140},{"c":"90662","b":"Fluzone High-Dose","g":"Flu Vacc TS(65yr Up)/PF","k":0,"s":[473373375,477053148,541191612,428126152,560437409],"p":6956496,"u":81},{"c":"J1561","b":"Gammaked","g":"Immune Globul G/Gly/Iga Avg 46","k":0,"s":[385887729,423591151,426696863,463001995,544950372],"p":15316,"u":35580},{"c":"90677","b":"Prevnar 20","g":"Pneumoc 20-Val Conj-Dip Crm/PF","k":0,"s":[null,314630,340356341,573754810,524656642],"p":1840975,"u":285},{"c":"J9228","b":"Yervoy","g":"Ipilimumab","k":0,"s":[366039293,408091303,443655803,459107360,508639690],"p":8483,"u":59960},{"c":"J0585","b":"Botox","g":"Onabotulinumtoxina","k":0,"s":[330751077,366441061,414805768,444518571,478583956],"p":165103,"u":2899},{"c":"J3262","b":"Actemra (J3262)","g":"Tocilizumab","k":0,"s":[282175320,288597503,344023635,415957927,463211739],"p":19715,"u":23495},{"c":"J2353","b":"Sandostatin Lar Depot","g":"Octreotide Acetate,mi-Spheres","k":0,"s":[445230562,432652274,457928103,446769581,450480009],"p":8853,"u":50884},{"c":"J1459","b":"Privigen","g":"Immun Glob G(Igg)/Pro/Iga 0-50","k":0,"s":[334426940,311732182,339372820,377084755,440232102],"p":13330,"u":33026},{"c":"J9312","b":"Rituxan","g":"Rituximab","k":0,"s":[1295906200,765560206,579169245,483730046,436980635],"p":22261,"u":19630},{"c":"J9332","b":"Vyvgart","g":"Efgartigimod Alfa-Fcab","k":0,"s":[null,null,84680124,297337988,416589121],"p":1803,"u":231053},{"c":"J2357","b":"Xolair","g":"Omalizumab","k":0,"s":[399808937,401920803,419951872,419776545,414887260],"p":17605,"u":23566},{"c":"J3245","b":"Ilumya","g":"Tildrakizumab-Asmn","k":0,"s":[66825098,144583756,251905420,344295530,413395382],"p":9049,"u":45684},{"c":"J2781","b":"Syfovre","g":"Pegcetacoplan/PF","k":0,"s":[null,null,null,76651580,403855395],"p":29338,"u":13766},{"c":"J0717","b":"Cimzia","g":"Certolizumab Pegol","k":0,"s":[508507632,500152675,431810728,401173239,397650916],"p":25557,"u":15559},{"c":"J9047","b":"Kyprolis","g":"Carfilzomib","k":0,"s":[293479656,308197167,366748276,401138106,396705754],"p":5806,"u":68327},{"c":"J1745","b":"Infliximab","g":"Infliximab","k":0,"s":[663503635,512621924,439364165,389681977,366670414],"p":36967,"u":9919},{"c":"J2796","b":"NPlate","g":"Romiplostim","k":0,"s":[232041197,248357392,283987979,323220820,362499336],"p":6523,"u":55572},{"c":"J9298","b":"Opdualag","g":"Nivolumab-Relatlimab-Rmbw","k":0,"s":[null,null,42513402,253917665,362121215],"p":2535,"u":142849},{"c":"J1930","b":"Lanreotide Acetate (J1930)","g":"Lanreotide Acetate","k":0,"s":[340276002,398958476,450101469,368405923,353743568],"p":7615,"u":46454},{"c":"J9119","b":"Libtayo","g":"Cemiplimab-Rwlc","k":0,"s":[155476305,179470041,203832304,270188134,348106558],"p":5482,"u":63500},{"c":"J1300","b":"Soliris","g":"Eculizumab","k":0,"s":[610453125,642451166,616117828,416257912,337421792],"p":956,"u":352952},{"c":"J1602","b":"Simponi Aria","g":"Golimumab","k":0,"s":[359695134,370063975,374047498,364677329,329994823],"p":33452,"u":9865},{"c":"Q4262","b":"Dual layer impax membrane","g":"","k":1,"s":[null,null,null,1411271027,318193133],"p":1678,"u":189626},{"c":"J1559","b":"Hizentra","g":"Immun Glob G(Igg)/Pro/Iga 0-50","k":0,"s":[201614093,222552653,270102518,294399331,317850495],"p":5165,"u":61539},{"c":"Q4290","b":"Membrane wrap-hydro","g":"","k":1,"s":[null,null,null,null,309718502],"p":1807,"u":171399},{"c":"90653","b":"Fluad","g":"Flu Vacc TS(65up)/Mf59c/PF","k":0,"s":[26330015,2196936,220714,267141,302904588],"p":3768112,"u":80},{"c":"J9306","b":"Perjeta","g":"Pertuzumab","k":0,"s":[303275858,299033794,317335124,308718219,297110320],"p":5766,"u":51528},{"c":"J1306","b":"Leqvio","g":"Inclisiran Sodium","k":0,"s":[null,null,28475760,143175005,296288761],"p":48298,"u":6135},{"c":"J2507","b":"Krystexxa","g":"Pegloticase","k":0,"s":[142198168,160197748,201220453,246712915,282830140],"p":1097,"u":257821},{"c":"Q4299","b":"Amnicore pro+","g":"","k":1,"s":[null,null,null,null,281359411],"p":1474,"u":190882},{"c":"Q4265","b":"Neostim tl","g":"","k":1,"s":[null,null,null,null,274164181],"p":1202,"u":228090},{"c":"J9317","b":"Trodelvy","g":"Sacituzumab Govitecan-Hziy","k":0,"s":[null,96029681,156284895,230777754,272318588],"p":3300,"u":82521},{"c":"J2182","b":"Nucala","g":"Mepolizumab","k":0,"s":[189665582,210518708,232903955,255126934,267320860],"p":8671,"u":30829},{"c":"J9264","b":"Abraxane","g":"Paclitaxel Protein-Bound","k":0,"s":[339499319,333905537,324160700,283940703,263102491],"p":13324,"u":19747},{"c":"Q4294","b":"Amnio quad-core","g":"","k":1,"s":[null,null,null,null,247672030],"p":1400,"u":176909},{"c":"J3241","b":"Tepezza","g":"Teprotumumab-Trbw","k":0,"s":[65401279,302693259,308126858,273505773,246465795],"p":962,"u":256201},{"c":"J0517","b":"Fasenra","g":"Benralizumab","k":0,"s":[180879417,197482084,216900354,231829729,241276554],"p":9899,"u":24374},{"c":"Q4276","b":"Orion","g":"","k":1,"s":[null,null,null,82759629,235011957],"p":984,"u":238833},{"c":"Q4303","b":"Complete aa","g":"","k":1,"s":[null,null,null,null,232898703],"p":548,"u":424998},{"c":"Q4239","b":"Amnio-maxx or amnio-maxx lite","g":"","k":1,"s":[null,206043,214640,376085,231657756],"p":1858,"u":124681},{"c":"J7170","b":"Hemlibra","g":"Emicizumab-Kxwh","k":0,"s":[147878934,178638413,203557787,233254206,230046953],"p":438,"u":525221},{"c":"J1568","b":"Octagam","g":"Immun Globg(Igg)/Malt/Iga Ov50","k":0,"s":[200409972,243387336,248087938,199396663,229671943],"p":8749,"u":26251},{"c":"J0225","b":"Amvuttra","g":"Vutrisiran Sodium","k":0,"s":[null,null,null,167422647,229033879],"p":603,"u":379824},{"c":"J2356","b":"Tezspire","g":"Tezepelumab-Ekko","k":0,"s":[null,null,31796362,138128728,218453021],"p":7618,"u":28676},{"c":"Q5128","b":"Cimerli","g":"Ranibizumab-Eqrn","k":0,"s":[null,null,null,122397267,216885671],"p":38028,"u":5703},{"c":"J9217","b":"Eligard","g":"Leuprolide Acetate","k":0,"s":[285282091,224127403,230053649,215129150,213221138],"p":141546,"u":1506},{"c":"J9063","b":"Elahere","g":"Mirvetuximab Soravtansine-Gynx","k":0,"s":[null,null,null,88328906,212956170],"p":1757,"u":121204},{"c":"Q4238","b":"Derm-maxx","g":"","k":1,"s":[null,null,null,3703441,204486908],"p":1150,"u":177815},{"c":"J9309","b":"Polivy","g":"Polatuzumab Vedotin-Piiq","k":0,"s":[48096602,42318868,66197899,118943447,201503836],"p":3042,"u":66241},{"c":"J9380","b":"Tecvayli","g":"Teclistamab-Cqyv","k":0,"s":[null,null,null,88245815,199895746],"p":1549,"u":129048},{"c":"J2782","b":"Izervay","g":"Avacincaptad Pegol Sodium/PF","k":0,"s":[null,null,null,null,190365233],"p":18308,"u":10398},{"c":"J9042","b":"Adcetris","g":"Brentuximab Vedotin","k":0,"s":[161368351,164383360,186209799,193419173,186976535],"p":1363,"u":137180},{"c":"Q4221","b":"Amniowrap2","g":"","k":1,"s":[null,1844907,2740593,26887725,184217168],"p":1010,"u":182393},{"c":"J9301","b":"Gazyva","g":"Obinutuzumab","k":0,"s":[132788036,137669767,138720200,162395516,183518022],"p":5252,"u":34943},{"c":"J7686","b":"Tyvaso","g":"Treprostinil","k":0,"s":[217247290,253875006,256380566,205576762,183021609],"p":1226,"u":149284},{"c":"J7677","b":"Yupelri","g":"Revefenacin","k":0,"s":[123252921,138164555,155971190,172733427,175048323],"p":29240,"u":5987},{"c":"Q4204","b":"Xwrap","g":"","k":1,"s":[2786217,2596120,9632362,32234387,164112935],"p":928,"u":176846},{"c":"J9035","b":"Avastin","g":"Bevacizumab","k":0,"s":[680666967,369311858,252453962,210023838,161538584],"p":98961,"u":1632},{"c":"J2323","b":"Tysabri","g":"Natalizumab","k":0,"s":[217864710,208017215,204974045,184186605,158815402],"p":2778,"u":57169},{"c":"Q4282","b":"Cygnus dual","g":"","k":1,"s":[null,null,null,19953406,158045688],"p":3107,"u":50868},{"c":"Q4295","b":"Amnio tri-core amniotic","g":"","k":1,"s":[null,null,null,null,157885020],"p":1143,"u":138132},{"c":"J9055","b":"Erbitux","g":"Cetuximab","k":0,"s":[144722196,138532658,153951938,155924993,157636301],"p":3387,"u":46542},{"c":"J0881","b":"Aranesp (J0881)","g":"Darbepoetin Alfa In Polysorbat","k":0,"s":[211366150,177670287,176342501,156967093,151811090],"p":39338,"u":3859},{"c":"J9334","b":"Vyvgart Hytrulo","g":"Efgartigimod-Hyaluronidas-Qvfc","k":0,"s":[null,null,null,null,150829226],"p":902,"u":167216},{"c":"J9145","b":"Darzalex","g":"Daratumumab","k":0,"s":[837409111,478628176,318319113,221722229,149876829],"p":2246,"u":66731},{"c":"J9272","b":"Jemperli","g":"Dostarlimab-Gxly","k":0,"s":[null,null,4502157,35992091,142196684],"p":1770,"u":80337},{"c":"J9354","b":"Kadcyla","g":"Ado-Trastuzumab Emtansine","k":0,"s":[175822576,182463589,170555487,144605154,142171218],"p":2206,"u":64448},{"c":"Q5107","b":"Mvasi","g":"Bevacizumab-Awwb","k":0,"s":[308006313,336344276,205032451,163203025,141325402],"p":13212,"u":10697},{"c":"J9308","b":"Cyramza","g":"Ramucirumab","k":0,"s":[130155956,116423797,122952659,133899400,137755156],"p":3080,"u":44726},{"c":"J9303","b":"Vectibix","g":"Panitumumab","k":0,"s":[100556796,100065716,118238478,132133362,136930119],"p":2636,"u":51946},{"c":"J0256","b":"Aralast NP","g":"Alpha-1-Proteinase Inhibitor","k":0,"s":[102288299,111472532,121897493,126250918,131269253],"p":1389,"u":94506},{"c":"J1439","b":"Injectafer","g":"Ferric Carboxymaltose","k":0,"s":[149785035,161942228,155020670,147399186,131249161],"p":73218,"u":1793},{"c":"J2778","b":"Lucentis","g":"Ranibizumab","k":0,"s":[1113124781,1044929993,795501258,386040635,128919305],"p":33741,"u":3821},{"c":"Q5115","b":"Truxima","g":"Rituximab-Abbs","k":0,"s":[185685186,233566051,195508049,174633265,126751027],"p":15052,"u":8421},{"c":"J0490","b":"Benlysta","g":"Belimumab","k":0,"s":[93003577,102382337,112789686,117883242,125525139],"p":3685,"u":34064},{"c":"J9316","b":"Phesgo","g":"Pertuzumab-Trastuzumab-Hy-Zzxf","k":0,"s":[null,25073292,58778025,92589276,124792586],"p":2301,"u":54234},{"c":"Q4281","b":"Barrera sl or barrera dl","g":"","k":1,"s":[null,null,null,166670220,124692859],"p":1047,"u":119095},{"c":"J0485","b":"Nulojix","g":"Belatacept","k":0,"s":[62801186,74281399,93760191,107204978,122265211],"p":6789,"u":18009},{"c":"J3285","b":"Remodulin","g":"Treprostinil Sodium","k":0,"s":[163468435,155903548,130449989,126521237,121601006],"p":909,"u":133774},{"c":"J7503","b":"Envarsus Xr","g":"Tacrolimus","k":0,"s":[84669517,102552113,107358459,114823107,120049348],"p":15740,"u":7627},{"c":"J1555","b":"Cuvitru","g":"Immun Glob G(Igg)/Gly/Iga Ov50","k":0,"s":[73911993,81924221,91572235,104503395,119333398],"p":1860,"u":64158},{"c":"J9223","b":"Zepzelca","g":"Lurbinectedin","k":0,"s":[null,88260768,91837313,105340083,114942756],"p":1956,"u":58764},{"c":"J9043","b":"Jevtana","g":"Cabazitaxel","k":0,"s":[129980963,141653448,144939321,120643832,112620292],"p":2121,"u":53098},{"c":"Q2043","b":"Provenge","g":"Sipuleucel-T/Lactated Ringers","k":0,"s":[146412891,153583747,130118800,110200889,111679073],"p":752,"u":148509},{"c":"Q5126","b":"Alymsys","g":"Bevacizumab-Maly","k":0,"s":[null,null,null,59629048,108437930],"p":4482,"u":24194},{"c":"J1437","b":"Monoferric","g":"Ferric DerIsomaltose","k":0,"s":[287847,13124539,32393441,69618170,107960139],"p":41968,"u":2572},{"c":"Q5108","b":"Fulphila","g":"Pegfilgrastim-Jmdb","k":0,"s":[74247740,75403321,66298444,65795869,105480640],"p":18091,"u":5831},{"c":"Q2056","b":"Carvykti","g":"Ciltacabtagene Autoleucel","k":0,"s":[null,null,null,29109653,101838075],"p":201,"u":506657},{"c":"Q5129","b":"Vegzelma","g":"Bevacizumab-Adcd","k":0,"s":[null,null,null,10481899,98273819],"p":3803,"u":25841},{"c":"J9023","b":"Bavencio","g":"Avelumab","k":0,"s":[44264265,79095180,111862815,123396723,97907150],"p":1062,"u":92191},{"c":"J1554","b":"Asceniv","g":"Immune Globulin,gamma(Igg)slra","k":0,"s":[null,4937132,16956466,42966406,94764370],"p":255,"u":371625},{"c":"J9355","b":"Herceptin","g":"Trastuzumab","k":0,"s":[461739444,223709771,155340135,108679973,92619460],"p":2840,"u":32612},{"c":"Q5123","b":"Riabni","g":"Rituximab-Arrx","k":0,"s":[null,11960083,28084383,42878562,92447260],"p":8580,"u":10775},{"c":"J2506","b":"Neulasta","g":"Pegfilgrastim","k":0,"s":[null,null,341605921,196458289,92382519],"p":34572,"u":2672},{"c":"Q5111","b":"Udenyca","g":"Pegfilgrastim-Cbqv","k":0,"s":[228110103,160042880,88617866,67282230,91015072],"p":16032,"u":5677},{"c":"Q5114","b":"Ogivri","g":"Trastuzumab-Dkst","k":0,"s":[28856144,46807920,37635757,38003213,90770181],"p":5243,"u":17313},{"c":"J0174","b":"Leqembi","g":"Lecanemab-Irmb","k":0,"s":[null,null,null,4243344,90371611],"p":7907,"u":11429},{"c":"Q4236","b":"Carepatch","g":"","k":1,"s":[null,null,null,481649188,90134200],"p":939,"u":95990},{"c":"J9205","b":"Onivyde","g":"Irinotecan Liposomal","k":0,"s":[53152629,56731827,63047522,74036599,87869105],"p":2165,"u":40586},{"c":"J9274","b":"Kimmtrak","g":"Tebentafusp-Tebn","k":0,"s":[null,null,10129431,63236203,87087754],"p":174,"u":500504},{"c":"J9039","b":"Blincyto","g":"Blinatumomab","k":0,"s":[24174501,27936547,34078269,73167103,86227273],"p":357,"u":241533},{"c":"J9176","b":"Empliciti","g":"Elotuzumab","k":0,"s":[110037845,97730346,98425826,89425920,83017614],"p":1050,"u":79064},{"c":"Q5119","b":"Ruxience","g":"Rituximab-Pvvr","k":0,"s":[78149515,288501211,241495186,132776022,80703615],"p":15510,"u":5203},{"c":"J0775","b":"Xiaflex","g":"Collagenase Clostridium Hist.","k":0,"s":[55724586,68178746,70414259,75176039,80008759],"p":6999,"u":11431},{"c":"J1575","b":"Hyqvia","g":"Igg/Hyaluronidase,recombinant","k":0,"s":[63606170,63952849,66015696,69855872,78849043],"p":1171,"u":67335},{"c":"J2327","b":"Skyrizi","g":"Risankizumab-Rzaa","k":0,"s":[null,null,null,41263286,76720174],"p":3490,"u":21983},{"c":"J7214","b":"Altuviiio","g":"FVIII Rec,fc-VWF-Xten,bdd-Ehtl","k":0,"s":[null,null,null,12335846,76700768],"p":154,"u":498057},{"c":"J9204","b":"Poteligeo","g":"Mogamulizumab-Kpkc","k":0,"s":[42735536,52270180,60408204,62069663,76324768],"p":344,"u":221874},{"c":"Q5118","b":"Zirabev","g":"Bevacizumab-Bvzr","k":0,"s":[33154601,172471886,240472911,157233199,75813627],"p":8712,"u":8702},{"c":"J0219","b":"Nexviazyme","g":"Avalglucosidase Alfa-Ngpt","k":0,"s":[null,null,33477990,67248349,73807184],"p":122,"u":604977},{"c":"J1449","b":"Rolvedon","g":"Eflapegrastim-Xnst","k":0,"s":[null,null,null,52360428,73760786],"p":6293,"u":11721},{"c":"Q4278","b":"Epieffect","g":"","k":1,"s":[null,null,null,9034259,72621240],"p":2385,"u":30449},{"c":"J3055","b":"Talvey","g":"Talquetamab-Tgvs","k":0,"s":[null,null,null,null,72228765],"p":692,"u":104377},{"c":"J7327","b":"Monovisc","g":"Hyaluronate Sodium, Stabilized","k":0,"s":[48951069,51788991,63304449,65925781,71092112],"p":64480,"u":1103},{"c":"J3032","b":"Vyepti","g":"Eptinezumab-Jjmr","k":0,"s":[1155143,12936886,25996801,45074964,70625022],"p":6392,"u":11049},{"c":"J9061","b":"Rybrevant","g":"Amivantamab-Vmjw","k":0,"s":[null,null,20437822,23714518,70056728],"p":839,"u":83500},{"c":"J7202","b":"Idelvion","g":"Factor IX Recom,albumin Fusion","k":0,"s":[51176327,54059876,60417525,60797617,68170317],"p":90,"u":757448},{"c":"J9227","b":"Sarclisa","g":"Isatuximab-Irfc","k":0,"s":[5821763,28633447,42512757,54190478,67948017],"p":1082,"u":62799},{"c":"J7189","b":"Novoseven RT","g":"Coagulation Factor VIIA,recomb","k":0,"s":[53810056,55643275,61007124,58923708,67799644],"p":97,"u":698965},{"c":"Q4301","b":"Activate matrix","g":"","k":1,"s":[null,null,null,null,66941091],"p":84,"u":796918},{"c":"J0180","b":"Fabrazyme","g":"Agalsidase Beta","k":0,"s":[50489089,52527145,62283822,66506215,66345021],"p":203,"u":326823},{"c":"Q2054","b":"Breyanzi","g":"LIsocabtagene Maraleucel","k":0,"s":[null,null,12004321,29978087,66271183],"p":135,"u":490898},{"c":"J1556","b":"Bivigam","g":"Immun Glob G(Igg)/Gly/Iga Ov50","k":0,"s":[6146125,14563312,55454496,80734621,65433016],"p":1144,"u":57197},{"c":"J3304","b":"Zilretta","g":"Triamcinolone Acetonide","k":0,"s":[51659541,63872984,62805234,62204627,64847910],"p":51173,"u":1267},{"c":"J0491","b":"Saphnelo","g":"Anifrolumab-Fnia","k":0,"s":[null,null,15474476,39863663,64586680],"p":1877,"u":34410},{"c":"Q5104","b":"Renflexis","g":"Infliximab-Abda","k":0,"s":[49286216,51022400,88546141,87091963,63867860],"p":8121,"u":7865},{"c":"J7201","b":"Alprolix","g":"Factor IX Rec, Fc Fusion Protn","k":0,"s":[54264032,54628100,58702153,65841028,63475329],"p":84,"u":755659},{"c":"Q5127","b":"Stimufend","g":"Pegfilgrastim-Fpgk","k":0,"s":[null,null,null,10023908,62256490],"p":4512,"u":13798},{"c":"J1576","b":"Panzyga","g":"Immun Glob G(Igg)-Ifas/Glycine","k":0,"s":[null,null,null,28038621,60645464],"p":1015,"u":59749},{"c":"J0875","b":"Dalvance","g":"Dalbavancin HCL","k":0,"s":[34199278,44071351,47053003,54207841,59483378],"p":7974,"u":7460},{"c":"J9304","b":"Pemfexy","g":"Pemetrexed","k":0,"s":[null,null,18389656,55100997,58480776],"p":2819,"u":20745},{"c":"J7192","b":"Advate","g":"Antihemophil.FVIII,full Length","k":0,"s":[117861748,102319393,88706845,67557254,58263688],"p":412,"u":141417},{"c":"J1932","b":"Lanreotide Acetate (J1932)","g":"Lanreotide Acetate","k":0,"s":[null,null,10005400,61439879,56546983],"p":1855,"u":30484},{"c":"J9034","b":"Bendeka","g":"Bendamustine HCL","k":0,"s":[148578693,120158191,104836511,81666046,56240756],"p":4066,"u":13832},{"c":"J1817","b":"Fiasp Penfill","g":"Insulin Aspart (Niacinamide)","k":0,"s":[161240121,156744156,127065578,106195555,55491178],"p":35179,"u":1577},{"c":"J7326","b":"Gel-One","g":"Hyaluronate Sod, Cross-Linked","k":0,"s":[121449435,174958379,123698904,58079535,55331729],"p":66870,"u":827},{"c":"Q4194","b":"Novachor","g":"","k":1,"s":[null,315517,30270932,78896454,55282339],"p":3013,"u":18348},{"c":"Q4229","b":"Cogenex amniotic membrane","g":"","k":1,"s":[null,null,4365224,20967189,54466114],"p":1947,"u":27974},{"c":"J3247","b":"Cosentyx","g":"Secukinumab","k":0,"s":[null,null,null,null,54225555],"p":3236,"u":16757},{"c":"J0885","b":"Epogen (J0885)","g":"Epoetin Alfa","k":0,"s":[95957133,58454183,56714689,56122990,54084733],"p":25234,"u":2143},{"c":"J9321","b":"Epkinly","g":"Epcoritamab-Bysp","k":0,"s":[null,null,null,null,53618014],"p":403,"u":133047},{"c":"J7340","b":"Duopa","g":"Carbidopa/Levodopa","k":0,"s":[59128735,56144672,50278780,52291876,52870158],"p":687,"u":76958},{"c":"J1823","b":"Uplizna","g":"Inebilizumab-Cdon","k":0,"s":[null,13521358,27573167,38276760,52835926],"p":201,"u":262865},{"c":"J7325","b":"Synvisc","g":"Hylan G-F 20","k":0,"s":[63133946,64832002,59728790,56194349,51791562],"p":78240,"u":662},{"c":"J9311","b":"Rituxan Hycela","g":"Rituximab/Hyaluronidase,human","k":0,"s":[97461481,68338781,57526961,49559522,49076761],"p":2622,"u":18717},{"c":"J9347","b":"Imjudo","g":"Tremelimumab-Actl","k":0,"s":[null,null,null,19156122,48504943],"p":1259,"u":38527},{"c":"J7312","b":"Ozurdex","g":"Dexamethasone","k":0,"s":[50706134,51773257,52772487,50941464,47962972],"p":15038,"u":3189},{"c":"J2403","b":"Iheezo","g":"Chloroprocaine HCL/PF","k":0,"s":[null,null,null,7767626,47036876],"p":37681,"u":1248},{"c":"Q4268","b":"Surgraft ft","g":"","k":1,"s":[null,null,null,1715416,46038606],"p":291,"u":158208},{"c":"J1566","b":"Carimune NF Nanofiltered","g":"Immun Globg(Igg)/Sucr/Iga Ov50","k":0,"s":[30458988,31007893,36200928,39784504,44617899],"p":978,"u":45622},{"c":"J1786","b":"Cerezyme","g":"Imiglucerase","k":0,"s":[35829480,39031430,43717471,45952004,44243279],"p":140,"u":316023},{"c":"Q4267","b":"Neostim dl","g":"","k":1,"s":[null,null,null,989926,43836592],"p":341,"u":128553},{"c":"J9349","b":"Monjuvi","g":"Tafasitamab-Cxix","k":0,"s":[null,32609272,47897377,46746005,43139723],"p":545,"u":79155},{"c":"J7323","b":"Euflexxa","g":"Hyaluronate Sodium","k":0,"s":[47533159,49083316,48828968,48467559,42880244],"p":78501,"u":546},{"c":"J9029","b":"Adstiladrin","g":"Nadofaragene Firadenovec-Vncg","k":0,"s":[null,null,null,1130518,42590425],"p":429,"u":99278},{"c":"Q5106","b":"Retacrit (Q5106)","g":"Epoetin Alfa-Epbx","k":0,"s":[68136757,87251750,73065604,53340473,42430039],"p":25212,"u":1683},{"c":"J0185","b":"Cinvanti","g":"Aprepitant","k":0,"s":[39325804,27803163,35607662,40374151,42285416],"p":40602,"u":1041},{"c":"J7308","b":"Levulan","g":"Aminolevulinic Acid HCL","k":0,"s":[36413945,36088117,37902550,39915627,41988895],"p":65877,"u":637},{"c":"J9286","b":"Columvi","g":"Glofitamab-Gxbm","k":0,"s":[null,null,null,null,41100316],"p":280,"u":146787},{"c":"Q4304","b":"Grafix plus","g":"","k":1,"s":[null,null,null,null,40430825],"p":532,"u":75998},{"c":"J1558","b":"Xembify","g":"Immune Globulin,gamma(Igg)klhw","k":0,"s":[7893588,24116609,26528377,31475441,38480232],"p":747,"u":51513},{"c":"J7318","b":"Durolane","g":"Hyaluronate Sodium, Stabilized","k":0,"s":[42962399,58555970,52945714,31071635,37834814],"p":62985,"u":601},{"c":"Q4296","b":"Rebound matrix","g":"","k":1,"s":[null,null,null,null,36803966],"p":150,"u":245360},{"c":"J7195","b":"Benefix","g":"Factor IX Human Recombinant","k":0,"s":[43552395,37587828,41703621,39240783,36565805],"p":217,"u":168506},{"c":"J9281","b":"Jelmyto","g":"Mitomycin","k":0,"s":[null,26431754,29464809,38116311,35266741],"p":377,"u":93546},{"c":"J7626","b":"Budesonide","g":"Budesonide","k":0,"s":[74997374,53510928,36715706,29657958,34492580],"p":102158,"u":338},{"c":"J1302","b":"Enjaymo","g":"Sutimlimab-Jome","k":0,"s":[null,null,3199085,23534880,33866257],"p":180,"u":188146},{"c":"J1323","b":"Elrexfio","g":"Elranatamab-Bcmm","k":0,"s":[null,null,null,null,33099870],"p":277,"u":119494},{"c":"J3385","b":"Vpriv","g":"Velaglucerase Alfa","k":0,"s":[25304812,27094729,28849851,30900225,32671660],"p":107,"u":305343},{"c":"Q4332","b":"Axolotl dualgraft","g":"","k":1,"s":[null,null,null,null,31959514],"p":461,"u":69326},{"c":"J7324","b":"Orthovisc","g":"Hyaluronate Sodium","k":0,"s":[42102469,42012477,40960246,33957982,31678633],"p":52522,"u":603},{"c":"Q4193","b":"Coll-e-derm","g":"","k":1,"s":[null,null,null,null,31560895],"p":176,"u":179323},{"c":"Q4283","b":"Biovance tri-layer or biovance 3l","g":"","k":1,"s":[null,null,null,12576089,31504799],"p":358,"u":88002},{"c":"J7187","b":"Humate-P","g":"Antihemophilic Factor/VWF","k":0,"s":[25230927,31423101,27978364,30821278,31383881],"p":331,"u":94815},{"c":"J7322","b":"Hymovis","g":"Hyaluronate,mod.,non-Crosslink","k":0,"s":[51543830,59312372,40533685,21578905,30865643],"p":24761,"u":1247},{"c":"J9333","b":"Rystiggo","g":"Rozanolixizumab-Noli","k":0,"s":[null,null,null,null,30652022],"p":191,"u":160482},{"c":"J7606","b":"Formoterol Fumarate","g":"Formoterol Fumarate","k":0,"s":[141416835,131017582,90165089,58086083,30611648],"p":25955,"u":1179},{"c":"J3101","b":"Tnkase","g":"Tenecteplase","k":0,"s":[5793904,7358267,13250569,23404561,30455382],"p":4258,"u":7153},{"c":"Q4248","b":"Dermacyte amniotic membrane allograft","g":"","k":1,"s":[1879735,2630310,29882967,73828747,30427218],"p":795,"u":38273},{"c":"J1952","b":"Camcevi","g":"Leuprolide Mesylate","k":0,"s":[null,null,4571006,27482608,30373227],"p":9004,"u":3373},{"c":"J9325","b":"Imlygic","g":"Talimogene Laherparepvec","k":0,"s":[20211788,22539701,25777566,22883771,29578660],"p":444,"u":66619},{"c":"J7336","b":"Qutenza","g":"Capsaicin/Skin Cleanser","k":0,"s":[238861,2275396,11137495,22106184,29534286],"p":5271,"u":5603},{"c":"Q5124","b":"Byooviz","g":"Ranibizumab-Nuna","k":0,"s":[null,null,1094711,32189351,29305817],"p":6422,"u":4563},{"c":"J0588","b":"Xeomin","g":"Incobotulinumtoxina","k":0,"s":[17986978,19592905,21780968,25678441,28640185],"p":12164,"u":2355},{"c":"Q4197","b":"Puraply xt","g":"","k":1,"s":[45591045,131736723,179023961,67473594,28554054],"p":3138,"u":9099},{"c":"Q0138","b":"Feraheme (Q0138)","g":"Ferumoxytol","k":0,"s":[85061349,86557906,77305080,44335826,28273099],"p":66394,"u":426},{"c":"J9359","b":"Zynlonta","g":"Loncastuximab Tesirine-Lpyl","k":0,"s":[null,null,23389056,29146424,27272265],"p":243,"u":112232},{"c":"Q4280","b":"Xcell amnio matrix","g":"","k":1,"s":[null,null,null,null,26792574],"p":211,"u":126979},{"c":"J9179","b":"Eribulin Mesylate","g":"Eribulin Mesylate","k":0,"s":[44144587,42550811,42908891,29333226,26612604],"p":1116,"u":23846},{"c":"Q4186","b":"Epifix","g":"","k":1,"s":[59551301,55200910,53951094,58952651,26377138],"p":4014,"u":6571},{"c":"J9356","b":"Herceptin Hylecta","g":"Trastuzumab-Hyaluronidase-Oysk","k":0,"s":[12683674,19235278,23611908,23286409,26273990],"p":920,"u":28559},{"c":"J0791","b":"Adakveo","g":"Crizanlizumab-Tmca","k":0,"s":[13054000,31071224,31259411,29665792,26003300],"p":419,"u":62060},{"c":"J9350","b":"Lunsumio","g":"Mosunetuzumab-Axgb","k":0,"s":[null,null,null,11542465,25569692],"p":210,"u":121760},{"c":"Q4266","b":"Neostim membrane","g":"","k":1,"s":[null,null,null,null,25528424],"p":174,"u":146715},{"c":"J2329","b":"Briumvi","g":"Ublituximab-Xiiy","k":0,"s":[null,null,null,4963901,25523924],"p":518,"u":49274},{"c":"J9319","b":"Istodax","g":"Romidepsin","k":0,"s":[null,6417223,25612146,27982716,25473023],"p":339,"u":75142},{"c":"Q4257","b":"Relese","g":"","k":1,"s":[null,null,null,17783115,25416818],"p":744,"u":34162},{"c":"Q4180","b":"Revita","g":"","k":1,"s":[7305131,33316387,41509276,22961176,25294564],"p":1394,"u":18145},{"c":"J7329","b":"Trivisc","g":"Hyaluronate Sodium","k":0,"s":[96237,7221233,43809037,37644546,24630761],"p":30465,"u":808},{"c":"J1454","b":"Akynzeo (J1454)","g":"Fosnetupitant/Palonosetron","k":0,"s":[12816691,22765671,17422485,15874002,24417140],"p":7454,"u":3276},{"c":"J0584","b":"Crysvita","g":"Burosumab-Twza","k":0,"s":[11867168,14295749,20535356,22460838,24173202],"p":81,"u":298435},{"c":"J0222","b":"Onpattro","g":"Patisiran Sodium,lipid Complex","k":0,"s":[60532022,82896519,98102746,37700003,24036500],"p":84,"u":286149},{"c":"Q4225","b":"Amniobind or dermabind tl","g":"","k":1,"s":[null,null,644141,2789278,23969830],"p":104,"u":230479},{"c":"J7321","b":"Hyalgan","g":"Hyaluronate Sodium","k":0,"s":[21739556,19241339,19999730,23341437,23199987],"p":54793,"u":423},{"c":"J7639","b":"Pulmozyme","g":"Dornase Alfa","k":0,"s":[31924225,29490764,26071831,24138838,23180890],"p":892,"u":25988},{"c":"J9305","b":"Alimta","g":"Pemetrexed Disodium","k":0,"s":[498510123,477381476,446004779,80574519,23045559],"p":13143,"u":1753},{"c":"J0257","b":"Glassia","g":"Alpha-1-Proteinase Inhibitor","k":0,"s":[11859264,13123768,15749846,18951237,22505495],"p":254,"u":88604},{"c":"J7205","b":"Eloctate","g":"Antihemoph.FVIII Rec,fc Fusion","k":0,"s":[68572400,62519534,52236678,42302179,22339973],"p":85,"u":262823},{"c":"J9395","b":"Faslodex","g":"Fulvestrant","k":0,"s":[169176633,99529826,38648983,27127870,21891999],"p":17770,"u":1232},{"c":"90673","b":"Flublok","g":"Flu Vac Tv (18yr Up)rcm/PF","k":0,"s":[17741,4145,795,1259,21878828],"p":292138,"u":75},{"c":"J1305","b":"Evkeeza","g":"Evinacumab-Dgnb","k":0,"s":[null,400316,4166459,10904082,21844436],"p":63,"u":346737},{"c":"J0638","b":"Ilaris","g":"Canakinumab/PF","k":0,"s":[2385523,4056681,7130946,12350189,21390124],"p":225,"u":95067},{"c":"J9307","b":"Folotyn","g":"Pralatrexate","k":0,"s":[21673585,21749113,20225398,23008391,21273530],"p":137,"u":155281},{"c":"Q5103","b":"Inflectra","g":"Infliximab-Dyyb","k":0,"s":[71265191,71993955,73696298,34946163,21096945],"p":6150,"u":3430},{"c":"Q4259","b":"Celera dual layer or celera dual membrane","g":"","k":1,"s":[null,null,null,27620303,21081650],"p":352,"u":59891},{"c":"J7320","b":"Genvisc 850","g":"Hyaluronate Sodium","k":0,"s":[113115288,156124002,95524198,32481553,20946653],"p":20463,"u":1024},{"c":"J9229","b":"Besponsa","g":"Inotuzumab Ozogamicin","k":0,"s":[23701002,16830601,16719295,19346167,20718365],"p":143,"u":144884},{"c":"J7351","b":"Durysta","g":"Bimatoprost","k":0,"s":[4870998,21888390,21215843,21795947,20702805],"p":6292,"u":3290},{"c":"Q5117","b":"Kanjinti","g":"Trastuzumab-Anns","k":0,"s":[176494796,159309829,84560974,39011484,20532126],"p":3365,"u":6102},{"c":"J1448","b":"Cosela","g":"Trilaciclib Dihydrochloride","k":0,"s":[null,1710573,12092253,17240563,20349383],"p":797,"u":25532},{"c":"J3145","b":"Aveed","g":"Testosterone Undecanoate","k":0,"s":[13078429,14826933,16473381,18639276,19943400],"p":3821,"u":5219},{"c":"91304","b":"Novavax Covid (Eua)","g":"Covid Vac Xbb.1.5/Adj/PF","k":0,"s":[null,null,3,3726639,19688837],"p":122756,"u":160},{"c":"Q5130","b":"Fylnetra","g":"Pegfilgrastim-Pbbk","k":0,"s":[null,null,null,2346354,19665732],"p":2428,"u":8100},{"c":"Q4161","b":"Bio-connekt wound matrix","g":"","k":1,"s":[90752,null,null,392911,19333839],"p":242,"u":79892},{"c":"J7605","b":"Arformoterol Tartrate","g":"Arformoterol Tartrate","k":0,"s":[213288985,181314390,87130823,40292489,19288950],"p":32859,"u":587},{"c":"Q4256","b":"Mlg-complete","g":"","k":1,"s":[null,null,152796,4784922,19239283],"p":142,"u":135488},{"c":"J2997","b":"Activase","g":"Alteplase","k":0,"s":[56279564,51146680,39948592,27390505,19161773],"p":37622,"u":509},{"c":"Q5112","b":"Ontruzant","g":"Trastuzumab-Dttb","k":0,"s":[552290,11340522,31856450,35649012,18977486],"p":1844,"u":10291},{"c":"Q5116","b":"Trazimera","g":"Trastuzumab-Qyyp","k":0,"s":[11199931,59996202,63971431,39207374,18608786],"p":3915,"u":4753},{"c":"J7507","b":"Prograf (J7507)","g":"Tacrolimus","k":0,"s":[68352216,50266360,34850441,24298476,18108782],"p":69185,"u":262},{"c":"J7518","b":"Mycophenolic Acid","g":"Mycophenolate Sodium","k":0,"s":[103238418,75697918,49038286,27691668,17884249],"p":31025,"u":576},{"c":"J7209","b":"Nuwiq","g":"Antihemoph.FVIII,hek B-Delete","k":0,"s":[14072893,17804768,15189471,19247329,17836566],"p":62,"u":287687},{"c":"J2426","b":"Invega Hafyera (J2426)","g":"Paliperidone Palmitate","k":0,"s":[19035876,17953541,21139372,19775328,17552798],"p":1716,"u":10229},{"c":"J3301","b":"Kenalog","g":"Triamcinolone Acetonide","k":0,"s":[17716679,17098175,18860632,18427808,17462664],"p":2201601,"u":8},{"c":"J7208","b":"Jivi","g":"FVIII Rec,b-Dom Delet Peg-Aucl","k":0,"s":[10249193,13254351,18399934,19093342,17427160],"p":32,"u":544599},{"c":"J0475","b":"Baclofen (J0475)","g":"Baclofen","k":0,"s":[21809547,20790961,20700931,19433551,17161958],"p":6457,"u":2658},{"c":"J0221","b":"Lumizyme","g":"Alglucosidase Alfa","k":0,"s":[62106435,61675530,41371331,25682601,17113296],"p":31,"u":552042},{"c":"Q2041","b":"Yescarta","g":"Axicabtagene Ciloleucel","k":0,"s":[null,5913470,13657224,17028955,16990615],"p":37,"u":459206},{"c":"J9155","b":"Firmagon","g":"Degarelix Acetate","k":0,"s":[17797083,18178464,18550711,18164271,16959006],"p":10573,"u":1604},{"c":"J7211","b":"Kovaltry","g":"Antihemophil.FVIII,full Length","k":0,"s":[5216572,5296339,6180103,13119661,16609293],"p":102,"u":162836},{"c":"Q4297","b":"Emerge matrix","g":"","k":1,"s":[null,null,null,null,16286658],"p":102,"u":159673},{"c":"J9273","b":"Tivdak","g":"TIsotumab Vedotin-Tftv","k":0,"s":[null,null,6726328,11221550,16220713],"p":189,"u":85824},{"c":"J7179","b":"Vonvendi","g":"Von Willebrand Factor","k":0,"s":[10409943,9742060,12691079,13541363,16183475],"p":51,"u":317323},{"c":"J9352","b":"Yondelis","g":"Trabectedin","k":0,"s":[9458687,9056753,11938777,12203518,16085534],"p":426,"u":37759},{"c":"J7345","b":"Ameluz","g":"Aminolevulinic Acid HCL","k":0,"s":[9217456,10718886,12034194,13853216,16012799],"p":30905,"u":518},{"c":"J0223","b":"Givlaari","g":"Givosiran Sodium","k":0,"s":[3953269,10731532,14866284,16461149,16003608],"p":43,"u":372177},{"c":"Q4159","b":"Affinity","g":"","k":1,"s":[112920629,234391915,70153529,49695746,15441293],"p":1386,"u":11141},{"c":"J2785","b":"Lexiscan","g":"Regadenoson","k":0,"s":[121070244,131961556,131026259,118734034,15267151],"p":563958,"u":27},{"c":"J9269","b":"Elzonris","g":"Tagraxofusp-Erzs","k":0,"s":[10778976,7755186,9179726,7534546,15033699],"p":11,"u":1366700},{"c":"J1557","b":"Gammaplex","g":"Immun Glob G(Igg)/Gly/Iga 0-50","k":0,"s":[11934877,13358292,10223210,12091948,14995600],"p":336,"u":44630},{"c":"J0741","b":"Cabenuva","g":"Cabotegravir/Rilpivirine","k":0,"s":[null,245945,4591869,9546722,14947448],"p":717,"u":20847},{"c":"P9047","b":"Albuked-25 (P9047)","g":"Albumin Human","k":0,"s":[15787905,15634280,16149142,15275746,14908462],"p":15916,"u":937},{"c":"J0702","b":"Betamethasone Sod Phos-Acetate","g":"Betamethasone Acetate,sod Phos","k":0,"s":[15655678,15538437,16367837,14641730,14847542],"p":586560,"u":25},{"c":"J0248","b":"Veklury","g":"Remdesivir","k":0,"s":[null,121749,28042110,22660480,14633667],"p":7399,"u":1978},{"c":"Q2050","b":"Doxil","g":"Doxorubicin HCL Peg-Liposomal","k":0,"s":[46185365,39771237,23161978,13283787,14543275],"p":5519,"u":2635},{"c":"Q4279","b":"Vendaje ac","g":"","k":1,"s":[null,null,null,null,14522355],"p":63,"u":230514},{"c":"J0586","b":"Dysport","g":"Abobotulinumtoxina","k":0,"s":[9170607,9797355,11079936,12370684,14159679],"p":3906,"u":3625},{"c":"J7190","b":"Alphanate (J7190)","g":"Antihemophilic Factor/VWF","k":0,"s":[14759229,15124882,15001471,15735422,13832761],"p":56,"u":247014},{"c":"J7314","b":"Yutiq","g":"Fluocinolone Acetonide","k":0,"s":[4541901,6285301,9370225,11403309,13688154],"p":1218,"u":11238},{"c":"J0179","b":"Beovu","g":"Brolucizumab-Dbll","k":0,"s":[110737688,66538896,42274859,21308128,13575491],"p":1552,"u":8747},{"c":"J9032","b":"Beleodaq","g":"Belinostat","k":0,"s":[8653903,5459426,9011480,10513040,13460107],"p":74,"u":181893},{"c":"90732","b":"Pneumovax 23","g":"Pneumococcal 23-Val P-Sac Vac","k":0,"s":[221003653,142689614,92528579,32491183,13433735],"p":104998,"u":128},{"c":"90661","b":"Flucelvax Trivalent","g":"Flu Vac TS (6ms Up) CELl","k":0,"s":[10462,18390,10485,5603,13321949],"p":368645,"u":36},{"c":"J9030","b":"BCG (Tice Strain)","g":"BCG Live","k":0,"s":[15146117,14412378,13814946,13961906,13229046],"p":18713,"u":707},{"c":"J9041","b":"Bortezomib (J9041)","g":"Bortezomib","k":0,"s":[381250143,362797566,306458972,38841666,13110748],"p":15004,"u":874},{"c":"Q4263","b":"Surgraft tl","g":"","k":1,"s":[null,null,null,3607897,13088117],"p":142,"u":92170},{"c":"Q9967","b":"Iodixanol (Q9967)","g":"Iodixanol","k":0,"s":[10300193,11637215,10871551,14263946,12981905],"p":922131,"u":14},{"c":"90739","b":"Heplisav-B","g":"Hepatitis B Vaccine/CPG1018/PF","k":0,"s":[1297881,6630529,14638878,13053732,12819156],"p":43006,"u":298},{"c":"Q4158","b":"Kerecis omega3","g":"","k":1,"s":[11452439,20290293,65398450,36488537,12772994],"p":2009,"u":6358},{"c":"90656","b":"Afluria","g":"Flu Vaccin TS 5yr Up/PF","k":0,"s":[195295,123381,93738,81813,12757054],"p":572197,"u":22},{"c":"J2860","b":"Sylvant","g":"Siltuximab","k":0,"s":[6576949,8308640,11681692,12525046,12646138],"p":86,"u":147048},{"c":"Q5121","b":"Avsola","g":"Infliximab-Axxq","k":0,"s":[180052,9946500,16848657,17980956,12486087],"p":2335,"u":5347},{"c":"J7527","b":"Everolimus","g":"Everolimus","k":0,"s":[49992465,36869430,27357915,16611864,12465848],"p":2475,"u":5037},{"c":"J3240","b":"Thyrogen","g":"Thyrotropin Alfa","k":0,"s":[10698002,11030313,11964457,12139009,12348775],"p":2930,"u":4215},{"c":"J3357","b":"Stelara (J3357)","g":"Ustekinumab","k":0,"s":[302470724,254253810,60909300,15158055,12233188],"p":318,"u":38469},{"c":"J7207","b":"Adynovate","g":"Antihemo.FVIII,full Length Peg","k":0,"s":[35698850,30089063,26490432,18251454,12116144],"p":45,"u":269248},{"c":"Q0224","b":"Pemgarda (Eua)","g":"Pemivibart","k":0,"s":[null,null,null,null,11966554],"p":1152,"u":10388},{"c":"J1551","b":"Cutaquig","g":"Immun Glob G(Igg)-Hipp/Maltose","k":0,"s":[null,null,3184642,9207274,11816021],"p":230,"u":51374},{"c":"J9056","b":"Vivimusta","g":"Bendamustine HCL","k":0,"s":[null,null,null,2405725,11724323],"p":375,"u":31265},{"c":"J7200","b":"Rixubis","g":"Factor IX Human Recombinant","k":0,"s":[9441416,9054511,9791301,10580040,11433281],"p":13,"u":879483},{"c":"J3315","b":"Trelstar","g":"Triptorelin Pamoate","k":0,"s":[11316962,23819755,12310846,9957976,11367888],"p":3298,"u":3447},{"c":"J1950","b":"Lupron Depot","g":"Leuprolide Acetate","k":0,"s":[6502353,6456999,8232155,10345855,11233617],"p":1111,"u":10111},{"c":"J1750","b":"Infed","g":"Iron Dextran Complex","k":0,"s":[5014208,7317114,7509332,5195404,11137455],"p":25311,"u":440},{"c":"Q4310","b":"Procenta, per 100 mg","g":"","k":1,"s":[null,null,null,null,10760882],"p":136,"u":79124},{"c":"J7332","b":"Triluron","g":"Hyaluronate Sodium","k":0,"s":[3883134,19691637,16119057,7362464,10696582],"p":11208,"u":954},{"c":"Q2042","b":"Kymriah","g":"Tisagenlecleucel","k":0,"s":[14582028,10889993,7304259,8805085,10678319],"p":21,"u":508491},{"c":"90684","b":"Capvaxive","g":"Pneumoc 21-Val Conj-Dip Crm/PF","k":0,"s":[null,null,null,null,10672528],"p":33509,"u":318},{"c":"J2783","b":"Elitek","g":"Rasburicase","k":0,"s":[15184840,13796621,13330219,11795774,10616814],"p":1455,"u":7297},{"c":"90375","b":"HyperRAB","g":"Rabies Immune Globulin/PF","k":0,"s":[8250491,7771016,8826899,10115324,10531197],"p":3618,"u":2911},{"c":"J1640","b":"Panhematin","g":"Hemin","k":0,"s":[6538328,7638373,9107189,9124313,10464206],"p":67,"u":156182},{"c":"J7620","b":"Ipratropium-Albuterol","g":"Ipratropium/Albuterol Sulfate","k":0,"s":[14649446,10756964,9356473,7891304,10314589],"p":233891,"u":44},{"c":"J1010","b":"Depo-Medrol","g":"MethylprednIsolone Acetate","k":0,"s":[null,null,null,null,10310247],"p":890806,"u":12},{"c":"J9202","b":"Zoladex","g":"Goserelin Acetate","k":0,"s":[10161257,10407420,10966920,10507401,10305181],"p":2048,"u":5032},{"c":"J3358","b":"Stelara (J3358)","g":"Ustekinumab","k":0,"s":[11289875,11992515,13109462,12456529,10295766],"p":1908,"u":5396},{"c":"J7682","b":"Bethkis","g":"Tobramycin","k":0,"s":[19304300,19742375,14068878,15144747,10153227],"p":3533,"u":2874},{"c":"Q4196","b":"Puraply am","g":"","k":1,"s":[62200173,35024437,25920310,17722139,9941689],"p":1950,"u":5098},{"c":"J1325","b":"Epoprostenol Sodium","g":"Epoprostenol Sodium","k":0,"s":[17846331,16766235,14398159,12209848,9926183],"p":259,"u":38325},{"c":"J1442","b":"Neupogen","g":"Filgrastim","k":0,"s":[21674065,16004308,14520473,12277218,9906867],"p":4056,"u":2443},{"c":"Q5122","b":"Nyvepria","g":"Pegfilgrastim-Apgf","k":0,"s":[null,26671091,52314801,33412196,9511522],"p":3535,"u":2691},{"c":"P9045","b":"Albuked-5","g":"Albumin Human","k":0,"s":[10243364,10328015,10088554,10055065,9495519],"p":3116,"u":3047},{"c":"Q5101","b":"Zarxio","g":"Filgrastim-Sndz","k":0,"s":[28723237,18684232,13756899,3244055,9367245],"p":12437,"u":753},{"c":"Q4188","b":"Amnioarmor","g":"","k":1,"s":[516301,9620642,30937624,81811720,9330194],"p":366,"u":25492},{"c":"J7517","b":"CELlcept (J7517)","g":"Mycophenolate Mofetil","k":0,"s":[33175422,23369415,14418499,11172112,9121575],"p":42875,"u":213},{"c":"Q4217","b":"Woundfix, biowound, woundfix plus, biowound plus, woundfix xplus or biowound xplus","g":"","k":1,"s":[14973,38519587,154896552,420203627,9055794],"p":128,"u":70748},{"c":"J7313","b":"Iluvien","g":"Fluocinolone Acetonide","k":0,"s":[10211072,9494400,10877018,10538920,8885136],"p":792,"u":11219},{"c":"J7175","b":"Coagadex","g":"Coagulation Factor X","k":0,"s":[5972051,6898742,8767268,9307822,8740118],"p":null,"u":null},{"c":"J2406","b":"Kimyrsa","g":"Oritavancin Diphosphate","k":0,"s":[null,125805,6048696,8393711,8603060],"p":1154,"u":7455},{"c":"J2786","b":"Cinqair","g":"Reslizumab","k":0,"s":[11663482,11402565,11088289,9788941,8600043],"p":302,"u":28477},{"c":"Q2055","b":"Abecma","g":"Idecabtagene Vicleucel","k":0,"s":[null,null,null,null,8278522],"p":17,"u":486972},{"c":"J9075","b":"Cyclophosphamide (J9075)","g":"Cyclophosphamide","k":0,"s":[null,null,null,null,7888489],"p":10554,"u":747},{"c":"Q5113","b":"Herzuma","g":"Trastuzumab-Pkrb","k":0,"s":[2536975,7706642,6903289,4533609,7819989],"p":430,"u":18186},{"c":"Q4133","b":"Grafix prime, grafixpl prime, stravix and stravixpl","g":"","k":1,"s":[20734775,18737693,17642292,10691765,7766615],"p":909,"u":8544},{"c":"J9331","b":"Fyarro","g":"Sirolimus Protein-Bound","k":0,"s":[null,null,1762281,8104505,7674229],"p":34,"u":225713},{"c":"90747","b":"Engerix-B Adult (90747)","g":"Hepatitis B Virus Vaccine/PF","k":0,"s":[14192000,10899188,8631022,8324925,7612143],"p":25437,"u":299},{"c":"J0587","b":"Myobloc","g":"Rimabotulinumtoxinb","k":0,"s":[7358589,7593699,7514865,7453598,7611544],"p":3611,"u":2108},{"c":"J7198","b":"Feiba","g":"Anti-Inhibitor Coagulant Comp.","k":0,"s":[15889108,19374146,15994659,8905775,7517170],"p":134,"u":56098},{"c":"J0565","b":"Zinplava","g":"Bezlotoxumab","k":0,"s":[2702789,3692046,6480136,6788170,7122966],"p":1833,"u":3886},{"c":"J7185","b":"Xyntha","g":"Antihemoph.FVIII,b-Domain Del","k":0,"s":[12164287,9049780,7866939,8597754,7082409],"p":60,"u":118040},{"c":"J9210","b":"Gamifant","g":"Emapalumab-Lzsg","k":0,"s":[null,409090,null,null,7028970],"p":null,"u":null},{"c":"A9585","b":"Gadavist","g":"Gadobutrol","k":0,"s":[6005367,6792125,6535733,6720565,6698098],"p":224477,"u":30},{"c":"J1627","b":"Sustol","g":"Granisetron","k":0,"s":[1243201,3490060,4424281,6552162,6629675],"p":2665,"u":2488},{"c":"A9575","b":"Clariscan","g":"Gadoterate Meglumine","k":0,"s":[5336992,6103026,5984474,6896402,6572192],"p":320075,"u":21},{"c":"J9033","b":"Bendamustine HCL","g":"Bendamustine HCL","k":0,"s":[11052574,17020133,11895843,12174591,6525102],"p":926,"u":7047},{"c":"J7328","b":"Gelsyn-3","g":"Hyaluronate Sodium","k":0,"s":[37103447,40874083,32361209,9765985,6489411],"p":17469,"u":371},{"c":"Q4190","b":"Artacent ac","g":"","k":1,"s":[null,null,5744481,31330200,6449228],"p":388,"u":16622},{"c":"J7331","b":"Sodium Hyaluronate","g":"Hyaluronate Sodium","k":0,"s":[71047,30043,8324452,15528738,6239036],"p":7213,"u":865},{"c":"90675","b":"Imovax Rabies Vaccine","g":"Rabies Vacc, Human Diploid/PF","k":0,"s":[3457088,3885926,4466167,5634353,6175725],"p":6120,"u":1009},{"c":"J9025","b":"Azacitidine","g":"Azacitidine","k":0,"s":[40293093,33142126,26546456,7273322,6132117],"p":3474,"u":1765},{"c":"J2562","b":"Mozobil","g":"Plerixafor","k":0,"s":[17787709,18573469,22411107,23487370,6051040],"p":1360,"u":4449},{"c":"Q4253","b":"Zenith amniotic membrane","g":"","k":1,"s":[null,1738543,468155264,332627601,5951014],"p":120,"u":49592},{"c":"J1304","b":"Qalsody","g":"Tofersen","k":0,"s":[null,null,null,null,5842933],"p":54,"u":108202},{"c":"J0640","b":"Leucovorin Calcium","g":"Leucovorin Calcium","k":0,"s":[4544710,4782978,5544960,5172318,5825822],"p":13722,"u":425},{"c":"J7515","b":"Cyclosporine (J7515)","g":"Cyclosporine","k":0,"s":[6553958,5765103,5923842,5201102,5711102],"p":5682,"u":1005},{"c":"Q4173","b":"Palingen or palingen xplus","g":"","k":1,"s":[17253337,30725356,59168075,46350377,5702681],"p":189,"u":30173},{"c":"Q4234","b":"Xcellerate","g":"","k":1,"s":[393040,2056148,13599334,41728877,5582821],"p":219,"u":25492},{"c":"J7613","b":"Albuterol Sulfate (J7613)","g":"Albuterol Sulfate","k":0,"s":[9550502,7818407,6480336,4485925,5543466],"p":238260,"u":23},{"c":"J9153","b":"Vyxeos","g":"Daunorubicin/Cytarabine Lipos","k":0,"s":[8651250,5444633,6925015,4831182,5501271],"p":101,"u":54468},{"c":"Q4227","b":"Amniocore","g":"","k":1,"s":[null,381636,18098853,25139722,5501051],"p":137,"u":40154},{"c":"J7203","b":"Rebinyn","g":"Factor IX Human Rec,pegylated","k":0,"s":[2988122,3463548,2669267,6108348,5316274],"p":16,"u":332267},{"c":"J9353","b":"Margenza","g":"Margetuximab-Cmkb","k":0,"s":[null,2339272,5879953,5363231,5279486],"p":110,"u":47995},{"c":"Q5110","b":"Nivestym","g":"Filgrastim-Aafi","k":0,"s":[4560249,4915196,4194131,6067935,5271910],"p":6879,"u":766},{"c":"J7204","b":"Esperoct","g":"FVIII Rec,b-Dom Trunc Peg-Exei","k":0,"s":[2276599,7940905,10635812,10244834,5251090],"p":null,"u":null},{"c":"J0175","b":"Kisunla","g":"Donanemab-Azbt","k":0,"s":[null,null,null,null,5246234],"p":1299,"u":4039},{"c":"J7210","b":"Afstyla","g":"Antihem.FVIII,sin-Chn,b-Dm Tru","k":0,"s":[7254707,5805133,4959393,6065305,5088001],"p":13,"u":391385},{"c":"J3060","b":"Elelyso","g":"Taliglucerase Alfa","k":0,"s":[4825582,4479298,4550835,5093939,5035065],"p":12,"u":419589},{"c":"J0401","b":"Abilify Maintena","g":"Aripiprazole","k":0,"s":[4522203,4344087,5518968,5387733,4917837],"p":594,"u":8279},{"c":"J1610","b":"Glucagen","g":"Glucagon","k":0,"s":[8481071,8005095,7391309,5792255,4763004],"p":21431,"u":222},{"c":"J7183","b":"Wilate","g":"Antihemophilic Factor/VWF","k":0,"s":[4109337,4115026,5626907,4731915,4747992],"p":49,"u":96898},{"c":"Q5125","b":"Releuko","g":"Filgrastim-Ayow","k":0,"s":[null,null,null,1794577,4697488],"p":3486,"u":1348},{"c":"J1747","b":"Spevigo","g":"Spesolimab-Sbzo","k":0,"s":[null,null,null,1732343,4622120],"p":47,"u":98343},{"c":"J9036","b":"Belrapzo","g":"Bendamustine HCL","k":0,"s":[12566160,12048142,15568129,11585396,4595288],"p":495,"u":9283},{"c":"J9394","b":"Fulvestrant","g":"Fulvestrant","k":0,"s":[null,null,null,3579401,4506277],"p":2044,"u":2205},{"c":"J7520","b":"Rapamune","g":"Sirolimus","k":0,"s":[17028532,14674103,8531371,7242547,4386016],"p":6016,"u":729},{"c":"J2508","b":"Elfabrio","g":"Pegunigalsidase Alfa-Iwxj","k":0,"s":[null,null,null,null,4247817],"p":18,"u":235990},{"c":"J3489","b":"Reclast","g":"Zoledronic Acid/Mannitol-Water","k":0,"s":[6211801,6038889,4257950,5306181,4175001],"p":96550,"u":43},{"c":"J9073","b":"Cyclophosphamide (J9073)","g":"Cyclophosphamide","k":0,"s":[null,null,null,null,3980501],"p":6766,"u":588},{"c":"J7181","b":"Tretten","g":"Factor XIII A-Subunit,recomb","k":0,"s":[null,null,515558,2121121,3882274],"p":null,"u":null},{"c":"J1440","b":"Rebyota","g":"Fecal Microbiota, Live-Jslm","k":0,"s":[null,null,null,1750900,3820344],"p":407,"u":9387},{"c":"Q9957","b":"Definity","g":"Perflutren Lipid Microspheres","k":0,"s":[3155276,3525808,3415002,3593091,3790637],"p":47123,"u":80},{"c":"J0121","b":"Nuzyra","g":"Omadacycline Tosylate","k":0,"s":[1069624,1621501,1692373,2388812,3731518],"p":445,"u":8385},{"c":"J1212","b":"Rimso-50","g":"Dimethyl Sulfoxide","k":0,"s":[3865516,3916042,3630550,3361204,3687484],"p":701,"u":5260},{"c":"J0224","b":"Oxlumo","g":"Lumasiran Sodium","k":0,"s":[null,null,2607112,3511438,3667203],"p":null,"u":null},{"c":"90670","b":"Prevnar 13","g":"Pneumoc 13-Val Conj-Dip Crm/PF","k":0,"s":[282435114,129033794,55181215,13946104,3634912],"p":15753,"u":231},{"c":"J2278","b":"Prialt","g":"Ziconotide Acetate","k":0,"s":[4916504,4488250,4158857,3671203,3631398],"p":322,"u":11278},{"c":"90671","b":"Vaxneuvance","g":"Pneumoc 15-Val Conj-Dip Crm/PF","k":0,"s":[null,null,5843124,9219597,3614802],"p":15785,"u":229},{"c":"J2427","b":"Invega Hafyera (J2427)","g":"Paliperidone Palmitate","k":0,"s":[null,null,null,1544002,3572098],"p":229,"u":15599},{"c":"J9190","b":"Adrucil","g":"Fluorouracil","k":0,"s":[2352263,2392838,2669164,2865689,3437831],"p":31522,"u":109},{"c":"J1955","b":"Carnitor","g":"Levocarnitine","k":0,"s":[4611342,16231026,11067747,5607416,3428722],"p":1549,"u":2214},{"c":"J3299","b":"Xipere","g":"Triamcinolone Acetonide/PF","k":0,"s":[null,null,474242,1980830,3390120],"p":1391,"u":2437},{"c":"J1743","b":"Elaprase","g":"Idursulfase","k":0,"s":[952367,1680891,1800137,3580993,3382670],"p":null,"u":null},{"c":"90715","b":"Adacel TDAP","g":"Diph,pertuss(Acell),tet Vac/PF","k":0,"s":[1969588,2045913,2338103,2644363,3361295],"p":88730,"u":38},{"c":"J9171","b":"Docetaxel","g":"Docetaxel","k":0,"s":[10346424,2777172,2051203,2890441,3356007],"p":9011,"u":372},{"c":"J1756","b":"Venofer","g":"Iron Sucrose Complex","k":0,"s":[2411573,2713532,3100943,3631028,3011707],"p":15093,"u":200},{"c":"Q9965","b":"Omnipaque","g":"Iohexol","k":0,"s":[626861,1854267,1286522,1843720,2964640],"p":23589,"u":126},{"c":"J7180","b":"Corifact","g":"Factor XIII","k":0,"s":[2775827,3810678,4753535,3524211,2917629],"p":11,"u":265239},{"c":"J9280","b":"Mitomycin","g":"Mitomycin","k":0,"s":[8509266,4653363,4345827,3189887,2899250],"p":4291,"u":676},{"c":"J1447","b":"Granix","g":"Tbo-Filgrastim","k":0,"s":[6486718,4997448,4369262,3378907,2885527],"p":2992,"u":964},{"c":"J7186","b":"Alphanate (J7186)","g":"Antihemophilic Factor/VWF","k":0,"s":[4894848,4931144,4185972,3977658,2883378],"p":36,"u":80094},{"c":"90746","b":"Engerix-B Adult (90746)","g":"Hepatitis B Virus Vaccine/PF","k":0,"s":[4642357,3457628,3548914,3482441,2836742],"p":27388,"u":104},{"c":"J7500","b":"Azasan","g":"Azathioprine","k":0,"s":[1729401,3176576,5287898,5675202,2829038],"p":4021,"u":704},{"c":"J2260","b":"Milrinone In 5% Dextrose","g":"Milrinone Lactate/D5W","k":0,"s":[4598697,5011122,3969180,4119679,2770425],"p":1661,"u":1668},{"c":"J1301","b":"Radicava","g":"Edaravone","k":0,"s":[31056034,25067596,18578904,5984589,2704989],"p":33,"u":81969},{"c":"90377","b":"Kedrab","g":"Rabies Immune Globulin/PF","k":0,"s":[null,41098,713055,2018801,2704771],"p":1023,"u":2644},{"c":"J1203","b":"Pombiliti","g":"Cipaglucosidase Alfa-Atga","k":0,"s":[null,null,null,null,2693409],"p":13,"u":207185},{"c":"J0202","b":"Lemtrada","g":"Alemtuzumab","k":0,"s":[12586313,5626186,4021632,3660335,2693035],"p":25,"u":107721},{"c":"90658","b":"Afluria Trivalent (90658)","g":"Flu Vacc TS (6 Mos Up)","k":0,"s":[904,3302,3092,2790,2681061],"p":110344,"u":24},{"c":"J0850","b":"Cytogam","g":"Cytomegalovirus Immune Globuln","k":0,"s":[2244517,2492364,2916413,1976522,2647072],"p":97,"u":27289},{"c":"J7508","b":"Astagraf XL","g":"Tacrolimus","k":0,"s":[5383228,4208205,3508023,3009261,2612579],"p":472,"u":5535},{"c":"J2315","b":"Vivitrol","g":"Naltrexone Microspheres","k":0,"s":[1711448,2075658,2478785,2324438,2611004],"p":601,"u":4344},{"c":"J1322","b":"Vimizim","g":"Elosulfase Alfa","k":0,"s":[2415712,2197743,2027234,2169684,2569194],"p":null,"u":null},{"c":"J9200","b":"Floxuridine","g":"Floxuridine","k":0,"s":[2846,3404,2509,42681,2557716],"p":183,"u":13977},{"c":"J2469","b":"Aloxi","g":"Palonosetron HCL","k":0,"s":[14705981,7130973,3060241,2955468,2492915],"p":47725,"u":52},{"c":"J9203","b":"Mylotarg","g":"Gemtuzumab Ozogamicin","k":0,"s":[3602963,2808760,3169326,2267759,2436886],"p":91,"u":26779},{"c":"J7502","b":"Cyclosporine (J7502)","g":"Cyclosporine","k":0,"s":[3374528,2645953,2660799,2349976,2435628],"p":2439,"u":999},{"c":"J9045","b":"Carboplatin","g":"Carboplatin","k":0,"s":[2406408,2117022,2117128,1668619,2386741],"p":22975,"u":104},{"c":"J7193","b":"Alphanine SD","g":"Factor IX","k":0,"s":[6271413,4177658,5949986,3900663,2349252],"p":16,"u":146828},{"c":"J1611","b":"Glucagon Emergency Kit","g":"Glucagon HCL","k":0,"s":[null,null,null,1308309,2348063],"p":17015,"u":138},{"c":"J7608","b":"Acetylcysteine","g":"Acetylcysteine","k":0,"s":[2082360,1979223,1780683,1873741,2343147],"p":3116,"u":752},{"c":"J9207","b":"IXempra","g":"IXabepilone","k":0,"s":[3843358,4251052,4122104,2561870,2336452],"p":94,"u":24856},{"c":"J0561","b":"Bicillin L-A","g":"Penicillin G Benzathine","k":0,"s":[2007911,2105223,2434151,2498017,2292754],"p":3543,"u":647},{"c":"J2779","b":"Susvimo","g":"Ranibizumab","k":0,"s":[null,null,825096,1669238,2245604],"p":195,"u":11516},{"c":"J1453","b":"Emend","g":"Fosaprepitant Dimeglumine","k":0,"s":[51275458,13921518,2823785,2419136,2206841],"p":21354,"u":103},{"c":"J7171","b":"Adzynma","g":"Adamts13, Recombinant-Krhn","k":0,"s":[null,null,null,null,2135045],"p":19,"u":112371},{"c":"J9357","b":"Valrubicin","g":"Valrubicin","k":0,"s":[6511642,4799901,5164351,1924706,2086509],"p":79,"u":26412},{"c":"J1954","b":"Leuprolide Depot","g":"Leuprolide Acetate","k":0,"s":[null,null,null,1043153,2071493],"p":890,"u":2328},{"c":"J0217","b":"Lamzede","g":"Velmanase Alfa-Tycv","k":0,"s":[null,null,null,null,2049467],"p":null,"u":null},{"c":"J3263","b":"Loqtorzi","g":"Toripalimab-Tpzi","k":0,"s":[null,null,null,null,2031091],"p":56,"u":36269},{"c":"J1813","b":"Lyumjev","g":"Insulin Lispro-Aabc","k":0,"s":[null,null,null,650022,2005639],"p":480,"u":4178},{"c":"J2407","b":"Orbactiv","g":"Oritavancin Diphosphate","k":0,"s":[5087076,4386715,3553178,1767869,1994666],"p":336,"u":5937},{"c":"J2794","b":"Risperdal Consta","g":"Risperidone Microspheres","k":0,"s":[3899552,3340583,2852736,2569863,1968421],"p":263,"u":7484},{"c":"J9266","b":"Oncaspar","g":"Pegaspargase","k":0,"s":[1382237,1831046,1590704,1489273,1942321],"p":33,"u":58858},{"c":"J0894","b":"Dacogen","g":"Decitabine","k":0,"s":[17633294,15288868,8003234,2364632,1939192],"p":1330,"u":1458},{"c":"J3420","b":"Cyanocobalamin Injection","g":"Cyanocobalamin (Vitamin B-12)","k":0,"s":[3446024,3548760,2913856,2502841,1920272],"p":365260,"u":5},{"c":"J9201","b":"Gemcitabine HCL (J9201)","g":"Gemcitabine HCL","k":0,"s":[3366219,3212048,2908344,2446482,1918711],"p":12417,"u":155},{"c":"J0878","b":"Cubicin","g":"Daptomycin","k":0,"s":[22794552,4715716,2492714,2291986,1918200],"p":3510,"u":546},{"c":"J7182","b":"Novoeight","g":"Antihemoph.FVIII,b-Dom Truncat","k":0,"s":[10974002,9594245,8875149,2343477,1878400],"p":14,"u":134171},{"c":"J1100","b":"Dexamethasone Sodium Phosphate","g":"Dexamethasone Sodium Phosp/PF","k":0,"s":[2050080,2447573,2032746,2061324,1872569],"p":1001353,"u":2},{"c":"J0289","b":"AmbIsome","g":"Amphotericin B Liposome","k":0,"s":[2559495,2315052,2333221,1748170,1807246],"p":205,"u":8816},{"c":"J7213","b":"IXinity","g":"Factor IX Human Recomb,thr 148","k":0,"s":[null,null,null,869759,1800503],"p":null,"u":null},{"c":"J0480","b":"Simulect","g":"Basiliximab","k":0,"s":[1271345,1791468,2208028,2033681,1778496],"p":207,"u":8592},{"c":"J8700","b":"Temodar (J8700)","g":"Temozolomide","k":0,"s":[6020113,3749180,2396763,1592682,1774809],"p":5248,"u":338},{"c":"J0597","b":"Berinert","g":"C1 Esterase Inhibitor","k":0,"s":[1460968,1404323,1081418,1342420,1757784],"p":64,"u":27465},{"c":"J1811","b":"Fiasp","g":"Insulin Aspart (Niacinamide)","k":0,"s":[null,null,null,711365,1754312],"p":1562,"u":1123},{"c":"Q4121","b":"Theraskin","g":"","k":1,"s":[5465992,5781730,5143847,2816372,1650216],"p":301,"u":5482},{"c":"J9206","b":"Camptosar","g":"Irinotecan HCL","k":0,"s":[1970761,1725327,1632554,1542097,1645199],"p":6928,"u":237},{"c":"J2274","b":"Duramorph","g":"Morphine Sulfate/PF","k":0,"s":[2741485,2310626,2701029,2159858,1628553],"p":1157,"u":1408},{"c":"J3396","b":"Visudyne","g":"Verteporfin","k":0,"s":[2648687,2537428,1812800,1671833,1580514],"p":851,"u":1857},{"c":"J1746","b":"Trogarzo","g":"Ibalizumab-Uiyk","k":0,"s":[1608887,1556156,1681553,1631358,1563019],"p":19,"u":82264},{"c":"J8705","b":"Hycamtin (J8705)","g":"Topotecan HCL","k":0,"s":[2707533,1855531,2418145,1113480,1560166],"p":63,"u":24765},{"c":"J9071","b":"Cyclophosphamide (J9071)","g":"Cyclophosphamide","k":0,"s":[null,null,245962,1152557,1528336],"p":1901,"u":804},{"c":"J1944","b":"Aristada","g":"Aripiprazole Lauroxil","k":0,"s":[845101,1076316,1357076,1424750,1515511],"p":211,"u":7183},{"c":"Q0249","b":"Actemra (Q0249)","g":"Tocilizumab","k":0,"s":[null,20551925,14206209,1981075,1510043],"p":314,"u":4809},{"c":"P9041","b":"Albumin (Human)","g":"Albumin Human","k":0,"s":[1874603,1519575,1500859,1575298,1484068],"p":578,"u":2568},{"c":"Q4132","b":"Grafix core and grafixpl core","g":"","k":1,"s":[105785,236375,14611169,19785909,1452787],"p":173,"u":8398},{"c":"Q4187","b":"Epicord","g":"","k":1,"s":[2330795,3526528,2220664,2932723,1437688],"p":290,"u":4958},{"c":"J9267","b":"Paclitaxel","g":"Paclitaxel","k":0,"s":[2617492,2610744,1955616,1934625,1436827],"p":15291,"u":94},{"c":"J9263","b":"Oxaliplatin","g":"Oxaliplatin","k":0,"s":[3323009,2567585,1355842,1474309,1436225],"p":12069,"u":119},{"c":"J1335","b":"Ertapenem","g":"Ertapenem Sodium","k":0,"s":[5021517,4285461,2672229,1863600,1431850],"p":6668,"u":215},{"c":"J3415","b":"Pyridoxine HCL","g":"Pyridoxine HCL (Vitamin B6)","k":0,"s":[3454057,6881525,2786106,1693171,1425380],"p":5324,"u":268},{"c":"Q9966","b":"Iodixanol (Q9966)","g":"Iodixanol","k":0,"s":[1668120,1209951,998460,1814249,1417935],"p":139940,"u":10},{"c":"J9185","b":"Fludarabine Phosphate","g":"Fludarabine Phosphate","k":0,"s":[28362,50329,50289,2189071,1417512],"p":2046,"u":693},{"c":"Q4137","b":"Amnioexcel, amnioexcel plus or biodexcel","g":"","k":1,"s":[1520176,1151818,2187146,1632618,1416921],"p":162,"u":8746},{"c":"J7511","b":"Thymoglobulin","g":"Anti-Thymocyte Globulin,rabbit","k":0,"s":[2151089,1907850,2399804,1938793,1403726],"p":218,"u":6439},{"c":"J2820","b":"Leukine","g":"Sargramostim","k":0,"s":[2778909,2351486,1974305,1867290,1402912],"p":198,"u":7085},{"c":"90714","b":"Tdvax","g":"Tetanus, Diphtheria Tox,adult","k":0,"s":[1706147,1592124,1654307,1501911,1396261],"p":49876,"u":28},{"c":"J0630","b":"Calcitonin-Salmon","g":"Calcitonin,salmon,synthetic","k":0,"s":[1998752,2258905,2106689,1980210,1389238],"p":58,"u":23952},{"c":"J0218","b":"Xenpozyme","g":"Olipudase Alfa-Rpcp","k":0,"s":[null,null,null,null,1345196],"p":null,"u":null},{"c":"J9017","b":"Arsenic Trioxide","g":"Arsenic Trioxide","k":0,"s":[2901662,1701301,1314010,1768375,1332464],"p":177,"u":7528},{"c":"J7644","b":"Ipratropium Bromide","g":"Ipratropium Bromide","k":0,"s":[1874032,1395122,1109104,1276041,1306423],"p":33887,"u":39},{"c":"J0598","b":"Cinryze","g":"C1 Esterase Inhibitor","k":0,"s":[1171759,1154542,1293920,1353393,1302398],"p":null,"u":null},{"c":"A9581","b":"Eovist","g":"Gadoxetate Disodium","k":0,"s":[998812,1117691,1152165,1199615,1301496],"p":7513,"u":173},{"c":"J1071","b":"Depo-Testosterone","g":"Testosterone Cypionate","k":0,"s":[2190227,2089199,1766687,1666389,1269518],"p":31841,"u":40},{"c":"J7212","b":"Sevenfact","g":"Coagulation VIIA,recomb-Jncw","k":0,"s":[null,1161789,587058,956354,1222586],"p":null,"u":null},{"c":"J9196","b":"Gemcitabine HCL (J9196)","g":"Gemcitabine HCL","k":0,"s":[null,null,null,214456,1204390],"p":3854,"u":313},{"c":"J8560","b":"Etoposide","g":"Etoposide","k":0,"s":[1900354,1882326,1462133,1659630,1189451],"p":342,"u":3478},{"c":"J2919","b":"MethylprednIsolone Sodium Succ","g":"MethylprednIsolone Sod Succ","k":0,"s":[null,null,null,null,1179260],"p":92927,"u":13},{"c":"Q9992","b":"Sublocade (Q9992)","g":"Buprenorphine","k":0,"s":[615468,692704,858600,1046401,1177514],"p":238,"u":4948},{"c":"A9573","b":"Elucirem","g":"Gadopiclenol","k":0,"s":[null,null,null,123883,1173443],"p":22982,"u":51},{"c":"J2267","b":"Omvoh","g":"Mirikizumab-Mrkz","k":0,"s":[null,null,null,null,1145487],"p":54,"u":21213},{"c":"Q9991","b":"Sublocade (Q9991)","g":"Buprenorphine","k":0,"s":[391428,667612,943184,1035350,1107556],"p":158,"u":7010},{"c":"J0349","b":"Rezzayo","g":"Rezafungin Acetate","k":0,"s":[null,null,null,128316,1100129],"p":107,"u":10282},{"c":"J0696","b":"Ceftriaxone","g":"Ceftriaxone In Is-Osm Dextrose","k":0,"s":[1487512,1304780,1212130,1249318,1074672],"p":370329,"u":3},{"c":"J3095","b":"Vibativ","g":"Telavancin HCL","k":0,"s":[1871453,1353073,1223977,1683613,1066665],"p":138,"u":7729},{"c":"A9579","b":"Magnevist","g":"Gadopentetate Dimeglumine","k":0,"s":[1440140,1464070,1313795,1193540,1057553],"p":41908,"u":25},{"c":"J0872","b":"Daptomycin (J0872)","g":"Daptomycin","k":0,"s":[null,null,null,null,1049838],"p":475,"u":2210},{"c":"J9345","b":"Zynyz","g":"Retifanlimab-Dlwr","k":0,"s":[null,null,null,229465,1041751],"p":24,"u":43406},{"c":"Q4101","b":"Apligraf","g":"Cult Skin Subst,human-Bovine","k":1,"s":[1754015,1472152,1692734,1355742,1020490],"p":245,"u":4165},{"c":"J0642","b":"Khapzory","g":"Levoleucovorin","k":0,"s":[2125122,1827629,1136989,1105731,1018757],"p":110,"u":9261},{"c":"J9330","b":"Temsirolimus","g":"Temsirolimus","k":0,"s":[4046048,2719371,1868055,1562399,995414],"p":96,"u":10369},{"c":"J1201","b":"Quzyttir","g":"Cetirizine HCL","k":0,"s":[42271,135504,182775,547955,966713],"p":852,"u":1135},{"c":"P9046","b":"Albuked-25 (P9046)","g":"Albumin Human","k":0,"s":[606917,464047,482660,735880,957468],"p":1091,"u":878},{"c":"J1885","b":"Ketorolac Tromethamine","g":"Ketorolac Tromethamine","k":0,"s":[1020857,842942,961583,896556,950394],"p":338771,"u":3},{"c":"J2277","b":"Aphexda","g":"Motixafortide Acetate","k":0,"s":[null,null,null,null,923386],"p":60,"u":15390},{"c":"Q4160","b":"Nushield","g":"","k":1,"s":[3712794,3954298,2403125,1518498,905260],"p":241,"u":3756},{"c":"J9021","b":"Rylaze","g":"Asparaginase Erwinia-Rywn","k":0,"s":[null,null,468527,474942,876744],"p":null,"u":null},{"c":"J0740","b":"Cidofovir","g":"Cidofovir","k":0,"s":[945545,936729,1028276,800846,792364],"p":304,"u":2606},{"c":"J1931","b":"Aldurazyme","g":"Laronidase","k":0,"s":[1253058,1525481,903985,1026704,784277],"p":null,"u":null},{"c":"J7177","b":"Fibryga","g":"Fibrinogen","k":0,"s":[null,284351,87056,622004,771576],"p":null,"u":null},{"c":"J1250","b":"Dobutamine HCL","g":"Dobutamine HCL","k":0,"s":[961472,1239331,629067,579363,768655],"p":3870,"u":199},{"c":"J1961","b":"Sunlenca","g":"Lenacapavir Sodium","k":0,"s":[null,null,null,null,753200],"p":36,"u":20922},{"c":"J7030","b":"Sodium Chloride (J7030)","g":"0.9 % Sodium Chloride","k":0,"s":[720638,762102,679208,728594,742384],"p":81898,"u":9},{"c":"J9060","b":"Cisplatin","g":"Cisplatin","k":0,"s":[514430,461567,480444,519417,719809],"p":6086,"u":118},{"c":"Q9956","b":"Definity RT","g":"Perflutren Lipid Microspheres","k":0,"s":[426133,485074,512081,668279,709638],"p":6326,"u":112},{"c":"A9577","b":"Multihance","g":"Gadobenate Dimeglumine","k":0,"s":[1189230,1194925,1053635,887559,683558],"p":25306,"u":27},{"c":"91321","b":"Moderna Covid (6m-11y)eua","g":"Covid Vac (6m-11y)andu/PF","k":0,"s":[null,null,null,439033,667106],"p":4577,"u":146},{"c":"Q4222","b":"Progenamatrix","g":"","k":1,"s":[null,184325,735268,1369531,658452],"p":93,"u":7080},{"c":"J9246","b":"Evomela","g":"Melphalan HCL/Betadex Sbes","k":0,"s":[367602,415076,612418,660795,645527],"p":137,"u":4712},{"c":"Q4074","b":"Ventavis","g":"Iloprost Tromethamine","k":0,"s":[9203733,8709124,5644563,3536416,641135],"p":null,"u":null},{"c":"J1190","b":"Dexrazoxane","g":"Dexrazoxane HCL","k":0,"s":[960974,929417,1033197,802710,624641],"p":471,"u":1326},{"c":"90740","b":"Engerix-B Adult (90740)","g":"Hepatitis B Virus Vaccine/PF","k":0,"s":[14210395,6393448,794906,706513,623152],"p":2075,"u":300},{"c":"J9294","b":"Pemetrexed (J9294)","g":"Pemetrexed","k":0,"s":[null,null,null,635269,617287],"p":565,"u":1093},{"c":"J9181","b":"Etopophos","g":"Etoposide Phosphate","k":0,"s":[502147,520505,516169,461076,586303],"p":3537,"u":166},{"c":"J9000","b":"Adriamycin","g":"Doxorubicin HCL","k":0,"s":[668728,527192,561742,447863,546884],"p":5216,"u":105},{"c":"Q3027","b":"Avonex","g":"Interferon Beta-1a","k":0,"s":[1234576,855047,617586,543024,526608],"p":null,"u":null},{"c":"J0840","b":"Crofab","g":"Antivenin,crotalidae Fab(Ovin)","k":0,"s":[1340899,1129178,768113,591924,520323],"p":48,"u":10840},{"c":"J0802","b":"Cortrophin","g":"Corticotropin","k":0,"s":[null,null,null,null,482552],"p":29,"u":16640},{"c":"J1720","b":"Solu-Cortef","g":"HydrocortIsone Sod Succinate","k":0,"s":[590909,642328,680268,441127,480303],"p":7252,"u":66},{"c":"J7614","b":"Levalbuterol HCL","g":"Levalbuterol HCL","k":0,"s":[722103,603076,531336,396239,471073],"p":22091,"u":21},{"c":"J0841","b":"Anavip","g":"Antivenin,crotalidae (Equine)","k":0,"s":[181749,146630,197484,326492,463306],"p":45,"u":10296},{"c":"J8530","b":"Cyclophosphamide (J8530)","g":"Cyclophosphamide","k":0,"s":[1857410,954256,558040,524167,450189],"p":2244,"u":201},{"c":"Q5105","b":"Retacrit (Q5105)","g":"Epoetin Alfa-Epbx","k":0,"s":[1396045,1127418,7560,10773,440560],"p":1279,"u":344},{"c":"J9328","b":"Temodar (J9328)","g":"Temozolomide","k":0,"s":[1015271,878178,467104,310592,432699],"p":11,"u":39336},{"c":"J9268","b":"Nipent","g":"Pentostatin","k":0,"s":[626975,618018,393991,781403,424420],"p":53,"u":8008},{"c":"J2805","b":"Kinevac","g":"Sincalide","k":0,"s":[584163,484209,372661,485145,423518],"p":3409,"u":124},{"c":"A9576","b":"Prohance Multipack","g":"Gadoteridol","k":0,"s":[328533,373358,405189,435799,407440],"p":17496,"u":23},{"c":"J9381","b":"Tzield","g":"Teplizumab-Mzwv","k":0,"s":[null,null,null,null,403715],"p":null,"u":null},{"c":"J1458","b":"Naglazyme","g":"Galsulfase","k":0,"s":[746056,445531,null,null,393377],"p":null,"u":null},{"c":"J9065","b":"Cladribine","g":"Cladribine","k":0,"s":[406633,441254,470884,510281,383433],"p":368,"u":1042},{"c":"J1200","b":"Diphenhydramine HCL","g":"Diphenhydramine HCL","k":0,"s":[421592,469167,562469,511395,382484],"p":94224,"u":4},{"c":"J1162","b":"Digifab","g":"Digoxin Immune Fab","k":0,"s":[427643,597889,455689,379033,372617],"p":28,"u":13308},{"c":"J7512","b":"PrednIsone","g":"PrednIsone","k":0,"s":[938810,951897,963284,639045,362956],"p":44644,"u":8},{"c":"J1626","b":"Granisetron HCL","g":"Granisetron HCL","k":0,"s":[351970,342344,416783,447895,356602],"p":16477,"u":22},{"c":"J2597","b":"Ddavp","g":"Desmopressin Acetate","k":0,"s":[535096,573116,461489,388512,355880],"p":2151,"u":165},{"c":"J2272","b":"Morphine Sulfate (J2272)","g":"Morphine Sulfate","k":0,"s":[null,null,null,1417,355031],"p":34313,"u":10},{"c":"J0725","b":"Chorionic Gonadotropin","g":"Chorionic Gonadotropin, Human","k":0,"s":[398283,504301,416524,327448,336980],"p":241,"u":1398},{"c":"J0280","b":"Aminophylline","g":"Aminophylline","k":0,"s":[494654,523895,438595,380817,336621],"p":37712,"u":9},{"c":"J7050","b":"Sodium Chloride (J7050)","g":"0.9 % Sodium Chloride","k":0,"s":[357454,371161,334847,346544,330082],"p":91268,"u":4},{"c":"J0895","b":"Deferoxamine Mesylate","g":"Deferoxamine Mesylate","k":0,"s":[739621,598556,537834,399680,328923],"p":174,"u":1890},{"c":"J0665","b":"Bupivacaine HCL","g":"Bupivacaine HCL","k":0,"s":[null,null,null,8279,325103],"p":212073,"u":2},{"c":"J9314","b":"Pemetrexed (J9314)","g":"Pemetrexed","k":0,"s":[null,null,null,135731,318561],"p":70,"u":4551},{"c":"Q9950","b":"Lumason","g":"Sulfur Hexafluoride Microsphr","k":0,"s":[511720,243089,323440,323788,313880],"p":3798,"u":83},{"c":"J0714","b":"Avycaz","g":"Ceftazidime/Avibactam","k":0,"s":[745400,1393971,498950,255004,303195],"p":87,"u":3485},{"c":"J2792","b":"Winrho SDF","g":"Rho(D) Immune Globulin/Maltose","k":0,"s":[667337,483236,399562,382936,295915],"p":16,"u":18495},{"c":"J0613","b":"Calcium Gluconate-NaCl","g":"Calcium Gluc In NaCl, Iso-Osm","k":0,"s":[null,null,null,667,293334],"p":9830,"u":30},{"c":"J0695","b":"Zerbaxa","g":"Ceftolozane/Tazobactam","k":0,"s":[693355,8380,401270,213774,279922],"p":126,"u":2222},{"c":"J1456","b":"Fosaprepitant Dimeglumine","g":"Fosaprepitant Dimeglumine","k":0,"s":[null,null,null,97295,275385],"p":533,"u":517},{"c":"Q4199","b":"Cygnus matrix","g":"","k":1,"s":[null,null,2740047,1931102,274301],"p":28,"u":9796},{"c":"J7178","b":"Riastap","g":"Fibrinogen","k":0,"s":[825088,698773,561242,464332,269275],"p":null,"u":null},{"c":"J0153","b":"Adenocard","g":"Adenosine","k":0,"s":[1003708,959172,702368,549908,262447],"p":10666,"u":25},{"c":"J7040","b":"Sodium Chloride (J7040)","g":"0.9 % Sodium Chloride","k":0,"s":[273224,281686,255581,261327,260925],"p":55489,"u":5},{"c":"J3475","b":"Magnesium Sulfate","g":"Magnesium Sulfate","k":0,"s":[301130,370548,331697,350744,256083],"p":19942,"u":13},{"c":"J2248","b":"Micafungin (J2248)","g":"Micafungin Sodium","k":0,"s":[297978,1865929,206485,329892,255466],"p":259,"u":986},{"c":"J9400","b":"Zaltrap","g":"Ziv-Aflibercept","k":0,"s":[1827500,1517400,1360531,683080,254571],"p":25,"u":10183},{"c":"J2916","b":"Ferrlecit","g":"Sodium Ferric Gluconat/Sucrose","k":0,"s":[295322,259492,229902,251052,250133],"p":2233,"u":112},{"c":"J9245","b":"Alkeran","g":"Melphalan HCL","k":0,"s":[668114,368417,275952,276075,241858],"p":235,"u":1029},{"c":"Q4154","b":"Biovance","g":"","k":1,"s":[335209,166265,308357,368367,232529],"p":74,"u":3142},{"c":"J2010","b":"Lincocin","g":"Lincomycin HCL","k":0,"s":[352794,299783,268881,258596,231776],"p":11186,"u":21},{"c":"J0712","b":"Teflaro","g":"Ceftaroline Fosamil Acetate","k":0,"s":[526180,474880,369311,332769,230930],"p":115,"u":2008},{"c":"A9589","b":"Cysview","g":"Hexaminolevulinate HCL","k":0,"s":[235935,390550,814141,551506,229320],"p":129,"u":1778},{"c":"J1570","b":"Cytovene","g":"Ganciclovir Sodium","k":0,"s":[199278,571774,388116,282951,211121],"p":186,"u":1135},{"c":"J1580","b":"Gentamicin Sulfate","g":"Gentamicin Sulfate","k":0,"s":[242330,225467,161821,227544,207627],"p":37712,"u":6},{"c":"J2359","b":"Olanzapine","g":"Olanzapine","k":0,"s":[null,null,null,null,207548],"p":8403,"u":25},{"c":"J0612","b":"Calcium Gluconate","g":"Calcium Gluconate","k":0,"s":[null,null,null,18423,201493],"p":11987,"u":17},{"c":"J7197","b":"Thrombate III","g":"Antithrombin III (Plasma Der)","k":0,"s":[90313,121491,133979,107912,194398],"p":null,"u":null},{"c":"J9351","b":"Hycamtin (J9351)","g":"Topotecan HCL","k":0,"s":[498726,388300,268168,216856,192746],"p":358,"u":538},{"c":"J9049","b":"Bortezomib (J9049)","g":"Bortezomib","k":0,"s":[null,null,null,610639,192197],"p":456,"u":421},{"c":"J0692","b":"Cefepime (J0692)","g":"Cefepime In Iso-Osm Dextrose","k":0,"s":[344880,362713,352030,205665,190689],"p":2293,"u":83},{"c":"Q0139","b":"Feraheme (Q0139)","g":"Ferumoxytol","k":0,"s":[519892,723714,528774,335230,186952],"p":501,"u":373},{"c":"J2405","b":"Ondansetron HCL (J2405)","g":"Ondansetron HCL","k":0,"s":[244810,229989,198622,212836,184246],"p":54073,"u":3},{"c":"J0461","b":"Atropine Sulfate","g":"Atropine Sulfate","k":0,"s":[168296,197768,182791,189665,184194],"p":9157,"u":20},{"c":"J3010","b":"Fentanyl Citrate","g":"Fentanyl Citrate/PF","k":0,"s":[400962,290935,274248,261592,180781],"p":37082,"u":5},{"c":"J2760","b":"Phentolamine Mesylate","g":"Phentolamine Mesylate","k":0,"s":[168788,194748,187972,228734,180443],"p":658,"u":274},{"c":"J9340","b":"Thiotepa","g":"Thiotepa","k":0,"s":[86204,221412,88754,169936,179521],"p":52,"u":3452},{"c":"J0877","b":"Daptomycin (J0877)","g":"Daptomycin","k":0,"s":[null,null,null,107,178839],"p":412,"u":434},{"c":"J3411","b":"Thiamine HCL","g":"Thiamine HCL","k":0,"s":[1031344,1752223,680122,314092,177674],"p":3903,"u":46},{"c":"A9578","b":"Multihance Multipack","g":"Gadobenate Dimeglumine","k":0,"s":[95669,107242,98682,135341,169200],"p":6056,"u":28},{"c":"J1644","b":"Heparin Sodium (J1644)","g":"Heparin Sodium,porcine","k":0,"s":[195443,231727,182123,174013,168215],"p":6562,"u":26},{"c":"J0291","b":"Zemdri","g":"Plazomicin Sulfate","k":0,"s":[264734,236781,125169,128523,165053],"p":29,"u":5691},{"c":"J3370","b":"Vancomycin","g":"Vancomycin HCL In 5 % Dextrose","k":0,"s":[1208310,413086,269586,189445,159482],"p":5120,"u":31},{"c":"J0882","b":"Aranesp (J0882)","g":"Darbepoetin Alfa In Polysorbat","k":0,"s":[280541,251648,238271,131789,156231],"p":189,"u":827},{"c":"J7402","b":"Sinuva","g":"Mometasone Furoate","k":0,"s":[null,796228,622255,320066,150533],"p":56,"u":2688},{"c":"Q4151","b":"Amnioband or guardian","g":"","k":1,"s":[2367367,1296955,1258963,436945,147479],"p":37,"u":3986},{"c":"J9050","b":"Bicnu","g":"Carmustine","k":0,"s":[799176,917156,449580,175669,147438],"p":72,"u":2048},{"c":"J7631","b":"Cromolyn Sodium","g":"Cromolyn Sodium","k":0,"s":[1114591,695012,474275,341031,147004],"p":316,"u":465},{"c":"J0122","b":"Xerava","g":"Eravacycline Di-Hydrochloride","k":0,"s":[117915,83663,176423,108177,146105],"p":59,"u":2476},{"c":"Q4102","b":"Wound Matrix","g":"Porcine Submucosa, Fenestrated","k":1,"s":[140104,117442,119486,147161,142662],"p":539,"u":265},{"c":"91318","b":"PFizer Covid (6m-4y)eua","g":"Covid Vac (6mo-4y)raxt/PF","k":0,"s":[null,null,null,93031,140909],"p":1683,"u":84},{"c":"J2545","b":"Nebupent","g":"Pentamidine Isethionate","k":0,"s":[144508,150087,172132,158306,137942],"p":486,"u":284},{"c":"J9120","b":"COsmegen","g":"Dactinomycin","k":0,"s":[430032,331574,138230,148292,137313],"p":22,"u":6241},{"c":"J9370","b":"Vincasar PFS","g":"Vincristine Sulfate","k":0,"s":[153309,140983,126745,127823,136364],"p":2667,"u":51},{"c":"J3372","b":"Vancomycin HCL (J3372)","g":"Vancomycin/Water For Inj (Peg)","k":0,"s":[null,null,null,1716,132063],"p":4366,"u":30},{"c":"J1670","b":"Hypertet","g":"Tetanus Immune Globulin/PF","k":0,"s":[193561,151364,194244,154779,123692],"p":455,"u":272},{"c":"J1740","b":"Boniva","g":"Ibandronate Sodium","k":0,"s":[629906,452922,228827,267902,122380],"p":616,"u":199},{"c":"J0578","b":"Brixadi (J0578)","g":"Buprenorphine","k":0,"s":[null,null,null,null,120202],"p":42,"u":2862},{"c":"J0641","b":"Fusilev","g":"Levoleucovorin Calcium","k":0,"s":[1435726,423812,553197,1062511,118806],"p":287,"u":414},{"c":"Q4252","b":"Vendaje","g":"","k":1,"s":[null,737000,30971198,58513,117414],"p":13,"u":9032},{"c":"J0457","b":"Azactam","g":"Aztreonam","k":0,"s":[null,null,null,13640,116665],"p":981,"u":119},{"c":"J3371","b":"Vancomycin HCL (J3371)","g":"Vancomycin HCL","k":0,"s":[null,null,null,474,116315],"p":5227,"u":22},{"c":"J1000","b":"Depo-Estradiol","g":"Estradiol Cypionate","k":0,"s":[234642,211724,135888,104164,114146],"p":807,"u":141},{"c":"J0136","b":"Acetaminophen (J0136)","g":"Acetaminophen","k":0,"s":[null,null,null,null,113256],"p":20446,"u":6},{"c":"J2704","b":"Diprivan","g":"Propofol","k":0,"s":[106991,144819,137330,133488,113209],"p":30945,"u":4},{"c":"J2185","b":"Meropenem","g":"Meropenem","k":0,"s":[234839,239571,222806,161358,107559],"p":997,"u":108},{"c":"J0134","b":"Acetaminophen (J0134)","g":"Acetaminophen","k":0,"s":[null,null,null,539,105411],"p":21935,"u":5},{"c":"J0735","b":"Clonidine HCL","g":"Clonidine HCL/PF","k":0,"s":[196728,237097,214510,145885,105209],"p":984,"u":107},{"c":"J9260","b":"Methotrexate (J9260)","g":"Methotrexate Sodium","k":0,"s":[65241,54969,51646,48086,103559],"p":4458,"u":23},{"c":"90759","b":"Prehevbrio","g":"Hepatitis B Virus Vac S,m,l/PF","k":0,"s":[null,null,3520,21624,103441],"p":1000,"u":103},{"c":"Q4201","b":"Matrion","g":"","k":1,"s":[null,262834,925371,135267,100819],"p":34,"u":2965},{"c":"J1245","b":"Dipyridamole","g":"Dipyridamole","k":0,"s":[522481,644743,357179,325647,100410],"p":5413,"u":19},{"c":"J2799","b":"Uzedy","g":"Risperidone","k":0,"s":[null,null,null,null,100391],"p":41,"u":2449},{"c":"J1171","b":"Dilaudid","g":"Hydromorphone HCL/PF","k":0,"s":[null,null,null,null,98543],"p":932,"u":106},{"c":"J9390","b":"Navelbine","g":"Vinorelbine Tartrate","k":0,"s":[221016,257234,191493,128442,96368],"p":368,"u":262},{"c":"J9360","b":"Vinblastine Sulfate","g":"Vinblastine Sulfate","k":0,"s":[92819,98662,100492,92709,93958],"p":407,"u":231},{"c":"Q4166","b":"Cytal","g":"","k":1,"s":[9327,8998,4881,37399,92998],"p":71,"u":1310},{"c":"J0690","b":"Cefazolin Sodium (J0690)","g":"Cefazolin Sodium","k":0,"s":[155341,158292,129126,94745,92041],"p":15372,"u":6},{"c":"J2690","b":"Procainamide HCL","g":"Procainamide HCL","k":0,"s":[9537,8453,5862,null,90280],"p":206,"u":438},{"c":"J0743","b":"Imipenem-Cilastatin Sodium","g":"Imipenem/Cilastatin Sodium","k":0,"s":[83083,98994,74146,69803,90193],"p":82,"u":1100},{"c":"Q4232","b":"Corplex","g":"","k":1,"s":[134841,3514149,7987639,3512497,89867],"p":27,"u":3328},{"c":"J9261","b":"Arranon","g":"Nelarabine","k":0,"s":[541497,563199,403824,374025,89435],"p":null,"u":null},{"c":"J0402","b":"Abilify Asimtufii","g":"Aripiprazole","k":0,"s":[null,null,null,null,89191],"p":22,"u":4054},{"c":"J2598","b":"Vasopressin (J2598)","g":"Vasopressin","k":0,"s":[null,null,null,null,88718],"p":2457,"u":36},{"c":"91319","b":"PFizer Covid (5-11y)eua","g":"Covid Vac (5-11y)raxt/PF","k":0,"s":[null,null,null,92329,83265],"p":989,"u":84},{"c":"J0172","b":"Aduhelm","g":"Aducanumab-Avwa","k":0,"s":[null,null,603241,71670,76130],"p":19,"u":4007},{"c":"J7674","b":"Provocholine","g":"Methacholine Chloride","k":0,"s":[68767,82585,54574,53164,75743],"p":1905,"u":40},{"c":"J0834","b":"Cortrosyn","g":"Cosyntropin","k":0,"s":[127878,105648,93733,83873,75645],"p":2826,"u":27},{"c":"J1460","b":"Gamastan","g":"Immune Globul G (Igg)/Glycine","k":0,"s":[153767,127946,108473,108735,74043],"p":70,"u":1058},{"c":"J1805","b":"Brevibloc","g":"Esmolol HCL","k":0,"s":[null,null,null,37,72801],"p":6530,"u":11},{"c":"J0736","b":"Cleocin Phosphate","g":"Clindamycin Phosphate","k":0,"s":[null,null,null,981,68958],"p":11748,"u":6},{"c":"J2798","b":"Perseris","g":"Risperidone","k":0,"s":[5132,28039,56727,33655,68224],"p":47,"u":1452},{"c":"J9130","b":"Dacarbazine","g":"Dacarbazine","k":0,"s":[90971,93992,80989,73750,68193],"p":377,"u":181},{"c":"J3260","b":"Tobramycin Sulfate","g":"Tobramycin Sulfate","k":0,"s":[56438,66503,61825,55228,67742],"p":7168,"u":9},{"c":"J2550","b":"Phenergan","g":"Promethazine HCL","k":0,"s":[97818,89227,83429,78257,66186],"p":11901,"u":6},{"c":"J2358","b":"Zyprexa Relprevv","g":"Olanzapine Pamoate","k":0,"s":[51476,184574,231116,null,64067],"p":338,"u":190},{"c":"J7194","b":"Bebulin","g":"Factor IX Cplx(PCC)no6,3factor","k":0,"s":[188351,69014,215897,108514,64042],"p":null,"u":null},{"c":"J0888","b":"Mircera (J0888)","g":"Methoxy Peg-Epoetin Beta","k":0,"s":[14534,23245,21395,14121,61523],"p":105,"u":586},{"c":"J0713","b":"Ceftazidime","g":"Ceftazidime","k":0,"s":[106790,76896,67917,57630,60414],"p":2682,"u":23},{"c":"J1643","b":"Heparin Sodium (J1643)","g":"Heparin Sodium,porcine","k":0,"s":[null,null,null,2056,58243],"p":1018,"u":57},{"c":"J7060","b":"Dextrose In Water (J7060)","g":"Dextrose 5 % In Water","k":0,"s":[71055,60443,50013,51865,57680],"p":3812,"u":15},{"c":"J9297","b":"Pemetrexed Disodium","g":"Pemetrexed Disodium","k":0,"s":[null,null,null,81682,56717],"p":206,"u":275},{"c":"J0594","b":"Busulfan","g":"Busulfan","k":0,"s":[101338,65247,54334,66008,55906],"p":113,"u":495},{"c":"Q4104","b":"Integra bilayer matrix wound dressing (bmwd)","g":"","k":1,"s":[null,null,null,23006,54449],"p":22,"u":2475},{"c":"90371","b":"HyperHEP B","g":"Hepatitis B Immune Globulin","k":0,"s":[82203,63083,76697,71286,53812],"p":52,"u":1035},{"c":"J0703","b":"Cefepime-Dextrose","g":"Cefepime HCL In Dextrose 5 %","k":0,"s":[null,null,null,524,53384],"p":1665,"u":32},{"c":"90657","b":"Afluria Trivalent (90657)","g":"Flu Vacc TS (6 Mos Up)","k":0,"s":[1392,12045,2063,2284,53323],"p":781,"u":68},{"c":"J9293","b":"Mitoxantrone HCL","g":"Mitoxantrone HCL","k":0,"s":[108206,84464,99884,82536,52704],"p":75,"u":703},{"c":"J7611","b":"Albuterol Sulfate (J7611)","g":"Albuterol Sulfate","k":0,"s":[286604,228680,144574,31288,52467],"p":7077,"u":7},{"c":"J1920","b":"Labetalol HCL (J1920)","g":"Labetalol HCL","k":0,"s":[null,null,null,131,52215],"p":34892,"u":1},{"c":"J3090","b":"Sivextro","g":"Tedizolid Phosphate","k":0,"s":[80337,43542,72395,53138,51551],"p":28,"u":1841},{"c":"J9040","b":"Bleomycin Sulfate","g":"Bleomycin Sulfate","k":0,"s":[67015,78174,61978,63795,51228],"p":976,"u":52},{"c":"J2360","b":"Orphenadrine Citrate","g":"Orphenadrine Citrate","k":0,"s":[80021,67005,50831,47119,50769],"p":3556,"u":14},{"c":"J2280","b":"Avelox IV","g":"Moxifloxacin-Sod.Chloride(Iso)","k":0,"s":[7320,13157,15118,28763,48985],"p":3400,"u":14},{"c":"J7120","b":"Lactated Ringers","g":"Ringer's Solution,lactated","k":0,"s":[47386,52360,58424,54626,48972],"p":7799,"u":6},{"c":"J2795","b":"Naropin","g":"Ropivacaine HCL/PF","k":0,"s":[28823,40587,48870,53356,48141],"p":9909,"u":5},{"c":"J2543","b":"Piperacillin-Tazobactam","g":"Piperacillin Sodium/Tazobactam","k":0,"s":[112305,113943,73184,54910,47939],"p":998,"u":48},{"c":"J7612","b":"Albuterol Sulfate (J7612)","g":"Albuterol Sulfate","k":0,"s":[97849,72346,51383,39263,47369],"p":831,"u":57},{"c":"J2354","b":"Octreotide Acetate","g":"Octreotide Acetate","k":0,"s":[33389,28304,39135,52846,46749],"p":14,"u":3339},{"c":"J3480","b":"Dextrose 5%-Potassium Chloride","g":"Potassium Chloride In D5W","k":0,"s":[81089,74982,65164,52672,46566],"p":11407,"u":4},{"c":"J9208","b":"Ifex","g":"Ifosfamide","k":0,"s":[119274,124012,77067,58705,46148],"p":67,"u":689},{"c":"J0596","b":"Ruconest","g":"C1 Esterase Inhibitor, Recomb","k":0,"s":[933036,19607,66515,262372,45453],"p":18,"u":2525},{"c":"J1650","b":"Enoxaparin Sodium","g":"Enoxaparin Sodium","k":0,"s":[90759,67563,80041,89598,44670],"p":822,"u":54},{"c":"J0137","b":"Acetaminophen (J0137)","g":"Acetaminophen","k":0,"s":[null,null,null,null,44397],"p":7725,"u":6},{"c":"J3473","b":"Hylenex","g":"Hyaluronidase, Human Recomb.","k":0,"s":[23665,34538,36252,39137,44112],"p":359,"u":123},{"c":"J0699","b":"Fetroja","g":"Cefiderocol Sulfate Tosylate","k":0,"s":[null,30639,182277,76802,43498],"p":24,"u":1812},{"c":"J2305","b":"Nitroglycerin","g":"Nitroglycerin","k":0,"s":[null,null,null,927,42040],"p":3033,"u":14},{"c":"J1631","b":"Haldol Decanoate 100","g":"Haloperidol Decanoate","k":0,"s":[221679,141306,76232,53564,41686],"p":584,"u":71},{"c":"J3243","b":"Tigecycline","g":"Tigecycline","k":0,"s":[510008,318211,80981,48843,39666],"p":41,"u":967},{"c":"J2270","b":"Morphine Sulfate (J2270)","g":"Morphine Sulfate","k":0,"s":[68889,40593,42885,45420,39584],"p":2893,"u":14},{"c":"J2250","b":"Midazolam HCL","g":"Midazolam HCL","k":0,"s":[57648,59469,53888,49791,38338],"p":60753,"u":1},{"c":"J1380","b":"Delestrogen","g":"Estradiol Valerate","k":0,"s":[54454,61587,49945,50117,36341],"p":524,"u":69},{"c":"J0689","b":"Cefazolin Sodium-Dextrose","g":"Cefazolin Sodium/Dextrose,Iso","k":0,"s":[null,null,null,161,35638],"p":6795,"u":5},{"c":"J2175","b":"Demerol","g":"Meperidine HCL","k":0,"s":[80184,70153,55045,55224,35508],"p":3230,"u":11},{"c":"J0701","b":"Cefepime (J0701)","g":"Cefepime In Iso-Osm Dextrose","k":0,"s":[null,null,null,null,35029],"p":700,"u":50},{"c":"J0278","b":"Amikacin Sulfate","g":"Amikacin Sulfate","k":0,"s":[45530,50175,34304,30156,30389],"p":1805,"u":17},{"c":"J7354","b":"Ycanth","g":"Cantharidin","k":0,"s":[null,null,null,null,30374],"p":16,"u":1898},{"c":"Q4118","b":"Matristem micromatrix, 1 mg","g":"","k":1,"s":[9684,null,6782,77790,29956],"p":62,"u":483},{"c":"J1940","b":"Furosemide","g":"Furosemide","k":0,"s":[50841,44701,40222,37593,29817],"p":16747,"u":2},{"c":"J1836","b":"Metro IV","g":"Metronidazole/Sodium Chloride","k":0,"s":[null,null,null,347,28967],"p":16987,"u":2},{"c":"J0873","b":"Daptomycin (J0873)","g":"Daptomycin","k":0,"s":[null,null,null,null,28781],"p":114,"u":252},{"c":"J3250","b":"Tigan","g":"Trimethobenzamide HCL","k":0,"s":[92686,104376,90028,58558,28584],"p":339,"u":84},{"c":"J0133","b":"Acyclovir Sodium","g":"Acyclovir Sodium","k":0,"s":[46564,29578,29191,29565,28528],"p":167,"u":171},{"c":"J0173","b":"Epinephrine","g":"Epinephrine HCL/PF","k":0,"s":[null,null,null,null,28242],"p":1177,"u":24},{"c":"J1410","b":"Premarin","g":"Estrogens, Conjugated","k":0,"s":[29611,30866,50419,27894,27593],"p":103,"u":268},{"c":"Q4170","b":"Cygnus","g":"","k":1,"s":[363684,34506,233837,null,26477],"p":14,"u":1891},{"c":"J7525","b":"Prograf (J7525)","g":"Tacrolimus","k":0,"s":[36568,29113,51980,43893,25904],"p":26,"u":996},{"c":"J1921","b":"Labetalol HCL (J1921)","g":"Labetalol HCL","k":0,"s":[null,null,null,null,25385],"p":1492,"u":17},{"c":"J0737","b":"Clindamycin Phosphate-D5W","g":"Clindamycin Phosphate/D5W","k":0,"s":[null,null,null,69,25379],"p":3893,"u":7},{"c":"J2247","b":"Micafungin (J2247)","g":"Micafungin Sodium","k":0,"s":[null,null,null,null,24098],"p":73,"u":330},{"c":"J1265","b":"Dopamine HCL","g":"Dopamine HCL","k":0,"s":[14298,17584,18502,24741,21649],"p":23,"u":941},{"c":"J2680","b":"Fluphenazine Decanoate","g":"Fluphenazine Decanoate","k":0,"s":[44028,41654,28091,21335,21544],"p":223,"u":97},{"c":"J2430","b":"Pamidronate Disodium","g":"Pamidronate Disodium","k":0,"s":[70695,52084,44697,33279,21383],"p":281,"u":76},{"c":"J3121","b":"Testosterone Enanthate","g":"Testosterone Enanthate","k":0,"s":[59135,45425,32325,28530,21370],"p":515,"u":41},{"c":"J1205","b":"Chlorothiazide Sodium","g":"Chlorothiazide Sodium","k":0,"s":[23686,25977,18247,14859,20645],"p":138,"u":150},{"c":"J1571","b":"Hepagam B","g":"Hepatitis B Immun Glob/Maltose","k":0,"s":[51128,72750,114393,83431,20255],"p":12,"u":1688},{"c":"J3360","b":"Diazepam","g":"Diazepam","k":0,"s":[34215,29475,23863,20945,20065],"p":1310,"u":15},{"c":"J1642","b":"Heparin Flush","g":"Heparin Sodium,porcine/PF","k":0,"s":[108415,22788,17827,26918,19858],"p":2024,"u":10},{"c":"J0577","b":"Brixadi (J0577)","g":"Buprenorphine","k":0,"s":[null,null,null,null,19432],"p":14,"u":1388},{"c":"90744","b":"Engerix-B Pediatric-Adolescent (90744)","g":"Hepatitis B Virus Vaccine/PF","k":0,"s":[26147,20950,17938,16684,19336],"p":270,"u":72},{"c":"J1806","b":"Esmolol HCL-Water","g":"Esmolol HCL In Sterile Water","k":0,"s":[null,null,null,null,18418],"p":152,"u":121},{"c":"J0694","b":"Cefoxitin","g":"Cefoxitin Sodium","k":0,"s":[63728,47650,18563,8767,17100],"p":487,"u":35},{"c":"J2150","b":"Mannitol","g":"Mannitol","k":0,"s":[26489,23846,32029,29527,16865],"p":1092,"u":15},{"c":"J2540","b":"Penicillin G Potassium","g":"Penicillin G Potassium","k":0,"s":[50775,55959,21405,24552,16798],"p":141,"u":119},{"c":"Q4163","b":"Woundex, bioskin","g":"","k":1,"s":[9405388,2615532,304459,39507,16135],"p":null,"u":null},{"c":"J0285","b":"Amphotericin B","g":"Amphotericin B","k":0,"s":[12677,10921,9980,7018,14942],"p":46,"u":325},{"c":"J0637","b":"Cancidas","g":"Caspofungin Acetate","k":0,"s":[23480,54747,29172,45044,14909],"p":21,"u":710},{"c":"J0670","b":"Polocaine","g":"Mepivacaine HCL","k":0,"s":[16937,17492,19671,18813,14754],"p":881,"u":17},{"c":"J9027","b":"Clofarabine","g":"Clofarabine","k":0,"s":[146340,62603,71037,119569,14561],"p":null,"u":null},{"c":"J1430","b":"Ethamolin","g":"Ethanolamine Oleate","k":0,"s":[20041,39529,28798,21042,13504],"p":16,"u":844},{"c":"J0780","b":"Prochlorperazine Edisylate","g":"Prochlorperazine Edisylate","k":0,"s":[24634,15925,17242,11210,13289],"p":1954,"u":7},{"c":"J0558","b":"Bicillin C-R","g":"Pen G Benz/Pen G Procaine","k":0,"s":[65854,49969,53529,64314,12615],"p":66,"u":191},{"c":"J2060","b":"Ativan","g":"Lorazepam","k":0,"s":[19411,16206,13456,17316,12588],"p":3752,"u":3},{"c":"J0295","b":"Ampicillin-Sulbactam","g":"Ampicillin Sod/Sulbactam Sod","k":0,"s":[21984,17728,14062,12855,12226],"p":580,"u":21},{"c":"J2401","b":"Chloroprocaine HCL","g":"Chloroprocaine HCL/PF","k":0,"s":[null,null,null,90,12063],"p":905,"u":13},{"c":"J1943","b":"Aristada Initio","g":"Aripiprazole Lauroxil,submicr.","k":0,"s":[34616,19919,12015,14327,11852],"p":16,"u":741},{"c":"J7042","b":"Dextrose 5%-0.9% NaCl","g":"Dextrose 5 % And 0.9 % NaCl","k":0,"s":[24767,36638,28559,20961,11733],"p":2254,"u":5},{"c":"J1645","b":"Fragmin","g":"Dalteparin Sodium,porcine","k":0,"s":[66328,25496,18280,17248,11544],"p":20,"u":577},{"c":"J9209","b":"Mesna","g":"Mesna","k":0,"s":[27728,41278,18964,14825,11454],"p":99,"u":116},{"c":"J1110","b":"D.H.E.45","g":"Dihydroergotamine Mesylate","k":0,"s":[25130,27432,24027,15390,11236],"p":117,"u":96},{"c":"J0171","b":"Adrenalin","g":"Epinephrine","k":0,"s":[13826,9133,11648,10137,11180],"p":2258,"u":5},{"c":"J2790","b":"Hyperrho S-D","g":"Rho(D) Immune Globulin","k":0,"s":[25654,22572,17972,13673,11157],"p":141,"u":79},{"c":"J0131","b":"Acetaminophen (J0131)","g":"Acetaminophen","k":0,"s":[30503,16136,15612,11299,10572],"p":1241,"u":9},{"c":"J7510","b":"PrednIsolone","g":"PrednIsolone","k":0,"s":[8984,14219,22886,21404,10312],"p":397,"u":26},{"c":"J1364","b":"Erythrocin Lactobionate","g":"Erythromycin Lactobionate","k":0,"s":[null,49493,null,8385,10307],"p":90,"u":115},{"c":"J0290","b":"Ampicillin Sodium","g":"Ampicillin Sodium","k":0,"s":[14842,16649,8497,9234,10111],"p":526,"u":19},{"c":"Q9958","b":"Cysto-Conray Ii","g":"Iothalamate Meglumine","k":0,"s":[12981,13140,10356,10083,9453],"p":691,"u":14},{"c":"J8670","b":"Varubi","g":"Rolapitant HCL","k":0,"s":[null,null,7128,null,8967],"p":18,"u":498},{"c":"Q4124","b":"Oasis Ultra","g":"Porcine Acell Submucosa,meshed","k":1,"s":[103119,124675,126127,24180,8953],"p":94,"u":95},{"c":"J2372","b":"Biorphen","g":"Phenylephrine HCL","k":0,"s":[null,null,null,null,8844],"p":1827,"u":5},{"c":"J3410","b":"Hydroxyzine HCL","g":"Hydroxyzine HCL","k":0,"s":[15303,14047,12405,13355,8166],"p":260,"u":31},{"c":"J8655","b":"Akynzeo (J8655)","g":"Netupitant/Palonosetron HCL","k":0,"s":[26103,23784,15929,12533,7924],"p":null,"u":null},{"c":"J0500","b":"Bentyl","g":"Dicyclomine HCL","k":0,"s":[17429,10044,11332,15549,7394],"p":140,"u":53},{"c":"J9100","b":"Cytarabine","g":"Cytarabine","k":0,"s":[11971,7341,7940,7064,7095],"p":129,"u":55},{"c":"Q9963","b":"Gastrografin","g":"Diatrizoate Meglumine, Sodium","k":0,"s":[11616,7733,8624,7198,7027],"p":752,"u":9},{"c":"J2800","b":"Methocarbamol","g":"Methocarbamol","k":0,"s":[9563,8902,7455,8729,6996],"p":563,"u":12},{"c":"J1956","b":"Levofloxacin","g":"Levofloxacin","k":0,"s":[7317,6961,8991,7782,6664],"p":876,"u":8},{"c":"J7070","b":"Dextrose In Water (J7070)","g":"Dextrose 5 % In Water","k":0,"s":[10403,8047,4417,6979,6662],"p":631,"u":11},{"c":"J0348","b":"Eraxis","g":"Anidulafungin","k":0,"s":[6231,9647,17869,7547,6594],"p":11,"u":599},{"c":"J0687","b":"Cefazolin Sodium (J0687)","g":"Cefazolin Sodium","k":0,"s":[null,null,null,null,6392],"p":1508,"u":4},{"c":"J0360","b":"Hydralazine HCL","g":"Hydralazine HCL","k":0,"s":[6127,5948,7132,8100,5994],"p":703,"u":9},{"c":"J2184","b":"Meropenem-0.9% NaCl","g":"Meropenem-0.9% Sodium Chloride","k":0,"s":[null,null,null,null,5979],"p":155,"u":39},{"c":"90632","b":"Havrix","g":"Hepatitis A Virus Vaccine/PF","k":0,"s":[38404,6230,4945,7696,5938],"p":84,"u":71},{"c":"90660","b":"Flumist Quad","g":"Flu Vacc Qv Live (2-49yrs)","k":0,"s":[60536,9211,564,885,5917],"p":158,"u":37},{"c":"J2300","b":"Nalbuphine HCL","g":"Nalbuphine HCL","k":0,"s":[10543,16222,14737,11863,5651],"p":409,"u":14},{"c":"J3430","b":"Phytonadione","g":"Phytonadione (Vit K1)","k":0,"s":[19951,14279,13693,8106,5605],"p":193,"u":29},{"c":"J2700","b":"Oxacillin","g":"Oxacillin In Dextrose(Iso-Osm)","k":0,"s":[22052,27501,13648,10743,5560],"p":null,"u":null},{"c":"90743","b":"Engerix-B Pediatric-Adolescent (90743)","g":"Hepatitis B Virus Vaccine/PF","k":0,"s":[4923,1862,2359,5194,5222],"p":71,"u":74},{"c":"J7509","b":"Medrol","g":"MethylprednIsolone","k":0,"s":[9904,8711,7088,5364,4907],"p":99,"u":50},{"c":"Q4081","b":"Epogen (Q4081)","g":"Epoetin Alfa","k":0,"s":[null,14004,4885,2889,4684],"p":14,"u":335},{"c":"J8522","b":"Capecitabine","g":"Capecitabine","k":0,"s":[null,null,null,null,4627],"p":74,"u":63},{"c":"J9150","b":"Daunorubicin HCL","g":"Daunorubicin HCL","k":0,"s":[18241,7106,8320,5641,4479],"p":12,"u":373},{"c":"J7519","b":"CELlcept (J7519)","g":"Mycophenolate Mofetil HCL","k":0,"s":[null,null,null,null,4306],"p":24,"u":179},{"c":"J2765","b":"Metoclopramide HCL","g":"Metoclopramide HCL","k":0,"s":[13623,6577,5129,5127,4143],"p":1799,"u":2},{"c":"J9178","b":"Ellence","g":"Epirubicin HCL","k":0,"s":[11129,8402,8612,5569,3936],"p":27,"u":146},{"c":"J1939","b":"Bumetanide","g":"Bumetanide","k":0,"s":[null,null,null,null,3788],"p":800,"u":5},{"c":"J8610","b":"Methotrexate (J8610)","g":"Methotrexate Sodium","k":0,"s":[6245,8270,4295,4226,3517],"p":115,"u":31},{"c":"J0476","b":"Baclofen (J0476)","g":"Baclofen","k":0,"s":[38534,7109,4517,2915,3484],"p":36,"u":97},{"c":"J0887","b":"Mircera (J0887)","g":"Methoxy Peg-Epoetin Beta","k":0,"s":[533,445,null,5116,3354],"p":15,"u":224},{"c":"J1240","b":"Dimenhydrinate","g":"Dimenhydrinate","k":0,"s":[10627,7251,3526,4844,3129],"p":145,"u":22},{"c":"J0744","b":"Cipro I.V.","g":"Ciprofloxacin In 5 % Dextrose","k":0,"s":[3546,1618,2265,2431,2996],"p":525,"u":6},{"c":"J2720","b":"Protamine Sulfate","g":"Protamine Sulfate","k":0,"s":[2364,2888,3072,2064,2978],"p":557,"u":5},{"c":"J1953","b":"Keppra","g":"Levetiracetam","k":0,"s":[4336,2716,3121,2832,2802],"p":135,"u":21},{"c":"J0456","b":"Azithromycin","g":"Azithromycin","k":0,"s":[5056,5558,3352,2975,2749],"p":450,"u":6},{"c":"J3000","b":"Streptomycin Sulfate","g":"Streptomycin Sulfate","k":0,"s":[null,null,null,361,2604],"p":76,"u":34},{"c":"J1652","b":"Arixtra","g":"Fondaparinux Sodium","k":0,"s":[10985,7531,4918,2092,2130],"p":28,"u":76},{"c":"J0742","b":"Recarbrio","g":"Imipenem/Cilastatin/Relebactam","k":0,"s":[50507,35886,null,null,1916],"p":null,"u":null},{"c":"J2791","b":"Rhophylac","g":"Rho(D) Immune Globulin","k":0,"s":[3272,3352,3051,2485,1723],"p":28,"u":62},{"c":"J1230","b":"Methadone HCL","g":"Methadone HCL","k":0,"s":[1251,1425,1255,1096,1568],"p":31,"u":51},{"c":"J0595","b":"Butorphanol Tartrate","g":"Butorphanol Tartrate","k":0,"s":[12227,11370,6647,2220,1500],"p":103,"u":15},{"c":"J2310","b":"Naloxone HCL","g":"Naloxone HCL","k":0,"s":[7243,4949,2459,1631,1356],"p":109,"u":12},{"c":"J8501","b":"Aprepitant","g":"Aprepitant","k":0,"s":[22537,12894,5403,2648,1327],"p":null,"u":null},{"c":"J2020","b":"Linezolid-0.9% NaCl","g":"Linezolid In 0.9% Sodium Chlor","k":0,"s":[20786,6124,8594,10519,1077],"p":21,"u":51},{"c":"Q0162","b":"Ondansetron HCL (Q0162)","g":"Ondansetron HCL","k":0,"s":[986,749,1483,1166,996],"p":242,"u":4},{"c":"J1450","b":"Fluconazole In Dextrose","g":"Fluconazole In Dextrose,Iso-Os","k":0,"s":[5116,2867,596,1276,924],"p":56,"u":16},{"c":"J0515","b":"Benztropine Mesylate","g":"Benztropine Mesylate","k":0,"s":[3154,3960,3822,1834,899],"p":null,"u":null},{"c":"J2281","b":"Moxifloxacin","g":"Moxifloxacin/Sod.Ace,sul/Water","k":0,"s":[null,null,null,null,838],"p":31,"u":27},{"c":"J2251","b":"Midazolam HCL-0.9% NaCl","g":"Midazolam HCL In 0.9 % NaCl/PF","k":0,"s":[null,null,null,11,837],"p":158,"u":5},{"c":"J1120","b":"Acetazolamide Sodium","g":"Acetazolamide Sodium","k":0,"s":[1133,472,334,986,821],"p":15,"u":55},{"c":"J0583","b":"Angiomax","g":"Bivalirudin","k":0,"s":[17430,14094,10757,3810,781],"p":15,"u":52},{"c":"J2675","b":"Progesterone","g":"Progesterone","k":0,"s":[1155,1074,869,775,764],"p":147,"u":5},{"c":"J0874","b":"Daptomycin-0.9% NaCl","g":"Daptomycin In 0.9 % Sod Chlor","k":0,"s":[null,null,null,null,703],"p":null,"u":null},{"c":"J0132","b":"Acetadote","g":"Acetylcysteine","k":0,"s":[333,121,281,396,679],"p":190,"u":4},{"c":"J2501","b":"Paricalcitol","g":"Paricalcitol","k":0,"s":[202,234,11,332,670],"p":14,"u":48},{"c":"J0688","b":"Cefazolin Sodium (J0688)","g":"Cefazolin Sodium","k":0,"s":[null,null,null,null,622],"p":64,"u":10},{"c":"J2599","b":"Vasopressin (J2599)","g":"Vasopressin","k":0,"s":[null,null,null,null,621],"p":102,"u":6},{"c":"J1630","b":"Haldol","g":"Haloperidol Lactate","k":0,"s":[498,536,548,625,550],"p":98,"u":6},{"c":"J1596","b":"Glycopyrrolate","g":"Glycopyrrolate","k":0,"s":[null,null,null,null,485],"p":91,"u":5},{"c":"J0697","b":"Cefuroxime Sodium","g":"Cefuroxime Sodium","k":0,"s":[9331,8194,6583,747,482],"p":175,"u":3},{"c":"Q4111","b":"Gammagraft","g":"","k":1,"s":[668,1916,2453,3257,443],"p":16,"u":28},{"c":"J3230","b":"Chlorpromazine HCL","g":"Chlorpromazine HCL","k":0,"s":[954,1484,262,392,323],"p":11,"u":29},{"c":"J8540","b":"Dexamethasone","g":"Dexamethasone","k":0,"s":[1994,2307,3005,822,322],"p":25,"u":13},{"c":"J1160","b":"Digoxin","g":"Digoxin","k":0,"s":[309,251,416,236,302],"p":22,"u":14},{"c":"J0592","b":"Buprenex","g":"Buprenorphine HCL","k":0,"s":[3315,2098,955,863,274],"p":37,"u":7},{"c":"J3105","b":"Terbutaline Sulfate","g":"Terbutaline Sulfate","k":0,"s":[469,512,529,155,214],"p":27,"u":8},{"c":"J3465","b":"Vfend IV","g":"Voriconazole","k":0,"s":[949,3658,3953,1029,163],"p":40,"u":4},{"c":"J2002","b":"Lidocaine HCL In 5% Dextrose","g":"Lidocaine HCL/Dextrose 5 %/PF","k":0,"s":[null,null,null,null,123],"p":453,"u":0},{"c":"J3425","b":"Hydroxocobalamin","g":"Hydroxocobalamin","k":0,"s":[null,null,null,null,34],"p":142,"u":0},{"c":"J1270","b":"Doxercalciferol","g":"Doxercalciferol","k":0,"s":[11,5,null,8,11],"p":12,"u":1}]}</script>
+<script>
+(function(){
+  var tabs = document.querySelectorAll('.sqltab');
+  tabs.forEach(function(tab){
+    tab.addEventListener('click', function(){
+      tabs.forEach(function(t){ t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); });
+      document.querySelectorAll('.sqlcode').forEach(function(p){ p.hidden = p.id !== tab.dataset.pane; });
+      document.getElementById('sqlFile').textContent = tab.dataset.file;
+    });
+  });
+
+  var DATA = JSON.parse(document.getElementById('site-data').textContent);
+  var nf = new Intl.NumberFormat('en-US');
+  function money(n){
+    if (n === null || n === undefined) return '–';
+    if (n >= 1e9) return '$' + (n/1e9).toFixed(2) + 'B';
+    if (n >= 1e6) return '$' + (n/1e6).toFixed(1) + 'M';
+    if (n >= 1e3) return '$' + Math.round(n/1e3) + 'K';
+    return '$' + Math.round(n);
+  }
+
+  // product lookup
+  (function(){
+    var box = document.getElementById('q'), body = document.querySelector('#found tbody'), note = document.getElementById('foundnote'), LIMIT = 10;
+    function cell(text){ var td = document.createElement('td'); td.className = 'num'; td.textContent = text; return td; }
+    function show(){
+      var words = box.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      var hits = DATA.lookup.filter(function(d){
+        var text = (d.b + ' ' + d.g + ' ' + d.c + (d.k ? ' skin substitute' : '')).toLowerCase();
+        return words.every(function(w){ return text.indexOf(w) !== -1; });
+      });
+      body.textContent = '';
+      hits.slice(0, LIMIT).forEach(function(d){
+        var tr = document.createElement('tr'), name = document.createElement('td'), b = document.createElement('b'), s = document.createElement('span');
+        b.textContent = d.b; s.className = 'sub'; s.textContent = (d.k ? 'Skin substitute' : d.g) + ' · ' + d.c;
+        name.append(b, s);
+        tr.append(name, cell(money(d.s[0])), cell(money(d.s[4])), cell(d.p ? nf.format(d.p) : '–'), cell(d.u ? '$' + nf.format(d.u) : '–'));
+        body.append(tr);
+      });
+      note.textContent = !hits.length ? 'Nothing matches "' + box.value.trim() + '". Try a shorter word.' :
+        hits.length > LIMIT ? 'Showing the ' + LIMIT + ' biggest of ' + nf.format(hits.length) + '.' : hits.length + (hits.length === 1 ? ' match.' : ' matches.');
+    }
+    box.addEventListener('input', show);
+    document.querySelectorAll('.try').forEach(function(b){ b.addEventListener('click', function(){ box.value = b.textContent; show(); }); });
+    show();
+  })();
+
+  if (!window.Chart) return;
+  // ask for the chart fonts by name: fonts.ready can settle before the browser has started loading them
+  var ready = document.fonts && document.fonts.load
+    ? Promise.all(['400 12px Inter', '500 12px Inter', '600 12px Inter'].map(function(f){ return document.fonts.load(f); })).catch(function(){})
+    : Promise.resolve();
+  Promise.race([ready, new Promise(function(res){ setTimeout(res, 2500); })]).then(drawCharts);
+
+  function drawCharts(){
+    var css = getComputedStyle(document.documentElement);
+    var C1 = css.getPropertyValue('--series-1').trim(), C2 = css.getPropertyValue('--series-2').trim(), SOFT = '#a9c0f2';
+    var INK = '#14202e', MUTED = '#55626f', GRID = '#e6ebf2';
+    Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+    Chart.defaults.font.size = 12;
+    Chart.defaults.color = MUTED;
+    Chart.defaults.animation.duration = 500;
+    Chart.defaults.plugins.legend.display = false;
+    var tip = { backgroundColor: '#0b2239', titleColor: '#fff', bodyColor: 'rgba(255,255,255,.88)', padding: 10, cornerRadius: 8, displayColors: false, titleFont: { weight: '600' } };
+    function bn(v, d){ return '$' + (v/1e9).toFixed(d === undefined ? 1 : d) + 'B'; }
+    function axisBn(v){ return '$' + v/1e9 + 'B'; }
+
+    // value label at the end of every bar, whichever way the bars run
+    var barLabels = { id: 'barLabels', afterDatasetsDraw: function(chart, args, opts){
+      var ctx = chart.ctx, flat = chart.options.indexAxis === 'y';
+      ctx.save();
+      ctx.fillStyle = INK; ctx.font = "600 12px 'Inter', sans-serif";
+      ctx.textAlign = flat ? 'left' : 'center'; ctx.textBaseline = flat ? 'middle' : 'bottom';
+      chart.data.datasets.forEach(function(ds, k){
+        chart.getDatasetMeta(k).data.forEach(function(bar, i){ ctx.fillText(opts.format(ds.data[i]), bar.x + (flat ? 6 : 0), bar.y - (flat ? 0 : 6)); });
+      });
+      ctx.restore();
+    }};
+    function bars(id, labels, sets, o){
+      var flat = !o.upright;
+      var value = { beginAtZero: true, max: o.max, grid: { color: GRID }, border: { display: false }, ticks: { callback: o.tick, maxTicksLimit: 6 } };
+      var names = { grid: { display: false }, border: { color: GRID }, ticks: { color: INK, autoSkip: false } };
+      new Chart(document.getElementById(id), {
+        type: 'bar',
+        data: { labels: labels, datasets: sets.map(function(s){ return { label: s.label, data: s.data, backgroundColor: s.color, borderRadius: 4, maxBarThickness: o.thick || 22, categoryPercentage: .76, barPercentage: .9 }; }) },
+        options: { indexAxis: flat ? 'y' : 'x', maintainAspectRatio: false, layout: { padding: { right: flat ? 8 : 4, top: flat ? 0 : 8 } },
+          scales: flat ? { x: value, y: names } : { y: value, x: names },
+          plugins: { tooltip: Object.assign({}, tip, { callbacks: { title: o.title, label: o.tip } }), barLabels: { format: o.format } } },
+        plugins: [barLabels]
+      });
+    }
+
+    var Y = DATA.by_year, BA = DATA.before_after, TOP = DATA.top_ten, FAM = DATA.families;
+    bars('cYears', Y.map(function(y){ return String(y.year); }), [{ data: Y.map(function(y){ return y.skin_spend; }), color: C1 }],
+      { upright: true, max: 1e10, thick: 54, tick: axisBn, format: function(v){ return bn(v); },
+        title: function(i){ return i[0].label; },
+        tip: function(i){ var y = Y[i.dataIndex]; return [bn(y.skin_spend, 2) + ', ' + y.share_pct.toFixed(1) + '% of the bill', nf.format(y.claims) + ' claims', y.products + ' products']; } });
+
+    bars('cDrop', BA.map(function(r){ return r.name.split(' '); }),
+      [{ label: 'Average half of 2025', data: BA.map(function(r){ return r.half_2025; }), color: C1 },
+       { label: 'First half of 2026', data: BA.map(function(r){ return r.half_2026; }), color: C2 }],
+      { max: 4e10, thick: 30, tick: axisBn, format: function(v){ return v < 1e9 ? bn(v, 2) : bn(v); },
+        title: function(i){ return BA[i[0].dataIndex].name; },
+        tip: function(i){ return i.dataset.label + ': ' + bn(i.raw, 2); } });
+
+    bars('cTop', TOP.map(function(r){ return r.rank === 1 ? ['Skin substitutes', '(all)'] : r.name; }),
+      [{ data: TOP.map(function(r){ return r.spend; }), color: TOP.map(function(r){ return r.rank === 1 ? C1 : SOFT; }) }],
+      { max: 1e10, tick: axisBn, format: function(v){ return bn(v); },
+        title: function(i){ return TOP[i[0].dataIndex].name; }, tip: function(i){ return bn(i.raw, 2) + ' in 2024'; } });
+
+    bars('cFam', FAM.map(function(f){ return [f.name, '(' + f.brand + ')']; }),
+      [{ label: '2020', data: FAM.map(function(f){ return f.price_2020; }), color: C1 }, { label: '2024', data: FAM.map(function(f){ return f.price_2024; }), color: C2 }],
+      { max: 100, thick: 18, tick: function(v){ return '$' + v; }, format: function(v){ return '$' + Math.round(v); },
+        title: function(i){ return FAM[i[0].dataIndex].name; },
+        tip: function(i){ return [i.dataset.label + ': $' + i.raw.toFixed(2) + ' per 10 mg', Math.round(FAM[i.dataIndex].price_change_pct) + '% from 2020 to 2024']; } });
+
+    // price and amount, each compared with its own 2020 level
+    var first = Y[0], lines = [
+      { label: 'Price per square centimeter', data: Y.map(function(y){ return y.price / first.price; }), color: C2 },
+      { label: 'Amount used', data: Y.map(function(y){ return y.area / first.area; }), color: C1 }];
+    var ends = { id: 'ends', afterDatasetsDraw: function(chart){
+      var ctx = chart.ctx, last = Y.length - 1;
+      ctx.save(); ctx.fillStyle = INK; ctx.font = "600 13px 'Inter', sans-serif"; ctx.textBaseline = 'middle';
+      chart.data.datasets.forEach(function(ds, k){ var pt = chart.getDatasetMeta(k).data[last]; ctx.fillText(ds.data[last].toFixed(1) + '×', pt.x + 9, pt.y); });
+      ctx.restore();
+    }};
+    new Chart(document.getElementById('cFactor'), {
+      type: 'line',
+      data: { labels: Y.map(function(y){ return String(y.year); }), datasets: lines.map(function(s){ return { label: s.label, data: s.data, borderColor: s.color, backgroundColor: s.color, borderWidth: 2.5, pointRadius: 4, pointHoverRadius: 6, pointBorderColor: '#fff', pointBorderWidth: 1.5 }; }) },
+      options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, layout: { padding: { right: 40, top: 8 } },
+        scales: { y: { min: 0, max: 8, grid: { color: GRID }, border: { display: false }, ticks: { stepSize: 2, callback: function(v){ return v + '×'; } } }, x: { grid: { display: false }, border: { color: GRID }, ticks: { color: INK } } },
+        plugins: { tooltip: Object.assign({}, tip, { callbacks: { label: function(i){
+          var y = Y[i.dataIndex];
+          return i.datasetIndex === 0 ? 'Price: $' + nf.format(Math.round(y.price)) + ' per cm² (' + i.raw.toFixed(1) + '×)' : 'Amount: ' + (y.area/1e6).toFixed(1) + ' million cm² (' + i.raw.toFixed(1) + '×)';
+        } } }) } },
+      plugins: [ends]
+    });
+  }
+})();
+</script>
+</body>
+</html>

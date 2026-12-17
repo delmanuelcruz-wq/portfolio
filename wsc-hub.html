@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WSC Hub demo</title>
+<meta name="description" content="A working demo of WSC Hub, a workforce app that spots new-hire turnover early and shows what it costs. All sample data.">
+<link rel="canonical" href="https://delmanuelcruz.com/wsc-hub.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="WSC Hub: a working demo">
+<meta property="og:description" content="A workforce app that spots new-hire turnover early and shows what it costs. Switch logins, log a risk, see the numbers move.">
+<meta property="og:url" content="https://delmanuelcruz.com/wsc-hub.html">
+<meta property="og:image" content="https://delmanuelcruz.com/og-wsc-hub.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&family=DM+Sans:wght@400;500;600;700&family=Syne:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --accent:#2b9b8f;
+  --deep:color-mix(in srgb,var(--accent) 68%,#000);
+  --tint:color-mix(in srgb,var(--accent) 12%,#fff);
+  --ink:#17212b;--muted:#55616d;--line:#dfe5ea;--bg:#f4f6f8;--card:#fff;--side:#15222b;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:400 15px/1.5 'DM Sans',system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+a{color:var(--deep)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sub{display:block;font-size:12.5px;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+.print-only{display:none}
+
+/* demo strip */
+.strip{background:#0d161c;color:#c9d3da;font-size:13px}
+.strip>div{display:flex;gap:8px 20px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 24px}
+.strip b{color:#fff;font-weight:600}
+.strip nav{display:flex;gap:18px}
+.strip a{color:#fff}
+.in-phone .strip{display:none}
+.in-phone,.in-phone *{scrollbar-width:none}
+
+/* frame */
+.shell{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:calc(100vh - 38px);background:linear-gradient(90deg,var(--side) 224px,transparent 224px)}
+.side{background:var(--side);color:#b9c5cd;display:flex;flex-direction:column;padding:22px 12px 16px;position:sticky;top:0;align-self:start;height:calc(100vh - 38px);overflow-y:auto}
+.logo{padding:0 10px 14px;border-bottom:1px solid rgba(255,255,255,.1)}
+.logo b{font:800 20px/1.2 'Syne','DM Sans',sans-serif;color:#fff}
+.logo span{display:block;font-size:12px;color:#93a3ad}
+.group{margin-top:16px}
+.gl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8d9ca6;padding:0 10px 5px}
+.item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:#d5dde2;text-decoration:none;font-weight:500;font-size:14.5px}
+a.item:hover{background:rgba(255,255,255,.07)}
+.item.on{background:var(--deep);color:#fff}
+.item.off{color:#74848e;cursor:not-allowed}
+.side .item:focus-visible,.strip a:focus-visible{outline-color:#fff}
+.badge{margin-top:auto;background:rgba(255,255,255,.06);border-radius:10px;padding:12px;font-size:12.5px}
+.badge b{display:block;color:#fff;font-size:15px}
+.prog{height:5px;border-radius:3px;background:rgba(255,255,255,.16);margin:8px 0 5px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent)}
+main{padding:22px 28px 60px;min-width:0;max-width:1240px}
+
+/* top */
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 24px;flex-wrap:wrap}
+.top .c{font-size:13px;font-weight:600;color:var(--deep)}
+.top h1{font-size:27px;line-height:1.2;font-weight:700;letter-spacing:-.01em}
+.top p{color:var(--muted);margin-top:3px}
+.pick{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.pick label{font-size:12px;font-weight:600;color:var(--muted)}
+select,input:not([type=checkbox]){display:block;border:1px solid #8996a1;background:#fff;border-radius:8px;padding:8px 10px;min-height:38px;font-size:14.5px;font-weight:500;color:var(--ink);margin-top:3px}
+input:disabled{background:#eef1f4;color:var(--muted);border-color:var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:7px 14px;border-radius:8px;border:1px solid #8996a1;background:#fff;font-weight:600;font-size:14px;cursor:pointer}
+.btn:hover{background:#eef1f4}
+.btn.main{background:var(--deep);border-color:var(--deep);color:#fff}
+.btn.main:hover{filter:brightness(1.12)}
+.in-phone .no-phone{display:none}
+.reach{display:flex;gap:10px;align-items:flex-start;background:var(--tint);border-radius:10px;padding:11px 14px;margin:16px 0;font-size:14px}
+.reach .ic{color:var(--deep);margin-top:1px}
+.tips{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 18px;margin:0 0 16px}
+.tips ol{margin:6px 0 0;padding-left:20px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px 34px}
+.tips li{font-size:14px;color:var(--muted)}
+.tips li b{color:var(--ink)}
+.tips .btn{position:absolute;top:10px;right:10px;min-height:30px;padding:3px 10px;font-size:13px}
+
+/* content */
+#view>*+*{margin-top:16px}
+.card,.stat{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.card{padding:17px 18px;min-width:0}
+.card-h{margin-bottom:12px}
+.card h2{font-size:16.5px;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stats.three{grid-template-columns:repeat(3,1fr)}
+.stat{padding:14px 16px}
+.stat .k,.hero .k{font-size:13px;font-weight:600;color:var(--muted)}
+.stat .v{font-size:27px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+.stat .n{font-size:13px;color:var(--muted)}
+.stat .pill{margin-top:9px}
+.money{display:grid;grid-template-columns:repeat(4,1fr);background:var(--side);border-radius:12px;overflow:hidden}
+.money .stat{background:none;border:0;border-radius:0;color:#fff;padding:16px 18px}
+.money .stat+.stat{border-left:1px solid rgba(255,255,255,.12)}
+.money .k,.money .n{color:#b9c5cd}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 7px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.pill i{font-style:normal;font-weight:800;font-size:11px}
+.pill.good{background:#e2f3e9;color:#17683e}.pill.warn{background:#fcefd0;color:#7a4f00}.pill.bad{background:#fbe4e1;color:#a32015}.pill.idle{background:#e9edf1;color:#4d5963}
+.todo{list-style:none;margin:0;padding:0}
+.todo li{display:flex;gap:12px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line)}
+.todo li:first-child{border-top:0;padding-top:0}
+.todo .pill{min-width:96px;flex:none}
+.empty{color:var(--muted);padding:6px 0}
+.alert{background:#fbe4e1;color:#7c1a11;border-radius:10px;padding:11px 14px}
+.caveat{background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:14px 16px;font-size:14.5px;max-width:90ch}
+.tools{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.acts,.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid #8996a1;background:#fff;border-radius:999px;padding:5px 13px;min-height:34px;font-size:14px;font-weight:500;cursor:pointer}
+.chip b{font-weight:700;margin-left:3px}
+.chip[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+
+/* tables */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12.5px;font-weight:600;color:var(--muted);padding:6px 10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th:first-child,td:first-child{padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+td select{margin:0;min-height:34px;padding:5px 8px}
+
+/* charts */
+.bars{display:grid;gap:11px}
+.bar{display:grid;grid-template-columns:minmax(96px,30%) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.bt{height:16px;background:#eef1f4;border-radius:4px}
+.bf{height:100%;background:var(--accent);border-radius:0 4px 4px 0}
+.bf.cost{background:#7b8894}
+.bv{font-weight:600;min-width:86px;font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;text-align:center}
+.ct{height:130px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid #b7c1c9}
+.cf{width:100%;max-width:50px;background:var(--accent);border-radius:4px 4px 0 0}
+.cv{font-weight:700;margin-bottom:5px}
+.cv.none{font-weight:500;font-size:13px;color:var(--muted);line-height:22px}
+.cl{font-size:13px;color:var(--muted);margin-top:6px}
+
+/* pilot */
+.line{list-style:none;margin:0;padding:0 0 0 8px}
+.line li{position:relative;padding:0 0 17px 24px;border-left:2px solid var(--line)}
+.line li:last-child{padding-bottom:0}
+.line li::before{content:"";position:absolute;left:-8px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #a9b5be}
+.line li.done::before{background:var(--accent);border-color:var(--accent)}
+.line li.now::before{border:4px solid var(--deep)}
+.line .when{font-size:12.5px;color:var(--muted)}
+.line li.now .when{color:var(--deep);font-weight:700}
+.line b,.line span{display:block}
+.line span{font-size:13.5px;color:var(--muted)}
+
+/* money */
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;background:var(--tint);border-radius:12px;padding:20px 22px}
+.hero .k{color:var(--deep)}
+.big{font-size:46px;font-weight:700;line-height:1.15;letter-spacing:-.02em}
+.hero p{color:var(--muted)}
+.config{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.config label{font-size:13px;font-weight:600;color:var(--muted)}
+.config input{width:100%}
+
+/* about */
+.story{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;background:var(--side);color:#c9d3da;border-radius:12px;padding:22px 24px}
+.story h3{color:#fff;font-size:16px;margin-bottom:5px}
+.tables{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tables>div{background:var(--bg);border-radius:10px;padding:13px 14px}
+.tables p{font-size:13.5px;color:var(--muted);margin:3px 0 8px}
+code,pre{font:500 12.5px/1.6 'DM Mono',ui-monospace,monospace}
+.tables code{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px 7px;margin-right:5px}
+pre{background:var(--side);color:#e4ebef;border-radius:8px;padding:13px 15px;margin:11px 0;overflow-x:auto}
+.plain{margin:0;padding-left:18px}
+.plain li{margin:7px 0}
+
+/* dialogs, toast */
+dialog{border:0;border-radius:14px;padding:0;color:var(--ink);box-shadow:0 24px 70px rgba(10,20,28,.35)}
+dialog::backdrop{background:rgba(10,20,28,.55)}
+#form{padding:22px;width:min(400px,86vw);display:grid;gap:12px}
+#form h2{font-size:19px}
+#form label{font-size:13px;font-weight:600;color:var(--muted)}
+#form select,#form input:not([type=checkbox]){width:100%}
+#form .check{display:flex;gap:9px;align-items:center;color:var(--ink);font-size:14.5px;min-height:30px}
+.check input{width:19px;height:19px;accent-color:var(--deep)}
+#form .acts{justify-content:flex-end}
+.err{color:#a32015;font-size:14px;min-height:21px}
+#phone{background:#0d161c;border-radius:34px;padding:12px;overflow:visible}
+#phone iframe{display:block;width:382px;height:min(760px,calc(100vh - 110px));border:0;border-radius:24px;background:var(--bg)}
+#phone .btn{position:absolute;left:calc(100% + 14px);top:10px}
+.toast{position:fixed;right:22px;bottom:22px;max-width:360px;background:#0d161c;color:#d5dde2;border-radius:12px;padding:14px 16px;font-size:14px;box-shadow:0 12px 36px rgba(10,20,28,.3);opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;z-index:30}
+.toast b{display:block;color:#fff}
+.toast.show{opacity:1;transform:none}
+
+@media(max-width:1080px){.stats,.stats.three,.money{grid-template-columns:1fr 1fr}.money .stat+.stat{border-left:0}.two{grid-template-columns:1fr}.tips ol{grid-template-columns:1fr}}
+@media screen and (max-width:760px){
+  .strip>div{padding:8px 16px}
+  .shell{display:block;background:none}
+  .side{position:fixed;top:auto;height:auto;left:0;right:0;bottom:0;z-index:20;padding:0;flex-direction:row;border-top:1px solid rgba(255,255,255,.12)}
+  .logo,.badge,.gl,.item.off{display:none}
+  #nav{scrollbar-width:none;display:flex;overflow-x:auto;width:100%;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  .group{margin:0;display:flex}
+  .item{flex-direction:column;gap:3px;font-size:11px;line-height:1.2;padding:7px 5px;width:76px;text-align:center}
+  main{padding:16px 16px 110px}
+  .top h1{font-size:24px}
+  .pick,.pick label{width:100%}
+  .pick select{width:100%;font-size:16px}
+  .no-phone{display:none}
+  .stats,.stats.three{gap:10px}
+  .stat{padding:12px 13px}
+  .stat .v{font-size:23px}
+  .story,.tables{grid-template-columns:1fr}
+  #form input,#form select,.config input{font-size:16px}
+  .toast{left:16px;right:16px;bottom:84px;max-width:none}
+  .todo li{display:block}
+  .todo .pill{min-width:0;margin-bottom:4px}
+  /* each table row becomes a card, like the phone app */
+  thead{display:none}
+  table,tbody{display:block}
+  tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding:13px 0;border-bottom:1px solid var(--line)}
+  tr:first-child{padding-top:0}
+  tr:last-child{border-bottom:0;padding-bottom:0}
+  td{display:block;border:0;padding:0;text-align:left}
+  td:first-child{grid-column:1/-1;font-size:15.5px}
+  td:not(:first-child)::before{content:attr(data-label);display:block;font-size:12px;font-weight:600;color:var(--muted)}
+  td select{width:100%;font-size:16px}
+}
+@media(max-width:400px){.big{font-size:38px}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media print{
+  .strip,.side,.top .pick,.reach,.tips,.btn,.toast,.no-print{display:none!important}
+  body{background:#fff}.shell{display:block;background:none}main{padding:0}
+  .print-only{display:block;margin-bottom:10px}
+  .two,.stats,.money{grid-template-columns:1fr}
+  .card,.hero,.caveat{break-inside:avoid}
+  *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="strip"><div>
+  <span><b>Demo.</b> Every company, person and number here is made up. Rebuilt from an app I made in AppSheet.</span>
+  <nav aria-label="Demo links"><a href="#build">How it's built</a><a href="index.html">Del's portfolio</a></nav>
+</div></div>
+<div class="shell">
+  <aside class="side">
+    <div class="logo"><b>WSC Hub</b><span>Workforce Stability Command</span></div>
+    <nav id="nav" aria-label="Screens"></nav>
+    <div class="badge" id="badge"></div>
+  </aside>
+  <main>
+    <header class="top">
+      <div><div class="c" id="client"></div><h1 id="title"></h1><p id="lead"></p></div>
+      <div class="pick">
+        <label>Signed in as<select id="who"></select></label>
+        <label id="ws">Client workspace<select id="workspace"></select></label>
+        <button type="button" class="btn no-phone" data-do="phone"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Phone view</button>
+        <button type="button" class="btn no-phone" data-do="reset">Reset</button>
+      </div>
+    </header>
+    <div class="reach" id="reach" aria-live="polite"></div>
+    <div class="tips" id="tips"><b>Try this</b>
+      <ol>
+        <li><b>Change who's signed in.</b> Each login sees different screens and different rows.</li>
+        <li><b>Fix a risk.</b> In the Risk Log, set one to Resolved, then check the dollars.</li>
+        <li class="no-phone"><b>Open the phone view.</b> It's the same app, the way a manager would use it.</li>
+      </ol>
+      <button type="button" class="btn" data-do="tips">Hide</button>
+    </div>
+    <div id="view"></div>
+  </main>
+</div>
+<dialog id="sheet"><form id="form" novalidate></form></dialog>
+<dialog id="phone" aria-label="Phone view"><iframe id="frame" title="WSC Hub on a phone"></iframe><button type="button" class="btn" data-do="hang">Close</button></dialog>
+<div class="toast" id="toast" role="status"></div>
+<noscript><p style="padding:24px">This demo needs JavaScript turned on.</p></noscript>
+<script>
+// WSC Hub demo: data, access rules and math. No page code in here, so it can be tested on its own.
+const WSC = (() => {
+  const OPTIONS = {
+    Source: ['Indeed', 'Referral', 'Agency', 'Walk-in', 'LinkedIn'],
+    RiskType: ['Attendance', 'Dispatch Conflict', 'No-Show', 'Schedule Shock', 'Behavior'],
+    Severity: ['Low', 'Medium', 'High'],
+    RiskAction: ['None', 'Coaching Call', 'Manager Check-In', 'Written Warning'],
+    ResolutionStatus: ['Open', 'In Progress', 'Resolved', 'Closed-Exit'],
+    IssueType: ['Attendance', 'Behavior', 'Performance', 'Policy Violation'],
+    DecisionAction: ['Coaching', 'Written Warning', 'Termination', 'PIP', 'No Action'],
+    Outcome: ['Retained', 'Improvement', 'Pending', 'Exit'],
+    ReworkType: ['Coverage Scramble', 'Overtime Added', 'Dispatch Escalation', 'Other'],
+    ImpactLevel: ['Low', 'Medium', 'High'],
+  };
+  const DATA_TABLES = ['Hires', 'RiskLog', 'ManagerDecisions', 'ReworkEvents'];
+  const MILESTONES = [7, 30, 60, 90];
+
+  // Which screens each role can open, and what it may change.
+  const ROLES = {
+    Consultant: { views: ['exec', 'pilot', 'cohort', 'risk', 'manager', 'rework', 'money'], add: true, edit: true },
+    Admin: { views: ['exec', 'pilot', 'cohort', 'risk', 'manager', 'rework', 'money'], add: true, edit: true },
+    Manager: { views: ['cohort', 'risk', 'rework'], add: true, edit: false },
+    Executive: { views: ['exec', 'cohort', 'money'], add: false, edit: false },
+  };
+  const ADD_VIEW = { Hires: 'cohort', RiskLog: 'risk', ManagerDecisions: 'manager', ReworkEvents: 'rework' };
+
+  function rows(columns, lines) {
+    return lines.map((line) => Object.fromEntries(columns.map((c, i) => [c, line[i]])));
+  }
+
+  // Days count from the pilot's start date (the first day is day 1). Every name and number is made up.
+  function seed() {
+    const hire = ['HireID', 'EmployeeName', 'Role', 'Station', 'HireDay', 'Manager', 'Source', 'Day7Status', 'Day30Status', 'Day60Status', 'Day90Status', 'ExitDay', 'ExitType', 'PreventableExit', 'ClientID'];
+    const risk = ['RiskID', 'EmployeeName', 'RiskType', 'TriggerDay', 'Severity', 'ActionTaken', 'ManagerOwner', 'ResolutionStatus', 'Notes', 'ClientID'];
+    const decision = ['DecisionID', 'Manager', 'IssueType', 'ActionTaken', 'DocumentationPresent', 'PolicyAligned', 'Outcome', 'Notes', 'ClientID'];
+    const rework = ['ReworkID', 'EventDay', 'Station', 'ReworkType', 'RootCause', 'LinkedEmployee', 'ImpactLevel', 'ImpactNotes', 'ClientID'];
+    const A = 'DEMO01', B = 'DEMO02', P = 'Pending';
+    const driver = (id, n, day, mgr, src, d7, d30, exit, type, prev) => [id, 'Driver ' + n, 'Shuttle Driver', 'Dallas', day, mgr, src, d7, d30, exit ? '' : P, exit ? '' : P, exit || null, type || '', prev ?? null, A];
+    const carer = (id, n, day, mgr, src, d7, d30, d60, exit, type, prev) => [id, 'Caregiver ' + n, 'Home Caregiver', 'Tampa', day, mgr, src, d7, d30, d60, exit ? '' : P, exit || null, type || '', prev ?? null, B];
+    return {
+      Clients: rows(['ClientID', 'ClientName', 'PilotStation', 'ControlStation', 'PilotStartDate', 'CurrentDay', 'AccentColor'], [
+        [A, 'Demo Shuttle Co.', 'Dallas', 'Orlando', '2026-01-05', 60, '#2b9b8f'],
+        [B, 'Sample Home Care', 'Tampa', 'Jacksonville', '2026-01-12', 84, '#5b5bd6'],
+      ]),
+      Users: rows(['Email', 'Name', 'Role', 'ClientID', 'Manager'], [
+        ['hr@demo-shuttle.example', 'HR Lead', 'Admin', A, ''],
+        ['mgr1@demo-shuttle.example', 'Mgr 1', 'Manager', A, 'Mgr 1'],
+        ['coo@demo-shuttle.example', 'COO', 'Executive', A, ''],
+        ['hr@sample-homecare.example', 'HR Lead', 'Admin', B, ''],
+        ['mgr4@sample-homecare.example', 'Mgr 4', 'Manager', B, 'Mgr 4'],
+        ['consultant@wsc-demo.example', 'Consultant', 'Consultant', '', ''],
+      ]),
+      ROI_Config: rows(['ClientID', 'AvgSalary', 'Multiplier', 'ReworkHigh', 'ReworkMed', 'ReworkLow', 'ConsultingFee'], [
+        [A, 40000, 1.5, 2500, 1200, 600, 8500],
+        [B, 34000, 1.5, 1800, 900, 400, 8500],
+      ]),
+      Hires: rows(hire, [
+        driver('H001', 'A', 1, 'Mgr 1', 'Indeed', 'Green', 'Green'),
+        driver('H002', 'B', 1, 'Mgr 1', 'Referral', 'No-Show', '', 3, 'No-Show', true),
+        driver('H003', 'C', 5, 'Mgr 2', 'Indeed', 'Green', 'Green'),
+        driver('H004', 'D', 8, 'Mgr 2', 'Agency', 'Yellow', '', 20, 'Resigned', true),
+        driver('H005', 'E', 10, 'Mgr 1', 'Indeed', 'Green', 'Green'),
+        driver('H006', 'F', 12, 'Mgr 1', 'Referral', 'Green', 'Green'),
+        driver('H007', 'G', 15, 'Mgr 2', 'Indeed', 'Green', 'Yellow'),
+        driver('H008', 'H', 18, 'Mgr 2', 'Walk-in', 'Green', 'At-Risk'),
+        driver('H009', 'I', 22, 'Mgr 1', 'Indeed', 'Green', 'At-Risk'),
+        driver('H010', 'J', 25, 'Mgr 1', 'Referral', 'Green', 'Green'),
+        carer('H011', 'A', 1, 'Mgr 3', 'Referral', 'Green', 'Green', 'Green'),
+        carer('H012', 'B', 1, 'Mgr 3', 'Indeed', 'Green', 'Yellow', 'Green'),
+        carer('H013', 'C', 3, 'Mgr 4', 'Agency', 'Yellow', 'Red', '', 38, 'Resigned', true),
+        carer('H014', 'D', 5, 'Mgr 3', 'Referral', 'Green', 'Green', 'Green'),
+        carer('H015', 'E', 6, 'Mgr 4', 'Indeed', 'Green', 'Green', 'Yellow'),
+        carer('H016', 'F', 8, 'Mgr 4', 'Agency', 'No-Show', '', '', 9, 'No-Show', false),
+        carer('H017', 'G', 10, 'Mgr 3', 'LinkedIn', 'Green', 'Green', 'Green'),
+        carer('H018', 'H', 12, 'Mgr 4', 'Indeed', 'Green', 'At-Risk', '', 58, 'Terminated', true),
+        carer('H019', 'I', 14, 'Mgr 3', 'Referral', 'Green', 'Green', 'Green'),
+        carer('H020', 'J', 16, 'Mgr 4', 'Walk-in', 'Green', 'Yellow', 'Green'),
+        carer('H021', 'K', 18, 'Mgr 3', 'Indeed', 'Green', 'Green', 'Green'),
+        carer('H022', 'L', 20, 'Mgr 4', 'Referral', 'Green', 'Green', 'Yellow'),
+      ]),
+      RiskLog: rows(risk, [
+        ['R001', 'Driver B', 'No-Show', 3, 'High', 'None', 'Mgr 1', 'Closed-Exit', 'Never arrived for third shift', A],
+        ['R002', 'Driver D', 'Schedule Shock', 17, 'Medium', 'Manager Check-In', 'Mgr 2', 'Closed-Exit', 'Expected day shifts only', A],
+        ['R003', 'Driver G', 'Attendance', 44, 'Medium', 'Coaching Call', 'Mgr 2', 'Resolved', 'Bus route changed, start time moved', A],
+        ['R004', 'Driver H', 'Attendance', 50, 'High', 'None', 'Mgr 2', 'Open', 'Three late starts in two weeks', A],
+        ['R005', 'Driver I', 'Dispatch Conflict', 55, 'Medium', 'Manager Check-In', 'Mgr 1', 'Open', 'Disputed a route assignment', A],
+        ['R006', 'Caregiver F', 'No-Show', 9, 'High', 'None', 'Mgr 4', 'Closed-Exit', 'Took another job', B],
+        ['R007', 'Caregiver C', 'Schedule Shock', 30, 'Medium', 'None', 'Mgr 4', 'Closed-Exit', 'Weekend shifts were not explained', B],
+        ['R008', 'Caregiver B', 'Attendance', 36, 'Medium', 'Coaching Call', 'Mgr 3', 'Resolved', 'Childcare gap, shift moved', B],
+        ['R009', 'Caregiver J', 'Schedule Shock', 44, 'Low', 'Manager Check-In', 'Mgr 4', 'Resolved', 'Travel time too long, clients swapped', B],
+        ['R010', 'Caregiver H', 'Behavior', 50, 'High', 'Written Warning', 'Mgr 4', 'Closed-Exit', 'Two client complaints', B],
+        ['R011', 'Caregiver E', 'Attendance', 68, 'Medium', 'Coaching Call', 'Mgr 4', 'Resolved', 'Back on schedule', B],
+        ['R012', 'Caregiver L', 'Attendance', 80, 'Medium', 'Coaching Call', 'Mgr 4', 'In Progress', 'Follow-up set for next week', B],
+      ]),
+      ManagerDecisions: rows(decision, [
+        ['D001', 'Mgr 1', 'Attendance', 'Coaching', true, true, 'Retained', '', A],
+        ['D002', 'Mgr 1', 'Behavior', 'Coaching', true, true, 'Improvement', '', A],
+        ['D003', 'Mgr 2', 'Attendance', 'Written Warning', false, false, 'Exit', 'Skipped the coaching step', A],
+        ['D004', 'Mgr 2', 'Attendance', 'Coaching', true, true, 'Retained', '', A],
+        ['D005', 'Mgr 2', 'Behavior', 'Written Warning', false, false, 'Pending', 'No paperwork on file', A],
+        ['D006', 'Mgr 3', 'Attendance', 'Coaching', true, true, 'Retained', '', B],
+        ['D007', 'Mgr 3', 'Performance', 'Coaching', true, true, 'Improvement', '', B],
+        ['D008', 'Mgr 4', 'Attendance', 'No Action', false, false, 'Exit', 'Warning signs were not logged in time', B],
+        ['D009', 'Mgr 4', 'Attendance', 'Coaching', true, true, 'Retained', '', B],
+        ['D010', 'Mgr 4', 'Behavior', 'Termination', false, false, 'Exit', 'Skipped the written warning', B],
+        ['D011', 'Mgr 4', 'Performance', 'PIP', true, true, 'Pending', '', B],
+      ]),
+      ReworkEvents: rows(rework, [
+        ['W001', 3, 'Dallas', 'Coverage Scramble', 'Unexpected no-show', 'Driver B', 'High', 'Two routes covered by a supervisor', A],
+        ['W002', 20, 'Dallas', 'Overtime Added', 'Sudden resignation', 'Driver D', 'Medium', 'Overtime for one week', A],
+        ['W003', 55, 'Dallas', 'Dispatch Escalation', 'Unresolved conflict', 'Driver I', 'Medium', 'Route reassigned mid-shift', A],
+        ['W004', 9, 'Tampa', 'Coverage Scramble', 'Unexpected no-show', 'Caregiver F', 'High', 'Three visits rescheduled', B],
+        ['W005', 38, 'Tampa', 'Overtime Added', 'Sudden resignation', 'Caregiver C', 'Medium', 'Overtime for two weeks', B],
+        ['W006', 58, 'Tampa', 'Coverage Scramble', 'Termination', 'Caregiver H', 'High', 'Weekend visits covered by the office', B],
+        ['W007', 80, 'Tampa', 'Other', 'Late start', 'Caregiver L', 'Low', 'One visit moved', B],
+      ]),
+    };
+  }
+
+  // ---------- who can see what ----------
+  const userByEmail = (db, email) => db.Users.find((u) => u.Email === email);
+
+  // Row-level security: the same rule the AppSheet security filters used.
+  // A consultant works in one client's workspace at a time. Managers also see only their own team.
+  function allowed(db, user, table, row) {
+    if (user.Role === 'Consultant') return true;
+    if (row.ClientID !== user.ClientID) return false;
+    if (user.Role !== 'Manager') return true;
+    if (table === 'Hires' || table === 'ManagerDecisions') return row.Manager === user.Manager;
+    if (table === 'RiskLog') return row.ManagerOwner === user.Manager;
+    const linked = db.Hires.find((h) => h.ClientID === row.ClientID && h.EmployeeName === row.LinkedEmployee);
+    return Boolean(linked) && linked.Manager === user.Manager;
+  }
+
+  const workspaceOf = (user, workspace) => (user.Role === 'Consultant' ? workspace || 'DEMO01' : user.ClientID);
+
+  function load(db, user, workspace) {
+    const id = workspaceOf(user, workspace);
+    const out = { client: db.Clients.find((c) => c.ClientID === id), config: db.ROI_Config.find((c) => c.ClientID === id) };
+    for (const table of DATA_TABLES) out[table] = db[table].filter((r) => r.ClientID === id && allowed(db, user, table, r));
+    return out;
+  }
+
+  function reach(db, user) {
+    return DATA_TABLES.map((table) => ({ table, seen: ROLES[user.Role].views.includes(ADD_VIEW[table]) || user.Role === 'Executive' ? db[table].filter((r) => allowed(db, user, table, r)).length : 0, total: db[table].length }));
+  }
+
+  // ---------- math ----------
+  const share = (part, whole) => (whole ? part / whole : null);
+  const isOpen = (r) => r.ResolutionStatus === 'Open' || r.ResolutionStatus === 'In Progress';
+
+  // The two AppSheet virtual columns, kept as they were.
+  function riskScore(r) {
+    return (r.RiskType === 'Attendance' ? 20 : 0) + (r.Severity === 'High' ? 25 : 0) + (r.ActionTaken === 'None' ? 20 : 0) + (r.ResolutionStatus === 'Open' ? 25 : 0);
+  }
+  const riskTier = (score) => (score >= 70 ? 'High' : score >= 40 ? 'Medium' : 'Low');
+
+  // Of the hires who started long enough ago, how many were still here at each check-in?
+  function survival(data) {
+    return [0, ...MILESTONES].map((day) => {
+      const reached = data.Hires.filter((h) => data.client.CurrentDay - h.HireDay >= day);
+      const stayed = reached.filter((h) => !h.ExitDay || h.ExitDay - h.HireDay > day || day === 0);
+      return { day, reached: reached.length, stayed: stayed.length, rate: share(stayed.length, reached.length) };
+    });
+  }
+
+  function summary(data) {
+    const exits = data.Hires.filter((h) => h.ExitDay), open = data.RiskLog.filter(isOpen);
+    const aligned = data.ManagerDecisions.filter((d) => d.PolicyAligned).length;
+    return {
+      hired: data.Hires.length, active: data.Hires.length - exits.length, exits: exits.length,
+      preventable: exits.filter((h) => h.PreventableExit).length, openRisks: open.length,
+      overdue: open.filter((r) => data.client.CurrentDay - r.TriggerDay > 7),
+      exitRate: share(exits.length, data.Hires.length), staying: share(data.Hires.length - exits.length, data.Hires.length),
+      resolution: share(data.RiskLog.filter((r) => r.ResolutionStatus === 'Resolved').length, data.RiskLog.length),
+      consistency: share(aligned, data.ManagerDecisions.length), rework: data.ReworkEvents.length,
+    };
+  }
+
+  const reworkCost = (e, config) => config[{ High: 'ReworkHigh', Medium: 'ReworkMed', Low: 'ReworkLow' }[e.ImpactLevel]];
+
+  function money(data) {
+    const { config } = data, s = summary(data);
+    const perExit = config.AvgSalary * config.Multiplier;
+    const here = new Set(data.Hires.filter((h) => !h.ExitDay).map((h) => h.EmployeeName));
+    const kept = [...new Set(data.RiskLog.filter((r) => r.ResolutionStatus === 'Resolved' && here.has(r.EmployeeName)).map((r) => r.EmployeeName))];
+    const rework = data.ReworkEvents.reduce((sum, e) => sum + reworkCost(e, config), 0);
+    const saved = kept.length * perExit;
+    return { perExit, churn: s.exits * perExit, rework, kept, saved, fee: config.ConsultingFee, net: saved - config.ConsultingFee };
+  }
+
+  function groupBy(list, key, test) {
+    const groups = new Map();
+    for (const row of list) {
+      const g = groups.get(row[key]) || { name: row[key], total: 0, hits: 0 };
+      g.total += 1;
+      g.hits += test && test(row) ? 1 : 0;
+      groups.set(row[key], g);
+    }
+    return [...groups.values()].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+  }
+
+  function checkInsDue(data, within = 10) {
+    const today = data.client.CurrentDay;
+    return data.Hires.filter((h) => !h.ExitDay).map((h) => {
+      const milestone = MILESTONES.find((m) => today - h.HireDay < m);
+      return { name: h.EmployeeName, manager: h.Manager, milestone, inDays: milestone === undefined ? null : milestone - (today - h.HireDay) };
+    }).filter((c) => c.inDays !== null && c.inDays <= within).sort((a, b) => a.inDays - b.inDays);
+  }
+
+  // ---------- changes ----------
+  const REQUIRED = {
+    Hires: { EmployeeName: null, HireDay: 'day', Manager: null, Source: 'Source' },
+    RiskLog: { EmployeeName: 'hire', RiskType: 'RiskType', Severity: 'Severity', ActionTaken: 'RiskAction' },
+    ManagerDecisions: { Manager: 'manager', IssueType: 'IssueType', ActionTaken: 'DecisionAction', Outcome: 'Outcome' },
+    ReworkEvents: { LinkedEmployee: 'hire', ReworkType: 'ReworkType', ImpactLevel: 'ImpactLevel' },
+  };
+  const ID = { Hires: ['HireID', 'H'], RiskLog: ['RiskID', 'R'], ManagerDecisions: ['DecisionID', 'D'], ReworkEvents: ['ReworkID', 'W'] };
+
+  function add(db, user, workspace, table, form) {
+    const role = ROLES[user.Role];
+    if (!role.add || !role.views.includes(ADD_VIEW[table])) throw new Error('This login can only read here.');
+    const data = load(db, user, workspace), today = data.client.CurrentDay, row = {};
+    for (const [field, rule] of Object.entries(REQUIRED[table])) {
+      const value = String(form[field] ?? '').trim().slice(0, 60);
+      if (!value) throw new Error('Please fill in every field.');
+      if (OPTIONS[rule] && !OPTIONS[rule].includes(value)) throw new Error(`"${value}" isn't one of the choices.`);
+      if (rule === 'hire' && !data.Hires.some((h) => h.EmployeeName === value)) throw new Error("That person isn't on this login's list.");
+      if (rule === 'manager' && !data.Hires.some((h) => h.Manager === value)) throw new Error("That manager isn't in this workspace.");
+      row[field] = value;
+    }
+    const hire = data.Hires.find((h) => h.EmployeeName === (row.EmployeeName || row.LinkedEmployee));
+    if (table === 'Hires') {
+      const day = Number(row.HireDay);
+      if (!Number.isInteger(day) || day < 1 || day > today) throw new Error(`Start day must be between 1 and ${today}.`);
+      if (data.Hires.some((h) => h.EmployeeName.toLowerCase() === row.EmployeeName.toLowerCase())) throw new Error('That name is already on the list.');
+      if (user.Role === 'Manager') row.Manager = user.Manager;
+      const any = db.Hires.find((h) => h.ClientID === data.client.ClientID);
+      Object.assign(row, { HireDay: day, Role: any.Role, Station: data.client.PilotStation, ExitDay: null, ExitType: '', PreventableExit: null });
+      for (const m of MILESTONES) row[`Day${m}Status`] = 'Pending';
+    } else if (table === 'RiskLog') {
+      Object.assign(row, { TriggerDay: today, ManagerOwner: hire.Manager, ResolutionStatus: 'Open', Notes: String(form.Notes ?? '').trim().slice(0, 120) });
+    } else if (table === 'ManagerDecisions') {
+      Object.assign(row, { DocumentationPresent: Boolean(form.DocumentationPresent), PolicyAligned: Boolean(form.PolicyAligned), Notes: String(form.Notes ?? '').trim().slice(0, 120) });
+    } else {
+      Object.assign(row, { EventDay: today, Station: data.client.PilotStation, RootCause: String(form.RootCause ?? '').trim().slice(0, 60) || 'Not recorded', ImpactNotes: '' });
+    }
+    const [key, letter] = ID[table];
+    row[key] = letter + String(Math.max(...db[table].map((r) => Number(r[key].slice(1)))) + 1).padStart(3, '0');
+    row.ClientID = data.client.ClientID; // always from the login, never from the form
+    db[table].push(row);
+    return row;
+  }
+
+  function setRiskStatus(db, user, riskId, status) {
+    const risk = db.RiskLog.find((r) => r.RiskID === riskId);
+    if (!ROLES[user.Role].edit || !risk || !allowed(db, user, 'RiskLog', risk)) throw new Error("This login can't change that risk.");
+    if (!OPTIONS.ResolutionStatus.includes(status)) throw new Error('Unknown status.');
+    risk.ResolutionStatus = status;
+    return risk;
+  }
+
+  function setConfig(db, user, workspace, field, value) {
+    const config = db.ROI_Config.find((c) => c.ClientID === workspaceOf(user, workspace)), n = Number(value);
+    if (!ROLES[user.Role].edit) throw new Error('This login can only read here.');
+    if (!(field in config) || field === 'ClientID') throw new Error('Unknown setting.');
+    if (String(value).trim() === '' || !Number.isFinite(n) || n < 0 || n > 1e7) throw new Error('Enter a number of zero or more.');
+    config[field] = n;
+    return config;
+  }
+
+  // Automation 1 in the original: a new high-severity open risk emails the manager who owns it.
+  const highRiskAlert = (risk) => risk.Severity === 'High' && risk.ResolutionStatus === 'Open';
+
+  function toCSV(list) {
+    const columns = Object.keys(list[0] || {});
+    const cell = (v) => {
+      let text = v === null || v === undefined ? '' : String(v);
+      if (/^[=+\-@\t\r]/.test(text)) text = "'" + text; // stop a spreadsheet from running it as a formula
+      return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+    };
+    return [columns, ...list.map((r) => columns.map((c) => r[c]))].map((line) => line.map(cell).join(',')).join('\r\n');
+  }
+
+  function dateOf(client, day) {
+    const d = new Date(client.PilotStartDate + 'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate() + day - 1);
+    return d;
+  }
+
+  return { OPTIONS, ROLES, DATA_TABLES, MILESTONES, ADD_VIEW, seed, userByEmail, allowed, workspaceOf, load, reach, riskScore, riskTier, isOpen, survival, summary, reworkCost, money, groupBy, checkInsDue, add, setRiskStatus, setConfig, highRiskAlert, toCSV, dateOf };
+})();
+if (typeof module !== 'undefined') module.exports = WSC;
+// WSC Hub demo: the screens. All data rules and math live in logic.js.
+(() => {
+  const KEY = 'wsc-hub-demo-1';
+  const isPhone = new URLSearchParams(location.search).has('phone');
+  const $ = (id) => document.getElementById(id);
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const pct = (x) => (x === null ? '–' : Math.round(x * 100) + '%');
+  const usd = (n) => (n < 0 ? '−$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US');
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+  const ICONS = {
+    exec: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="m12 17 4-5"/>', pilot: '<path d="M6 21V4h12l-3 4 3 4H6"/>',
+    cohort: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-5.6 6-5.6s6 2 6 5.6"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.8M17.5 14.8c2.2.7 3.5 2.5 3.5 5.2"/>',
+    risk: '<path d="M12 4 2.8 20h18.4z"/><path d="M12 10v4.5M12 17.3v.1"/>', manager: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.8 13l2.3 2.3 4.2-4.6"/>',
+    rework: '<path d="M20 11a8 8 0 0 0-14.5-3.5L4 9M4 4v5h5M4 13a8 8 0 0 0 14.5 3.5L20 15M20 20v-5h-5"/>', money: '<path d="M12 3v18M16.5 7.2C15.5 6 14 5.5 12 5.5c-2.5 0-4.3 1.2-4.3 3.1 0 4.3 9 2.2 9 6.7 0 2-2 3.2-4.7 3.2-2.2 0-4-.7-5-2.1"/>',
+    build: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.1"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>', down: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>', print: '<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><rect x="7" y="14" width="10" height="7"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+  };
+  const icon = (name) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+
+  const VIEWS = {
+    exec: ['Executive View', 'The one page a leader needs: what turnover costs, and what needs a decision.'],
+    pilot: ['Pilot Control', 'Where the 90-day pilot stands, and which check-ins are coming up.'],
+    cohort: ['Cohort Tracker', 'Every new hire, checked at day 7, 30, 60 and 90.'],
+    risk: ['Risk Log', 'Early warning signs, who owns them, and whether they got fixed.'],
+    manager: ['Manager Decisions', 'Are managers following the same policy? This shows where they differ.'],
+    rework: ['Rework Tracker', 'The disruption each exit causes: overtime, scrambles, escalations.'],
+    money: ['Financial Impact', 'The same data, in dollars.'],
+    build: ["How it's built", 'The problem, the tables, the rules, and what I would change.'],
+  };
+  const NAV = [['Command', ['exec', 'pilot']], ['Trackers', ['cohort', 'risk', 'manager', 'rework']], ['Results', ['money']], ['About', ['build']]];
+  const ROLE_NOTE = {
+    Admin: 'Sees every screen for one client, and can edit.', Manager: 'Sees only their own team on three screens. Can add records, not change them.',
+    Executive: 'Read-only. Sees results, people and money.', Consultant: 'Runs every client, one workspace at a time.',
+  };
+
+  // ---------- state: kept for this browser tab only ----------
+  let state;
+  function fresh() { return { db: WSC.seed(), email: 'hr@demo-shuttle.example', workspace: 'DEMO01', cohort: 'All', risk: 'Open', tips: true }; }
+  function restore() {
+    try { const saved = JSON.parse(sessionStorage.getItem(KEY)); if (saved && WSC.userByEmail(saved.db, saved.email)) return saved; } catch (e) { /* storage is blocked: start fresh */ }
+    return fresh();
+  }
+  function save() { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* the demo still works without it */ } }
+  const user = () => WSC.userByEmail(state.db, state.email);
+  const data = () => WSC.load(state.db, user(), state.workspace);
+  const role = () => WSC.ROLES[user().Role];
+  const canOpen = (v) => v === 'build' || role().views.includes(v);
+  function view() { const v = location.hash.slice(1); return VIEWS[v] && canOpen(v) ? v : role().views[0]; }
+
+  // ---------- pieces ----------
+  const TONE = { Green: 'good', Yellow: 'warn', 'At-Risk': 'warn', Red: 'bad', 'No-Show': 'bad', Pending: 'idle', High: 'bad', Medium: 'warn', Low: 'idle', Open: 'bad', 'In Progress': 'warn', Resolved: 'good', 'Closed-Exit': 'idle', Retained: 'good', Improvement: 'good', Exit: 'bad' };
+  const MARK = { good: '✓', warn: '!', bad: '✕', idle: '–' };
+  const pill = (text, tone = TONE[text] || 'idle') => `<span class="pill ${tone}"><i aria-hidden="true">${MARK[tone]}</i>${esc(text)}</span>`;
+  const yesNo = (v) => (v === null ? '–' : pill(v ? 'Yes' : 'No', v ? 'good' : 'bad'));
+  const card = (title, body, extra = '') => `<section class="card"><div class="card-h"><h2>${title}</h2>${extra}</div>${body}</section>`;
+  const stat = (label, value, note, badge = '') => `<div class="stat"><div class="k">${label}</div><div class="v">${value}</div><div class="n">${note}</div>${badge}</div>`;
+  const button = (action, label, ic, kind = '') => `<button type="button" class="btn ${kind}" data-do="${action}">${ic ? icon(ic) : ''}${label}</button>`;
+  const addButton = (table, label) => (role().add ? button('add:' + table, label, 'plus', 'main') : '');
+
+  function table(columns, list, empty) {
+    if (!list.length) return `<p class="empty">${empty}</p>`;
+    return `<div class="scroll"><table><thead><tr>${columns.map((c) => `<th${c[2] ? ' class="num"' : ''}>${c[0]}</th>`).join('')}</tr></thead><tbody>${
+      list.map((r) => `<tr>${columns.map((c) => `<td data-label="${c[0]}"${c[2] ? ' class="num"' : ''}>${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+  function bars(items, max, empty) {
+    if (!items.length) return `<p class="empty">${empty}</p>`;
+    return `<div class="bars">${items.map((b) => `<div class="bar"><div class="bl">${esc(b.name)}</div><div class="bt"><div class="bf ${b.tone || ''}" style="width:${b.value ? Math.max(1, 100 * b.value / max) : 0}%"></div></div><div class="bv">${esc(b.label)}</div></div>`).join('')}</div>`;
+  }
+  function target(rate, goal) {
+    if (rate === null) return pill('No data yet', 'idle');
+    return rate >= goal ? pill('On target', 'good') : rate >= goal - 0.1 ? pill('Close', 'warn') : pill('Off target', 'bad');
+  }
+  const day = (client, n) => `${WSC.dateOf(client, n).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })} <span class="sub">day ${n}</span>`;
+
+  function survivalChart(d) {
+    const cols = WSC.survival(d).map((s) => {
+      const label = s.day ? 'Day ' + s.day : 'Start';
+      return s.rate === null
+        ? `<div class="col"><div class="cv none">Not yet</div><div class="ct"></div><div class="cl">${label}</div></div>`
+        : `<div class="col" title="${s.stayed} of ${s.reached} still here"><div class="cv">${pct(s.rate)}</div><div class="ct"><div class="cf" style="height:${100 * s.rate}%"></div></div><div class="cl">${label}</div></div>`;
+    });
+    return `<div class="cols" role="img" aria-label="Share of hires still here at each check-in">${cols.join('')}</div><p class="note">Share of hires still here at each check-in. Counts only people who started long enough ago.</p>`;
+  }
+
+  // ---------- screens ----------
+  const SCREENS = {
+    exec(d) {
+      const s = WSC.summary(d), m = WSC.money(d), due = WSC.checkInsDue(d);
+      const todo = [
+        ...s.overdue.map((r) => [pill('Overdue', 'bad'), `<b>${esc(r.EmployeeName)}</b>: ${esc(r.RiskType.toLowerCase())} risk open for ${d.client.CurrentDay - r.TriggerDay} days. Owner: ${esc(r.ManagerOwner)}.`]),
+        ...WSC.groupBy(d.ManagerDecisions, 'Manager', (x) => !x.PolicyAligned).filter((g) => g.hits).map((g) => [pill('Policy', 'warn'), `<b>${esc(g.name)}</b>: ${g.hits} of ${plural(g.total, 'decision')} went against policy.`]),
+        ...due.slice(0, 3).map((c) => [pill('Coming up', 'idle'), `<b>${esc(c.name)}</b>: day ${c.milestone} check-in in ${plural(c.inDays, 'day')}. Owner: ${esc(c.manager)}.`]),
+      ];
+      const types = WSC.groupBy(d.RiskLog, 'RiskType', WSC.isOpen);
+      return `<div class="money">
+          ${stat('Cost of early exits', usd(m.churn), `${plural(s.exits, 'exit')} × ${usd(m.perExit)} to replace each`)}
+          ${stat('Cost of disruption', usd(m.rework), `${plural(s.rework, 'event')}: overtime, scrambles`)}
+          ${stat('Estimated savings', usd(m.saved), `${plural(m.kept.length, 'person').replace('persons', 'people')} kept after a risk was fixed`)}
+          ${stat('Savings minus fee', usd(m.net), `After a ${usd(m.fee)} fee`)}
+        </div>
+        <div class="stats">
+          ${stat('Still on the team', pct(s.staying), `${s.active} of ${s.hired} hires. Goal: 85%`, target(s.staying, 0.85))}
+          ${stat('Risks resolved', pct(s.resolution), `${plural(s.openRisks, 'risk')} still open. Goal: 80%`, target(s.resolution, 0.8))}
+          ${stat('Decisions on policy', pct(s.consistency), 'Across all managers. Goal: 90%', target(s.consistency, 0.9))}
+          ${stat('Preventable exits', s.preventable, `Out of ${plural(s.exits, 'exit')}. Goal: 0`, s.preventable ? pill('Off target', 'bad') : pill('On target', 'good'))}
+        </div>
+        ${card('Needs attention', todo.length ? `<ul class="todo">${todo.map((t) => `<li>${t[0]}<span>${t[1]}</span></li>`).join('')}</ul>` : '<p class="empty">Nothing needs a decision today.</p>')}
+        <div class="two">
+          ${card('Who stays', survivalChart(d))}
+          ${card('Warning signs by type', bars(types.map((t) => ({ name: t.name, value: t.total, label: t.hits ? `${t.total} (${t.hits} open)` : String(t.total) })), Math.max(...types.map((t) => t.total), 1), 'No risks logged yet.'))}
+        </div>`;
+    },
+
+    pilot(d) {
+      const today = d.client.CurrentDay, due = WSC.checkInsDue(d, 30);
+      const steps = [[1, 14, 'Scope and baseline', 'Agree on the goal and set up the tracker'], [15, 28, 'First hires checked', 'Day 7 check-ins'], [29, 42, 'Day 30 check-ins', 'Fix the risks that show up early'], [43, 63, 'Day 60 milestone', 'Midpoint review with leadership'], [64, 90, 'Day 90 report', 'Who stayed, what it saved, what to do next']];
+      return `<div class="stats">
+          ${stat('Today', `Day ${today}`, `of 90. Started ${WSC.dateOf(d.client, 1).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}`)}
+          ${stat('Pilot station', esc(d.client.PilotStation), 'Where the new process runs')}
+          ${stat('Control station', esc(d.client.ControlStation), 'No changes there, for comparison')}
+          ${stat('Hires tracked', d.Hires.length, `${d.Hires.filter((h) => !h.ExitDay).length} still on the team`)}
+        </div>
+        <div class="two">
+          ${card('Timeline', `<ol class="line">${steps.map(([a, b, t, n]) => { const now = today >= a && today <= b, done = today > b; return `<li class="${now ? 'now' : done ? 'done' : ''}"><div class="when">Days ${a}–${b}${now ? ' · now' : done ? ' · done' : ''}</div><b>${t}</b><span>${n}</span></li>`; }).join('')}</ol>`)}
+          ${card('Check-ins due in the next 30 days', table([['Who', (c) => `<b>${esc(c.name)}</b>`], ['Check-in', (c) => `Day ${c.milestone}`], ['Due in', (c) => plural(c.inDays, 'day')], ['Owner', (c) => esc(c.manager)]], due, 'No check-ins due.'))}
+        </div>`;
+    },
+
+    cohort(d) {
+      const tests = { All: () => true, Active: (h) => !h.ExitDay, 'At risk': (h) => !h.ExitDay && d.RiskLog.some((r) => r.EmployeeName === h.EmployeeName && WSC.isOpen(r)), Left: (h) => h.ExitDay };
+      const list = d.Hires.filter(tests[state.cohort] || tests.All), sources = WSC.groupBy(d.Hires, 'Source', (h) => !h.ExitDay);
+      const status = (m) => (h) => (h[`Day${m}Status`] ? pill(h[`Day${m}Status`]) : '<span class="sub">left</span>');
+      return `<div class="tools"><div class="chips" role="group" aria-label="Filter hires">${Object.keys(tests).map((t) => `<button type="button" class="chip" aria-pressed="${t === state.cohort}" data-do="cohort:${t}">${t} <b>${d.Hires.filter(tests[t]).length}</b></button>`).join('')}</div>
+          <div class="acts">${button('csv:Hires', 'CSV', 'down')}${addButton('Hires', 'Add hire')}</div></div>
+        ${card('New hires', table([['Employee', (h) => `<b>${esc(h.EmployeeName)}</b><span class="sub">${esc(h.Role)}</span>`], ['Started', (h) => day(d.client, h.HireDay)], ['Manager', (h) => esc(h.Manager)], ['Source', (h) => esc(h.Source)], ['Day 7', status(7)], ['Day 30', status(30)], ['Day 60', status(60)], ['Day 90', status(90)], ['Left', (h) => (h.ExitDay ? `${day(d.client, h.ExitDay)}<span class="sub">${esc(h.ExitType)}${h.PreventableExit ? ', preventable' : ''}</span>` : '–')]], list, 'No hires match this filter.'))}
+        <div class="two">${card('Which source keeps people?', bars(sources.map((s) => ({ name: s.name, value: s.hits / s.total, label: `${s.hits} of ${s.total} stayed` })), 1, 'No hires yet.') + '<p class="note">These groups are small. One exit moves a bar a lot.</p>')}
+        ${card('Who stays', survivalChart(d))}</div>`;
+    },
+
+    risk(d) {
+      const s = WSC.summary(d), list = d.RiskLog.filter((r) => state.risk === 'All' || WSC.isOpen(r)).map((r) => ({ ...r, score: WSC.riskScore(r) })).sort((a, b) => b.score - a.score);
+      const change = (r) => (role().edit ? `<select data-risk="${esc(r.RiskID)}" aria-label="Status for ${esc(r.EmployeeName)}, ${esc(r.RiskID)}">${WSC.OPTIONS.ResolutionStatus.map((o) => `<option${o === r.ResolutionStatus ? ' selected' : ''}>${o}</option>`).join('')}</select>` : pill(r.ResolutionStatus));
+      return `${s.overdue.length ? `<div class="alert"><b>${plural(s.overdue.length, 'risk')} open for more than 7 days.</b> ${s.overdue.map((r) => `${esc(r.EmployeeName)} (${esc(r.ManagerOwner)})`).join(', ')}</div>` : ''}
+        <div class="tools"><div class="chips" role="group" aria-label="Filter risks">${['Open', 'All'].map((t) => `<button type="button" class="chip" aria-pressed="${t === state.risk}" data-do="risk:${t}">${t} <b>${t === 'All' ? d.RiskLog.length : s.openRisks}</b></button>`).join('')}</div>
+          <div class="acts">${button('csv:RiskLog', 'CSV', 'down')}${addButton('RiskLog', 'Log a risk')}</div></div>
+        ${card(state.risk === 'All' ? 'All risks' : 'Open risks', table([['Employee', (r) => `<b>${esc(r.EmployeeName)}</b><span class="sub">${esc(r.Notes)}</span>`], ['Risk', (r) => esc(r.RiskType)], ['Flagged', (r) => day(d.client, r.TriggerDay)], ['Severity', (r) => pill(r.Severity)], ['Action so far', (r) => esc(r.ActionTaken)], ['Owner', (r) => esc(r.ManagerOwner)], ['Score', (r) => `${r.score} <span class="sub">${WSC.riskTier(r.score)}</span>`, 1], ['Status', change]], list, 'No open risks.'))}
+        <p class="note">The score adds points: attendance issue 20, high severity 25, no action yet 20, still open 25. At 70 or more it's high.</p>`;
+    },
+
+    manager(d) {
+      const by = WSC.groupBy(d.ManagerDecisions, 'Manager', (x) => x.PolicyAligned), acts = WSC.groupBy(d.ManagerDecisions, 'ActionTaken');
+      return `<div class="tools"><span></span><div class="acts">${addButton('ManagerDecisions', 'Log a decision')}</div></div>
+        <div class="two">
+          ${card('Decisions that followed policy', bars(by.map((g) => ({ name: g.name, value: g.hits / g.total, label: `${pct(g.hits / g.total)} (${g.hits} of ${g.total})` })), 1, 'No decisions yet.') + '<p class="note">Goal: 90%. A low score is a reason to ask what happened, not a verdict.</p>')}
+          ${card('What managers did', bars(acts.map((g) => ({ name: g.name, value: g.total, label: String(g.total) })), Math.max(...acts.map((g) => g.total), 1), 'No decisions yet.'))}
+        </div>
+        ${card('All decisions', table([['Manager', (r) => `<b>${esc(r.Manager)}</b>`], ['Issue', (r) => esc(r.IssueType)], ['Action', (r) => esc(r.ActionTaken)], ['Paperwork', (r) => yesNo(r.DocumentationPresent)], ['On policy', (r) => yesNo(r.PolicyAligned)], ['Outcome', (r) => pill(r.Outcome)], ['Note', (r) => esc(r.Notes) || '–']], d.ManagerDecisions, 'No decisions yet.'))}`;
+    },
+
+    rework(d) {
+      const m = WSC.money(d), left = new Set(d.Hires.filter((h) => h.ExitDay).map((h) => h.EmployeeName));
+      return `<div class="tools"><span></span><div class="acts">${addButton('ReworkEvents', 'Log an event')}</div></div>
+        <div class="stats three">
+          ${stat('Events', d.ReworkEvents.length, 'Since the pilot started')}
+          ${stat('Estimated cost', usd(m.rework), 'Set by impact level')}
+          ${stat('Tied to someone who left', `${d.ReworkEvents.filter((e) => left.has(e.LinkedEmployee)).length} of ${d.ReworkEvents.length}`, 'The rest are tied to people still here')}
+        </div>
+        ${card('Disruptions', table([['When', (e) => day(d.client, e.EventDay)], ['What happened', (e) => `<b>${esc(e.ReworkType)}</b><span class="sub">${esc(e.ImpactNotes)}</span>`], ['Cause', (e) => esc(e.RootCause)], ['Linked to', (e) => esc(e.LinkedEmployee)], ['Impact', (e) => pill(e.ImpactLevel)], ['Cost', (e) => usd(WSC.reworkCost(e, d.config)), 1]], d.ReworkEvents, 'No events yet.'))}`;
+    },
+
+    money(d) {
+      const m = WSC.money(d), top = Math.max(m.churn, m.rework, m.saved, m.fee, 1);
+      const field = (name, label) => `<label>${label}<input type="number" min="0" step="any" data-config="${name}" value="${d.config[name]}"${role().edit ? '' : ' disabled'}></label>`;
+      return `<div class="print-only"><b>${esc(d.client.ClientName)}</b>: 90-day pilot, day ${d.client.CurrentDay}. Sample report with made-up data.</div>
+        <div class="hero"><div><div class="k">Estimated savings minus the fee</div><div class="big">${usd(m.net)}</div><p>${m.kept.length ? `${esc(m.kept.join(', '))} had a risk flagged, fixed, and stayed.` : 'No flagged risk has been resolved yet.'}</p></div>${button('print', 'Print one-pager', 'print')}</div>
+        <div class="two">
+          ${card('Cost and savings', bars([{ name: 'Cost of exits', value: m.churn, label: usd(m.churn), tone: 'cost' }, { name: 'Cost of disruption', value: m.rework, label: usd(m.rework), tone: 'cost' }, { name: 'Estimated savings', value: m.saved, label: usd(m.saved) }, { name: 'Consulting fee', value: m.fee, label: usd(m.fee), tone: 'cost' }], top))}
+          <div class="no-print">${card('Settings for this client', `<div class="config">${field('AvgSalary', 'Average salary ($)')}${field('Multiplier', 'Replacement cost, × salary')}${field('ReworkHigh', 'High-impact event ($)')}${field('ReworkMed', 'Medium-impact event ($)')}${field('ReworkLow', 'Low-impact event ($)')}${field('ConsultingFee', 'Consulting fee ($)')}</div><p class="note">${role().edit ? 'Change a number and every dollar figure updates.' : 'This login can read these but not change them.'}</p>`)}</div>
+        </div>
+        ${card('What each exit cost', table([['Employee', (h) => `<b>${esc(h.EmployeeName)}</b>`], ['Left', (h) => day(d.client, h.ExitDay)], ['How', (h) => esc(h.ExitType)], ['Preventable', (h) => (h.PreventableExit ? pill('Yes', 'warn') : pill('No', 'idle'))], ['Estimated cost', () => usd(m.perExit), 1]], d.Hires.filter((h) => h.ExitDay), 'Nobody has left.'))}
+        <div class="caveat"><b>How solid is the savings number?</b> It's an estimate, and a generous one. It assumes everyone whose risk was fixed would otherwise have left. Comparing against ${esc(d.client.ControlStation)}, the control station, would be stronger proof.</div>`;
+    },
+
+    build() {
+      const T = [['Hires', 'One row per new hire, with a status at day 7, 30, 60 and 90', 'HireID'], ['RiskLog', 'One row per warning sign, with an owner and a status', 'RiskID'], ['ManagerDecisions', 'What a manager did, and whether it followed policy', 'DecisionID'], ['ReworkEvents', 'Overtime, scrambles and escalations, tied to a person', 'ReworkID'], ['Clients', 'One row per client: name, stations, start date, color', 'ClientID'], ['Users', 'Who can sign in, their role, and their client', 'Email']];
+      const R = [['Consultant', 'Every client', 'All seven', 'Add and edit'], ['HR Lead (Admin)', 'Their client', 'All seven', 'Add and edit'], ['Manager', 'Their own team', 'Cohort, Risk, Rework', 'Add only'], ['Executive', 'Their client', 'Executive, Cohort, Financial', 'Read only']];
+      return `<div class="story">
+          <div><h3>The problem</h3><p>Companies can lose a lot of new hires in the first 90 days. The warning signs sit in texts, spreadsheets and managers' heads, so nobody sees the pattern or the cost.</p></div>
+          <div><h3>What I built</h3><p>WSC Hub, short for Workforce Stability Command. It tracks each new hire, flags risks early, checks that managers act the same way, and turns it all into dollars.</p></div>
+          <div><h3>How</h3><p>AppSheet on top of a Google Sheet. AppSheet's free plan includes phone apps and Google sign-in, so there was no software bill.</p></div>
+        </div>
+        ${card('The six tables', `<div class="tables">${T.map(([n, w, k]) => `<div><b>${n}</b><p>${w}</p><code>key: ${k}</code>${n === 'Clients' ? '' : '<code>link: ClientID</code>'}</div>`).join('')}</div><p class="note">Every row carries a ClientID. That one column is what lets many clients share one app. A small settings table for the dollar figures came later.</p>`)}
+        <div class="two">
+          ${card('Keeping clients apart', '<p>Each table has a security filter. It looks up who is signed in, finds their client, and returns only those rows.</p><pre>[ClientID] = LOOKUP(USEREMAIL(), "Users",\n                    "Email", "ClientID")</pre><p>Change who\'s signed in at the top of this page to see it work.</p>')}
+          ${card('Scoring a risk', '<p>Points add up, so the riskiest people rise to the top of the list.</p><pre>IF([RiskType] = "Attendance", 20, 0)\n+ IF([Severity] = "HIGH", 25, 0)\n+ IF([ActionTaken] = "None", 20, 0)\n+ IF([ResolutionStatus] = "Open", 25, 0)</pre><p>70 or more is high. 40 to 69 is medium.</p>')}
+        </div>
+        ${card('Who sees what', table([['Role', (r) => `<b>${r[0]}</b>`], ['Data', (r) => r[1]], ['Screens', (r) => r[2]], ['Can do', (r) => r[3]]], R))}
+        <div class="two">
+          ${card('Automations in the design', '<ul class="plain"><li><b>High risk alert:</b> emails the manager as soon as a high-severity risk is logged</li><li><b>7-day reminder:</b> nudges the owner of any risk still open</li><li><b>Weekly report:</b> sends the client a PDF every Monday</li><li><b>New hire notice:</b> tells the manager when the day 7 check-in is due</li></ul>')}
+          ${card('What I would change now', '<ul class="plain"><li><b>Settings per client.</b> The first version\'s cost settings had no ClientID, so a second client could have picked up the wrong salary. Fixed here.</li><li><b>Score medium risks too.</b> The formula only gives points for high severity, so a medium risk can look low.</li><li><b>Link by ID, not name.</b> Two people with the same name would collide.</li><li><b>One row per check-in,</b> instead of four status columns.</li><li><b>Prove savings with the control station,</b> not by assuming every fixed risk was a saved job.</li></ul>')}
+        </div>
+        <div class="caveat"><b>What's real on this page?</b> The tables, formulas, roles and screens follow the original project's files. The companies, people and numbers are made up. This copy is rebuilt in plain JavaScript so anyone can open it without a Google login. AppSheet filters rows on its servers. This copy only imitates that, because all of its sample data ships with the page.</div>`;
+    },
+  };
+
+  // ---------- drawing ----------
+  function render() {
+    const d = data(), v = view(), u = user();
+    document.documentElement.style.setProperty('--accent', d.client.AccentColor);
+    document.title = `${VIEWS[v][0]} · WSC Hub demo`;
+    const nav = (names) => names.map((n) => (canOpen(n)
+      ? `<a class="item${n === v ? ' on' : ''}" href="#${n}"${n === v ? ' aria-current="page"' : ''}>${icon(n)}<span>${VIEWS[n][0]}</span></a>`
+      : `<span class="item off" title="Hidden from this login">${icon('lock')}<span>${VIEWS[n][0]}</span></span>`)).join('');
+    $('nav').innerHTML = NAV.map(([label, names]) => `<div class="group"><div class="gl">${label}</div>${nav(names)}</div>`).join('');
+    $('badge').innerHTML = `<span>Active pilot</span><b>${esc(d.client.PilotStation)}</b><div class="prog"><i style="width:${100 * d.client.CurrentDay / 90}%"></i></div><span>Day ${d.client.CurrentDay} of 90</span>`;
+    $('client').textContent = d.client.ClientName;
+    $('title').textContent = VIEWS[v][0];
+    $('lead').textContent = VIEWS[v][1];
+    $('ws').hidden = u.Role !== 'Consultant';
+    $('workspace').value = d.client.ClientID;
+    $('who').value = u.Email;
+    const names = { Hires: 'hires', RiskLog: 'risks', ManagerDecisions: 'decisions', ReworkEvents: 'rework events' };
+    $('reach').innerHTML = `${icon('lock')}<span><b>${esc(ROLE_NOTE[u.Role])}</b> This login reaches ${WSC.reach(state.db, u).map((r) => `<b>${r.seen}</b> of ${r.total} ${names[r.table]}`).join(', ')}.</span>`;
+    $('tips').hidden = !state.tips || isPhone || v !== role().views[0];
+    $('view').innerHTML = SCREENS[v](d);
+  }
+  function go(change) { change(); save(); render(); }
+
+  let hide;
+  function toast(title, text) {
+    $('toast').innerHTML = `<b>${esc(title)}</b><span>${esc(text)}</span>`;
+    $('toast').classList.add('show');
+    clearTimeout(hide);
+    hide = setTimeout(() => $('toast').classList.remove('show'), 9000);
+  }
+
+  // ---------- forms ----------
+  const FORMS = {
+    Hires: ['Add a hire', (d) => [['EmployeeName', 'Name', 'text', 'Use a made-up name'], ['HireDay', `Start day (1 to ${d.client.CurrentDay})`, 'number', d.client.CurrentDay], ['Manager', 'Manager', [...new Set(d.Hires.map((h) => h.Manager))].sort()], ['Source', 'Found through', WSC.OPTIONS.Source]]],
+    RiskLog: ['Log a risk', (d) => [['EmployeeName', 'Who', d.Hires.filter((h) => !h.ExitDay).map((h) => h.EmployeeName)], ['RiskType', 'What kind', WSC.OPTIONS.RiskType], ['Severity', 'How serious', [...WSC.OPTIONS.Severity].reverse()], ['ActionTaken', 'Action so far', WSC.OPTIONS.RiskAction], ['Notes', 'Note (optional)', 'text', '']]],
+    ManagerDecisions: ['Log a decision', (d) => [['Manager', 'Manager', [...new Set(d.Hires.map((h) => h.Manager))].sort()], ['IssueType', 'Issue', WSC.OPTIONS.IssueType], ['ActionTaken', 'Action', WSC.OPTIONS.DecisionAction], ['Outcome', 'Outcome', WSC.OPTIONS.Outcome], ['DocumentationPresent', 'Paperwork on file', 'check'], ['PolicyAligned', 'Followed policy', 'check']]],
+    ReworkEvents: ['Log an event', (d) => [['LinkedEmployee', 'Linked to', d.Hires.map((h) => h.EmployeeName)], ['ReworkType', 'What happened', WSC.OPTIONS.ReworkType], ['ImpactLevel', 'Impact', [...WSC.OPTIONS.ImpactLevel].reverse()], ['RootCause', 'Cause (optional)', 'text', '']]],
+  };
+  function openForm(table) {
+    const [title, fields] = FORMS[table];
+    const input = ([name, label, kind, hint]) => {
+      if (kind === 'check') return `<label class="check"><input type="checkbox" name="${name}">${label}</label>`;
+      if (Array.isArray(kind)) return `<label>${label}<select name="${name}">${kind.map((o) => `<option>${esc(o)}</option>`).join('')}</select></label>`;
+      return `<label>${label}<input name="${name}" type="${kind}" ${kind === 'number' ? `value="${esc(hint)}"` : `maxlength="60" placeholder="${esc(hint)}"`} autocomplete="off"></label>`;
+    };
+    $('form').innerHTML = `<h2>${title}</h2>${fields(data()).map(input).join('')}<p class="err" id="err" role="alert"></p><div class="acts"><button type="button" class="btn" data-do="close">Cancel</button><button class="btn main">Save</button></div>`;
+    $('form').dataset.table = table;
+    $('sheet').showModal();
+  }
+  $('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = $('form').dataset.table;
+    try {
+      const row = WSC.add(state.db, user(), state.workspace, name, Object.fromEntries(new FormData($('form'))));
+      $('sheet').close();
+      go(() => {});
+      if (name === 'RiskLog' && WSC.highRiskAlert(row)) toast('High risk alert', `The app's automation would now email ${row.ManagerOwner}: "${row.EmployeeName} needs action within 48 hours."`);
+      else if (name === 'Hires') toast('Hire added', `The app's automation would now tell ${row.Manager} when the day 7 check-in is due.`);
+      else toast('Saved', 'Every screen that uses this record has been updated.');
+    } catch (error) { $('err').textContent = error.message; }
+  });
+
+  // ---------- events ----------
+  const ACTIONS = {
+    add: openForm, cohort: (t) => go(() => { state.cohort = t; }), risk: (t) => go(() => { state.risk = t; }),
+    close: () => $('sheet').close(), tips: () => go(() => { state.tips = false; }),
+    reset: () => { go(() => { state = fresh(); }); toast('Reset', 'The sample data is back to where it started.'); },
+    print: () => window.print(),
+    csv: (name) => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['﻿' + WSC.toCSV(data()[name])], { type: 'text/csv;charset=utf-8' }));
+      a.download = `wsc-hub-demo-${name.toLowerCase()}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    },
+    phone: () => { save(); $('frame').src = `${location.pathname}?phone=1#${view()}`; $('phone').showModal(); },
+    hang: () => $('phone').close(),
+  };
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-do]');
+    if (!el) { if (e.target.tagName === 'DIALOG') e.target.close(); return; }
+    const [name, ...rest] = el.dataset.do.split(':');
+    ACTIONS[name](rest.join(':'));
+  });
+  $('phone').addEventListener('close', () => { $('frame').src = 'about:blank'; state = restore(); render(); });
+  document.addEventListener('change', (e) => {
+    const el = e.target;
+    if (el.id === 'who') return go(() => { state.email = el.value; });
+    if (el.id === 'workspace') return go(() => { state.workspace = el.value; });
+    const fail = (error) => { render(); toast('Not saved', error.message); };
+    if (el.dataset.risk) {
+      try { const r = WSC.setRiskStatus(state.db, user(), el.dataset.risk, el.value); go(() => {}); toast('Saved', `${r.EmployeeName}'s risk is now "${r.ResolutionStatus}". The dashboards and dollar figures have been updated.`); } catch (error) { fail(error); }
+    } else if (el.dataset.config) {
+      try { const name = el.dataset.config; WSC.setConfig(state.db, user(), state.workspace, name, el.value); go(() => {}); document.querySelector(`[data-config="${name}"]`).focus(); } catch (error) { fail(error); }
+    }
+  });
+  window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+
+  state = restore();
+  document.documentElement.classList.toggle('in-phone', isPhone);
+  $('who').innerHTML = ['DEMO01', 'DEMO02', ''].map((id) => `<optgroup label="${esc(id ? state.db.Clients.find((c) => c.ClientID === id).ClientName : 'Consulting team')}">${state.db.Users.filter((u) => u.ClientID === id).map((u) => `<option value="${esc(u.Email)}">${esc(u.Name)}</option>`).join('')}</optgroup>`).join('');
+  $('workspace').innerHTML = state.db.Clients.map((c) => `<option value="${c.ClientID}">${esc(c.ClientName)}</option>`).join('');
+  render();
+})();
+</script>
+</body>
+</html>
