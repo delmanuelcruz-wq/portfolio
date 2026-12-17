@@ -164,6 +164,16 @@ section{padding:clamp(70px,11vh,120px) 0 0;scroll-margin-top:72px;position:relat
 .anime-banner .ab-score{font-family:var(--serif);font-size:2.6rem;font-weight:600;color:#fff;letter-spacing:.02em}
 .anime-banner .ab-score span{color:#ff8fb5}
 .anime-banner .ab-title{font-family:var(--mono);font-size:.74rem;letter-spacing:.4em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+.feature.stacked .banner-wrap.med-banner{background:radial-gradient(700px 280px at 85% 12%,rgba(194,65,12,.42),transparent 60%),linear-gradient(160deg,#071627,#173b8f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center}
+.med-banner .md-eyebrow{font-family:var(--mono);font-size:.62rem;letter-spacing:.22em;color:rgba(255,255,255,.7)}
+.med-banner .md-score{font-family:var(--serif);font-size:2.6rem;font-weight:600;color:#fff;letter-spacing:.02em}
+.med-banner .md-score span{color:#ffb385}
+.med-banner .md-title{font-family:var(--mono);font-size:.74rem;letter-spacing:.4em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+.feature.stacked .banner-wrap.wsc-banner{background:radial-gradient(700px 280px at 85% 12%,rgba(43,155,143,.5),transparent 60%),linear-gradient(160deg,#0d161c,#1d6a62);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center}
+.wsc-banner .ws-eyebrow{font-family:var(--mono);font-size:.62rem;letter-spacing:.22em;color:rgba(255,255,255,.75)}
+.wsc-banner .ws-score{font-family:var(--serif);font-size:2.6rem;font-weight:600;color:#fff;letter-spacing:.02em}
+.wsc-banner .ws-score span{color:#8fe3d8}
+.wsc-banner .ws-title{font-family:var(--mono);font-size:.74rem;letter-spacing:.4em;text-transform:uppercase;color:rgba(255,255,255,.88)}
 .feature.stacked .banner-wrap.mc-banner{background:radial-gradient(600px 260px at 82% 6%,rgba(232,68,14,.30),transparent 60%),linear-gradient(135deg,#2a0f52,#7D2AB8 52%,#C8198A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
 .mc-banner .mc-eyebrow{font-family:var(--mono);font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.62)}
 .mc-banner .mc-stats{display:flex;gap:34px;flex-wrap:wrap;justify-content:center}
@@ -356,6 +366,44 @@ section{padding:clamp(70px,11vh,120px) 0 0;scroll-margin-top:72px;position:relat
         </div>
         <div class="btns">
           <a class="btn btn-primary" href="magic-city.html">Read the case study <span class="ar">↗</span></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature stacked reveal spot" style="margin-top:22px">
+      <div class="banner-wrap wsc-banner">
+        <div class="ws-eyebrow">A new hire's first 90 days</div>
+        <div class="ws-score">7 <span>·</span> 30 <span>·</span> 60 <span>·</span> 90</div>
+        <div class="ws-title">WSC Hub</div>
+      </div>
+      <div class="fc">
+        <div class="kicker">Workforce app · AppSheet + Google Sheets</div>
+        <h3>WSC Hub — Spot Turnover Early, and See What It Costs</h3>
+        <p>A workforce app that checks on every new hire, flags the ones at risk, and puts turnover in dollars. Each client and each role sees only its own data. This is a working copy with sample data, so you can switch logins, fix a risk, and watch the numbers move.</p>
+        <div class="chips">
+          <span class="chip">Data modeling</span><span class="chip">Role-based access</span><span class="chip">Dashboards</span><span class="chip">Mobile views</span>
+        </div>
+        <div class="btns">
+          <a class="btn btn-primary" href="wsc-hub.html">Try the demo <span class="ar">↗</span></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature stacked reveal spot" style="margin-top:22px">
+      <div class="banner-wrap med-banner">
+        <div class="md-eyebrow">Five years of Medicare drug spending</div>
+        <div class="md-score">$0.4B <span>→</span> $8.1B</div>
+        <div class="md-title">Medinsights</div>
+      </div>
+      <div class="fc">
+        <div class="kicker">Healthcare analytics · Python + SQL</div>
+        <h3>Medinsights — The Biggest Item on Medicare's Drug Bill Isn't a Drug</h3>
+        <p>I ran five years of public Medicare spending data through a Python + SQL pipeline and found that a wound-care product drove about a third of all the growth. Then one price rule changed, and spending on it fell 97%. Written in plain English, with the key numbers checked twice.</p>
+        <div class="chips">
+          <span class="chip">Python</span><span class="chip">SQL</span><span class="chip">CMS public data</span><span class="chip">Healthcare</span>
+        </div>
+        <div class="btns">
+          <a class="btn btn-primary" href="medinsights.html">Read the breakdown <span class="ar">↗</span></a>
         </div>
       </div>
     </div>
